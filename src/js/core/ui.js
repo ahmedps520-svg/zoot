@@ -6,6 +6,8 @@ import { publicApi } from '../backend/public.js';
 import { storeSettings, syncCatalog } from './store.js';
 import { rememberOrder } from './orders.js';
 import { clearCoupon, couponDiscount, couponLabel, couponMessage, savedCoupon, saveCoupon } from './coupon.js';
+import { createPicker, inSaudi, reverseGeocode } from './map-picker.js';
+import { mountPayForm, onlineReady } from './pay.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -223,22 +225,19 @@ function orderText(order) {
     `${L ? 'Total' : 'المجموع'}: ${formatPrice(order.total)}`,
     `${L ? 'Name' : 'الاسم'}: ${order.customer.name}`,
     `${L ? 'Mobile' : 'الجوال'}: ${order.customer.phone}`,
-    `${L ? 'Address' : 'العنوان'}: ${order.customer.city}${order.customer.district ? ' — ' + order.customer.district : ''} — ${order.customer.address}`,
+    `${L ? 'Address' : 'العنوان'}: ${[order.customer.short_address, order.customer.city, order.customer.district, order.customer.address].filter(Boolean).join(' — ')}`,
+    ...(order.customer.pin ? [`${L ? 'Location' : 'الموقع'}: https://maps.google.com/?q=${order.customer.pin.lat},${order.customer.pin.lng}`] : []),
   ].join('\n');
 }
 
 const PAY_HINTS = {
+  online: { ar: 'ادفع الحين بأمان عن طريق «ميسّر»', en: 'Pay now, securely through Moyasar', icon: 'i-card' },
   cod: { ar: 'ادفع للمندوب لما يوصلك طلبك', en: 'Pay the courier when your order arrives', icon: 'i-cash' },
-  transfer: { ar: 'تظهر لك بيانات الحساب بعد تثبيت الطلب', en: 'Bank details appear right after you place the order', icon: 'i-bank' },
 };
 
 const PAY_LABELS = {
+  online: { ar: 'Apple Pay · مدى · بطاقة', en: 'Apple Pay · mada · card' },
   cod: { ar: 'الدفع عند الاستلام', en: 'Cash on delivery' },
-  transfer: { ar: 'تحويل بنكي', en: 'Bank transfer' },
-  mada: { ar: 'مدى', en: 'mada' },
-  card: { ar: 'بطاقة ائتمانية', en: 'Credit card' },
-  applepay: { ar: 'Apple Pay', en: 'Apple Pay' },
-  stcpay: { ar: 'STC Pay', en: 'STC Pay' },
 };
 
 /** Shipping exactly like the server computes it (the server always has the final word). */
@@ -274,7 +273,9 @@ function checkoutError(err) {
   if (couponMessage(msg)) return couponMessage(msg);
   if (msg === 'invalid_phone') return en ? 'Check your mobile number.' : 'تأكد من رقم الجوال.';
   if (msg === 'invalid_email') return en ? 'Check your email.' : 'تأكد من البريد.';
-  if (msg === 'invalid_address') return en ? 'Add your city and address.' : 'اكتب المدينة والعنوان.';
+  if (msg === 'invalid_address') return en ? 'Add your city and your short address or map pin.' : 'اكتب المدينة وعنوانك المختصر أو حدّد موقعك على الخريطة.';
+  if (msg === 'invalid_short_address') return en ? 'Check your short address: 4 letters then 4 numbers.' : 'تأكد من العنوان المختصر: ٤ حروف بعدها ٤ أرقام.';
+  if (msg === 'invalid_pin') return en ? 'Move the map pin onto your home in Saudi Arabia.' : 'حرّك الدبوس على بيتك داخل السعودية.';
   return en ? 'We could not send your order — please try again.' : 'ما قدرنا نرسل طلبك — جرّب مرة ثانية.';
 }
 
@@ -285,15 +286,18 @@ function initCheckout() {
   const msg = $('[data-form-msg]', form);
   const stepForm = $('[data-step="form"]', dialog);
   const stepDone = $('[data-step="done"]', dialog);
+  const stepPay = $('[data-step="pay"]', dialog);
   const en = () => getLang() === 'en';
+  const where = initWhere(form);
 
-  // Bank transfer only makes sense once the owner has added the account details.
-  const payMethods = () =>
-    (storeSettings.payment_methods || ['cod']).filter((m) => PAY_LABELS[m] && (m !== 'transfer' || String(storeSettings.bank_details || '').trim()));
+  // Online payment shows once the owner connected Moyasar (publishable key in the dashboard).
+  const payMethods = () => {
+    const on = (storeSettings.payment_methods || ['cod']).filter((m) => m === 'cod' || (m === 'online' && onlineReady(storeSettings)));
+    return on.length ? ['online', 'cod'].filter((m) => on.includes(m)) : ['cod'];
+  };
 
   const renderPay = () => {
-    const all = (storeSettings.payment_methods || ['cod']).filter((m) => PAY_LABELS[m]);
-    const methods = payMethods().length ? payMethods() : all.length ? all : ['cod'];
+    const methods = payMethods();
     const current = methods.includes(form.payment_method?.value) ? form.payment_method.value : methods[0];
     $('[data-pay-opts]', form).innerHTML = methods
       .map((m) => {
@@ -421,9 +425,11 @@ function initCheckout() {
       paintCoupon();
       renderSummary();
       publicApi().then((api) => api.warmUp?.('place-order'));
+      stepPay.hidden = true;
       setTimeout(() => {
         dialog.showModal();
         lockScroll(true);
+        where.open();
       }, reduceMotion ? 0 : 420);
     }
     if (e.target.closest('[data-checkout-close]')) dialog.close();
@@ -431,7 +437,7 @@ function initCheckout() {
     if (flip) flip.setAttribute('aria-pressed', String(flip.getAttribute('aria-pressed') !== 'true'));
   });
   window.addEventListener('catalog:change', () => dialog.open && !stepForm.hidden && (renderPay(), renderSummary()));
-  window.addEventListener('langchange', () => dialog.open && !stepForm.hidden && (renderPay(), paintCoupon(), renderSummary()));
+  window.addEventListener('langchange', () => dialog.open && !stepForm.hidden && (renderPay(), paintCoupon(), renderSummary(), where.repaint()));
   window.addEventListener('cart:change', () => dialog.open && !stepForm.hidden && renderSummary());
   dialog.addEventListener('close', () => lockScroll(false));
   dialog.addEventListener('click', (e) => {
@@ -447,13 +453,16 @@ function initCheckout() {
     e.preventDefault();
     if (sending) return; // a second tap while the first is on its way
     msg.classList.remove('is-error');
-    if (!validate(form)) {
+    const fieldsOk = validate(form);
+    if (!where.validate() || !fieldsOk) {
       msg.textContent = ui('invalid');
       msg.classList.add('is-error');
-      $('[aria-invalid="true"]', form)?.focus();
+      const bad = $('.field.is-invalid', form);
+      bad?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
+      ($('[aria-invalid="true"]', bad || form) || $('[data-map-q]', bad || form))?.focus({ preventScroll: true });
       return;
     }
-    const data = Object.fromEntries(new FormData(form));
+    const data = { ...Object.fromEntries(new FormData(form)), ...where.payload() };
     const lines = cart.lines.map((l) => ({ ...l }));
     const submit = $('button[type="submit"]', form);
     sending = true;
@@ -482,7 +491,9 @@ function initCheckout() {
         customer_email: data.email?.trim() || null,
         city: data.city.trim(),
         district: data.district?.trim() || null,
-        address: data.address.trim(),
+        address: data.address?.trim() || null,
+        short_address: data.short_address,
+        pin: data.pin,
         payment_method: data.payment_method || payMethods()[0] || 'cod',
         coupon: coupon?.code || null,
         lang: getLang(),
@@ -500,18 +511,20 @@ function initCheckout() {
     const order = { no: placed.order_no, lines, total: Number(placed.total), customer: data };
     $('[data-order-no]', dialog).textContent = order.no;
     $('[data-track-link]', dialog).href = `track.html?order=${encodeURIComponent(order.no)}`;
-    const bank = data.payment_method === 'transfer' && storeSettings.bank_details;
-    $('[data-bank]', dialog).hidden = !bank;
-    if (bank) $('[data-bank-text]', dialog).textContent = `${storeSettings.bank_details}\n\n${en() ? `Amount: ${formatPrice(order.total)} · Reference: ${order.no}` : `المبلغ: ${formatPrice(order.total)} · المرجع: ${order.no}`}`;
+    const payOnline = data.payment_method === 'online' && order.total > 0;
     const wa = $('[data-whatsapp-link]', dialog);
     if (CONFIG.whatsapp) {
       wa.href = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(orderText(order))}`;
       wa.hidden = false;
     } else wa.hidden = true;
     // Emails only go out once Resend is set up, so promise what's always true: live tracking on this device.
-    $('[data-checkout-next]', dialog).textContent = en()
-      ? 'Your order is saved on this device — follow it live from “My orders”, no typing needed.'
-      : 'طلبك محفوظ على هذا الجهاز — تابعه مباشر من «طلباتي» بدون ما تكتب شي.';
+    $('[data-checkout-next]', dialog).textContent = payOnline
+      ? en()
+        ? 'Your order is saved — you can pay any time from its tracking page (“My orders”).'
+        : 'طلبك محفوظ — تقدر تدفع أي وقت من صفحة تتبّعه («طلباتي»).'
+      : en()
+        ? 'Your order is saved on this device — follow it live from “My orders”, no typing needed.'
+        : 'طلبك محفوظ على هذا الجهاز — تابعه مباشر من «طلباتي» بدون ما تكتب شي.';
     rememberOrder(order.no, data.phone.trim());
     if (coupon) {
       coupon = null; // one use per mobile
@@ -520,11 +533,257 @@ function initCheckout() {
     }
     cart.clear();
     form.reset();
+    where.reset();
     stepForm.hidden = true;
+    if (payOnline) {
+      // Card details go straight to Moyasar; the order is marked paid once the server confirms it.
+      $('[data-pay-no]', dialog).textContent = order.no;
+      $('[data-pay-amount]', dialog).textContent = formatPrice(order.total);
+      stepPay.hidden = false;
+      dialog.scrollTop = 0;
+      const host = $('[data-pay-form]', dialog);
+      mountPayForm(host, { settings: storeSettings, order: { id: placed.id, order_no: order.no, amount: order.total }, lang: getLang() }).catch((err) => {
+        console.error(err);
+        host.innerHTML = `<p class="form-msg is-error">${esc(en() ? 'The payment form didn’t load. Your order is saved — pay from its tracking page, or pay on delivery.' : 'ما تحمّل نموذج الدفع. طلبك محفوظ — ادفع من صفحة التتبّع أو عند الاستلام.')}</p>`;
+      });
+      return;
+    }
+    showDone();
+  });
+
+  const showDone = () => {
+    stepPay.hidden = true;
     stepDone.hidden = false;
     if (!reduceMotion) gsap.from(stepDone.children, { y: 30, opacity: 0, stagger: 0.07, duration: 0.7, ease: 'power3.out' });
     setTimeout(() => $('[data-flip]', dialog)?.setAttribute('aria-pressed', 'true'), 1400);
+  };
+  $('[data-pay-later]', dialog).addEventListener('click', showDone);
+}
+
+/* ------------------------------------------------------- delivery address */
+const toLatinDigits = (v) => v.replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+const normShort = (v) => toLatinDigits(String(v || '')).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+const SHORT_RE = /^[A-Z]{4}[0-9]{4}$/;
+
+/**
+ * Checkout section 2: short national address (or "I don't know it") + a map with a
+ * draggable pin, search and "use my location". With Google Maps, a typed short address
+ * is found on the map automatically; city / district fill in from the pin.
+ */
+function initWhere(form) {
+  const shortIn = $('[data-short-input]', form);
+  const shortField = $('[data-short-field]', form);
+  const noShort = $('[data-no-short]', form);
+  const mapField = $('[data-map-field]', form);
+  const canvas = $('[data-map-canvas]', form);
+  const status = $('[data-map-status]', form);
+  const results = $('[data-map-results]', form);
+  const q = $('[data-map-q]', form);
+  const latIn = $('[data-pin-lat]', form);
+  const lngIn = $('[data-pin-lng]', form);
+  const T = (ar, en) => (getLang() === 'en' ? en : ar);
+  let picker = null;
+  let loading = null;
+  let failed = false;
+  let lookupSeq = 0;
+  let lastLooked = '';
+  let hits = [];
+  let said = null; // [ar, en, kind] so a language switch can repaint it
+
+  const say = (ar = '', en = '', kind = '') => {
+    said = [ar, en, kind];
+    status.textContent = T(ar, en);
+    status.dataset.kind = kind;
+  };
+  const pin = () => (latIn.value && lngIn.value ? { lat: Number(latIn.value), lng: Number(lngIn.value) } : null);
+  const setPinValue = (p) => {
+    latIn.value = p ? p.lat : '';
+    lngIn.value = p ? p.lng : '';
+    mapField.classList.toggle('has-pin', Boolean(p));
+    if (p) mapField.classList.remove('is-invalid');
+  };
+
+  // City / district follow the pin unless the shopper typed their own.
+  let geoSeq = 0;
+  const fillFromPin = async (p) => {
+    const seq = ++geoSeq;
+    const r = await reverseGeocode(p, getLang());
+    if (!r || seq !== geoSeq) return;
+    for (const [input, value] of [
+      [form.city, r.city],
+      [form.district, r.district],
+    ]) {
+      if (value && (!input.value.trim() || input.dataset.auto === '1')) {
+        input.value = value;
+        input.dataset.auto = '1';
+        input.closest('.field')?.classList.remove('is-invalid');
+      }
+    }
+  };
+  [form.city, form.district].forEach((i) => i.addEventListener('input', () => delete i.dataset.auto));
+
+  const onPin = (p) => {
+    if (!inSaudi(p)) {
+      setPinValue(null);
+      return say('الموقع لازم يكون داخل السعودية — حرّك الدبوس على بيتك.', 'The pin has to be in Saudi Arabia — move it onto your home.', 'error');
+    }
+    setPinValue(p);
+    say('تمام ✓ الدبوس على موقعك — اسحبه لو يحتاج تعديل.', 'Got it ✓ Drag the pin if it needs adjusting.', 'ok');
+    fillFromPin(p);
+  };
+
+  const ensureMap = () =>
+    (loading ||= createPicker(canvas, {
+      googleKey: storeSettings.google_maps_key || '',
+      mapId: storeSettings.google_map_id || '',
+      lang: getLang(),
+      onPin,
+    })
+      .then((p) => {
+        picker = p;
+        const cur = pin();
+        if (cur) p.setPin(cur, { zoom: 16 });
+        return p;
+      })
+      .catch((err) => {
+        console.error(err);
+        failed = true;
+        loading = null;
+        canvas.innerHTML = `<p class="co-map-loading">${esc(T('ما تحمّلت الخريطة — اكتب وصف عنوانك تحت.', 'The map didn’t load — describe your address below.'))}</p>`;
+        return null;
+      }));
+
+  const lookupShort = async (code) => {
+    if (code === lastLooked) return;
+    lastLooked = code;
+    const seq = ++lookupSeq;
+    const p = await ensureMap();
+    if (!p || seq !== lookupSeq) return;
+    if (p.provider !== 'google') {
+      if (!pin()) say('سجّلنا عنوانك المختصر ✓ وتقدر تحدد بيتك على الخريطة عشان يوصلك المندوب أسرع (اختياري).', 'Short address saved ✓ You can also drop the pin on your home so the courier finds you faster (optional).', 'ok');
+      return;
+    }
+    say('ندوّر على عنوانك…', 'Finding your address…');
+    const hit = await p.lookupShort(code).catch(() => null);
+    if (seq !== lookupSeq) return;
+    if (hit) {
+      p.setPin(hit, { zoom: 17 });
+      setPinValue({ lat: hit.lat, lng: hit.lng });
+      fillFromPin(hit);
+      say('لقينا عنوانك ✓ تأكد إن الدبوس على بيتك، واسحبه لو يحتاج.', 'Found it ✓ Check the pin is on your home — drag it if needed.', 'ok');
+    } else {
+      say('ما لقينا هذا العنوان على الخريطة — تأكد منه، أو حدّد بيتك بالدبوس.', 'We couldn’t find that address on the map — check it, or drop the pin on your home.', 'warn');
+    }
+  };
+
+  shortIn.addEventListener('input', () => {
+    const v = normShort(shortIn.value);
+    if (shortIn.value !== v) shortIn.value = v;
+    if (SHORT_RE.test(v)) lookupShort(v);
   });
+
+  const paint = () => {
+    const off = noShort.checked;
+    shortIn.required = !off;
+    shortIn.disabled = off;
+    shortField.classList.toggle('is-off', off);
+    if (off) shortField.classList.remove('is-invalid');
+    mapField.classList.toggle('is-required', off);
+    $('[data-map-title]', form).textContent = off ? T('حدّد بيتك على الخريطة', 'Drop the pin on your home') : T('موقعك على الخريطة (اختياري)', 'Your location on the map (optional)');
+  };
+  noShort.addEventListener('change', () => {
+    paint();
+    if (noShort.checked && !pin()) say('ابحث عن حيّك، أو اضغط «موقعي الحالي»، أو اضغط على الخريطة واسحب الدبوس لين يصير على بيتك.', 'Search your district, tap “Use my location”, or tap the map and drag the pin onto your home.');
+    if (noShort.checked) ensureMap();
+  });
+
+  /* search */
+  const runSearch = async () => {
+    const text = q.value.trim();
+    if (text.length < 2) return;
+    const p = await ensureMap();
+    if (!p) return;
+    results.hidden = false;
+    results.innerHTML = `<li class="is-note">${esc(T('نبحث…', 'Searching…'))}</li>`;
+    try {
+      hits = (await p.search(text)).filter(inSaudi);
+      results.innerHTML = hits.length
+        ? hits.map((r, i) => `<li><button type="button" data-hit="${i}"><b>${esc(r.label)}</b><small>${esc(r.sub)}</small></button></li>`).join('')
+        : `<li class="is-note">${esc(T('ما لقينا شي — جرّب اسم الحي أو معلم قريب.', 'Nothing found — try your district or a nearby landmark.'))}</li>`;
+    } catch {
+      results.innerHTML = `<li class="is-note">${esc(T('البحث ما اشتغل — جرّب مرة ثانية.', 'Search didn’t work — try again.'))}</li>`;
+    }
+  };
+  $('[data-map-go]', form).addEventListener('click', runSearch);
+  q.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      runSearch();
+    }
+  });
+  results.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-hit]');
+    if (!b || !picker) return;
+    const r = hits[Number(b.dataset.hit)];
+    results.hidden = true;
+    picker.setPin(r, { zoom: 17 });
+    onPin({ lat: r.lat, lng: r.lng });
+    say('قرّبنا لك ✓ الحين اسحب الدبوس على بيتك بالضبط.', 'Zoomed in ✓ Now drag the pin onto your exact home.', 'ok');
+  });
+
+  /* use my location */
+  $('[data-locate]', form).addEventListener('click', async () => {
+    if (!navigator.geolocation) return say('جهازك ما يدعم تحديد الموقع — حدّده على الخريطة.', 'Your device can’t share its location — use the map.', 'warn');
+    say('نحدد موقعك…', 'Finding you…');
+    const p = await ensureMap();
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const pt = { lat: Math.round(pos.coords.latitude * 1e6) / 1e6, lng: Math.round(pos.coords.longitude * 1e6) / 1e6 };
+        p?.setPin(pt, { zoom: 17 });
+        onPin(pt);
+      },
+      () => say('ما قدرنا نوصل لموقعك — اسمح للمتصفح بالموقع، أو حدّده على الخريطة.', 'We couldn’t get your location — allow it in your browser, or use the map.', 'warn'),
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 },
+    );
+  });
+
+  return {
+    open() {
+      paint();
+      ensureMap().then((p) => p && setTimeout(() => p.resize(), 50));
+    },
+    repaint() {
+      paint();
+      if (said) say(...said);
+    },
+    /** Short address, or — when the shopper doesn't know it — a pin (or a written address if the map failed). */
+    validate() {
+      let ok = true;
+      if (!noShort.checked && !SHORT_RE.test(normShort(shortIn.value))) {
+        shortField.classList.add('is-invalid');
+        ok = false;
+      }
+      if (noShort.checked && !pin() && !(failed && form.address.value.trim())) {
+        mapField.classList.add('is-invalid');
+        ok = false;
+      }
+      return ok;
+    },
+    payload() {
+      return { short_address: noShort.checked ? null : normShort(shortIn.value) || null, pin: pin() };
+    },
+    reset() {
+      setPinValue(null);
+      lastLooked = '';
+      hits = [];
+      results.hidden = true;
+      say();
+      noShort.checked = false;
+      delete form.city.dataset.auto;
+      delete form.district.dataset.auto;
+      paint();
+    },
+  };
 }
 
 /* ------------------------------------------------------------- newsletter */

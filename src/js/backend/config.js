@@ -22,6 +22,10 @@ export const VAPID_PUBLIC_KEY = env.VITE_VAPID_PUBLIC_KEY || '';
 export const SITE_URL = (env.VITE_SITE_URL || 'https://zooot.shop').replace(/\/$/, '');
 export const MODE = env.VITE_DEMO === '1' || !SUPABASE_URL || !SUPABASE_KEY ? 'demo' : 'supabase';
 
+/** Proof-of-delivery photo: a file name in the public `deliveries` bucket (or a data URL in demo mode). */
+export const deliveryPhotoUrl = (v) =>
+  !v ? '' : /^data:image\//.test(v) ? v : /^[0-9a-f-]{36}\.(jpg|png|webp)$/.test(v) ? `${SUPABASE_URL}/storage/v1/object/public/deliveries/${v}` : '';
+
 /**
  * Demo owner login (demo mode only — ignored once Supabase is connected).
  * Only a salted PBKDF2-SHA256 hash is stored, never the password itself.

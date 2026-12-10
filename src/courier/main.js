@@ -16,7 +16,7 @@ import '../styles/admin.css';
 import '../styles/courier.css';
 
 import { courierBackend, MODE } from '../js/backend/courier.js';
-import { SITE_URL } from '../js/backend/config.js';
+import { deliveryPhotoUrl, SITE_URL } from '../js/backend/config.js';
 import { waNumber } from '../js/backend/model.js';
 import { bad, chime, errorText, esc, icon, L, lang, money, ok, setLang, toast, tr } from '../admin/ui.js';
 
@@ -35,22 +35,52 @@ const minsLeft = (iso) => Math.round((Date.parse(iso) - Date.now()) / 60000);
 function customerMessage(o) {
   const me = state.me?.name || L('مندوب زوووط', 'the ZOOOT courier');
   const hi = firstName(o.customer_name);
+  const located = hasPin(o) || o.short_address;
   return o.lang === 'en'
-    ? `Hello ${hi}, my name is ${me} from zooot.shop 👋\nYour order ${o.order_no} is on its way 🚚 Track it here: ${trackUrl(o)}\n\nPlease send your national address or your location, along with your villa/apartment/building number.\nPlease keep your phone available. Thank you!`
-    : `مرحبًا ${hi}، معك ${me} من zooot.shop 👋\nطلبك رقم ${o.order_no} في الطريق إليك 🚚 تقدر تتابعه من هنا: ${trackUrl(o)}\n\nفضلًا أرسل عنوانك الوطني أو موقعك، مع رقم الفيلا/الشقة/المبنى.\nوخلّ جوالك متاح. شكرًا!`;
+    ? `Hello ${hi}, my name is ${me} from zooot.shop 👋\nYour order ${o.order_no} is on its way 🚚 Track it here: ${trackUrl(o)}\n\n${located ? 'I have your location ✓ Please send your villa/apartment/building number if you haven’t already.' : 'Please send your national address or your location, along with your villa/apartment/building number.'}\nPlease keep your phone available. Thank you!`
+    : `مرحبًا ${hi}، معك ${me} من zooot.shop 👋\nطلبك رقم ${o.order_no} في الطريق إليك 🚚 تقدر تتابعه من هنا: ${trackUrl(o)}\n\n${located ? 'موقعك وصلني ✓ أرسل رقم الفيلا/الشقة/المبنى لو ما كتبته.' : 'فضلًا أرسل عنوانك الوطني أو موقعك، مع رقم الفيلا/الشقة/المبنى.'}\nوخلّ جوالك متاح. شكرًا!`;
 }
 const waLink = (o) => `https://wa.me/${waNumber(o.customer_phone)}?text=${encodeURIComponent(customerMessage(o))}`;
 const smsLink = (o) => `sms:${o.customer_phone.replace(/\s/g, '')}?&body=${encodeURIComponent(customerMessage(o))}`;
+const hasPin = (o) => o.pin_lat != null && o.pin_lng != null;
+/** Best way to get there: the customer's map pin (turn-by-turn), a link they sent, their short address, the written address. */
 function mapLink(o) {
+  if (hasPin(o)) return `https://www.google.com/maps/dir/?api=1&destination=${o.pin_lat},${o.pin_lng}`;
   const pinned = String(o.delivery_location || '').match(/https?:\/\/\S+/);
   if (pinned) return pinned[0];
+  if (o.short_address) return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.short_address)}`;
   const q = [o.address, o.district, o.city, L('السعودية', 'Saudi Arabia')].filter(Boolean).join('، ');
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
 }
 
+/** Phone photos are 3–12 MB: shrink to ~1280 px JPEG (≈150–300 KB) before uploading. */
+async function shrinkPhoto(file, max = 1280, quality = 0.72) {
+  let img;
+  try {
+    img = await createImageBitmap(file, { imageOrientation: 'from-image' });
+  } catch {
+    img = await new Promise((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error('photo_failed'));
+      el.src = URL.createObjectURL(file);
+    });
+  }
+  const w = img.width || img.naturalWidth;
+  const h = img.height || img.naturalHeight;
+  const k = Math.min(1, max / Math.max(w, h));
+  const c = document.createElement('canvas');
+  c.width = Math.round(w * k);
+  c.height = Math.round(h * k);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  const blob = await new Promise((resolve) => c.toBlob(resolve, 'image/jpeg', quality));
+  if (!blob) throw new Error('photo_failed');
+  return blob;
+}
+
 /* ------------------------------------------------------------------ bottom sheet */
 /** A big-button bottom sheet. Resolves with the chosen button's value (or null). */
-function sheet({ title, body = '', buttons = [], form = false }) {
+function sheet({ title, body = '', buttons = [], form = false, setup = null }) {
   return new Promise((resolve) => {
     const d = document.createElement('dialog');
     d.className = 'sheet';
@@ -76,7 +106,7 @@ function sheet({ title, body = '', buttons = [], form = false }) {
     f.addEventListener('submit', (e) => {
       e.preventDefault();
       if (!f.checkValidity()) return f.reportValidity();
-      done(buttons.find((b) => b.submit));
+      done(buttons[Number(e.submitter?.dataset.i)] || buttons.find((b) => b.submit));
     });
     f.addEventListener('click', (e) => {
       const el = e.target.closest('[data-i]');
@@ -90,6 +120,7 @@ function sheet({ title, body = '', buttons = [], form = false }) {
       resolve(out);
       d.remove();
     });
+    setup?.(d);
     d.showModal();
   });
 }
@@ -267,24 +298,64 @@ async function start(o) {
 
 async function deliver(o) {
   const due = Number(o.balance) || 0;
+  let preview = null;
   const r = await sheet({
     title: L(`تسليم ${o.order_no}`, `Deliver ${o.order_no}`),
-    body: due
-      ? `<p class="due-big">${esc(L('المطلوب تحصيله', 'To collect'))}<b>${esc(money(due))}</b></p>`
-      : `<p class="muted">${esc(L('الطلب مدفوع — ما فيه تحصيل.', 'Already paid — nothing to collect.'))}</p>`,
+    form: true,
+    body: `${
+      due
+        ? `<p class="due-big">${esc(L('المطلوب تحصيله', 'To collect'))}<b>${esc(money(due))}</b></p>`
+        : `<p class="muted">${esc(L('الطلب مدفوع — ما فيه تحصيل.', 'Already paid — nothing to collect.'))}</p>`
+    }
+      <label class="photo-pick" data-photo-pick>
+        <input type="file" name="photo" accept="image/*" capture="environment" required data-photo-input>
+        <span class="photo-ph">${icon('camera')}<b>${esc(L('صوّر الطلب عند الباب', 'Photo of the order at the door'))}</b><small>${esc(L('إلزامي — العميل يشوف الصورة في صفحة التتبّع', 'Required — the customer sees it on their tracking page'))}</small></span>
+        <img alt="${esc(L('صورة التسليم', 'Delivery photo'))}" hidden data-photo-preview>
+        <span class="photo-again">${icon('camera')}${esc(L('صوّر من جديد', 'Retake'))}</span>
+      </label>`,
     buttons: due
       ? [
-          { label: L(`استلمت ${money(due)} كاش`, `Collected ${money(due)} cash`), value: 'cash', cls: 'b-primary big', icon: 'cash' },
-          { label: L('سلّمت بدون تحصيل', 'Delivered, nothing collected'), value: 'none', cls: '' },
+          { label: L(`استلمت ${money(due)} كاش`, `Collected ${money(due)} cash`), value: 'cash', cls: 'b-primary big', icon: 'cash', submit: true },
+          { label: L('سلّمت بدون تحصيل', 'Delivered, nothing collected'), value: 'none', cls: '', submit: true },
           { label: L('رجوع', 'Back'), value: undefined, cls: 'b-ghost' },
         ]
       : [
-          { label: L('تأكيد التسليم', 'Confirm delivery'), value: 'none', cls: 'b-primary big', icon: 'check' },
+          { label: L('تأكيد التسليم', 'Confirm delivery'), value: 'none', cls: 'b-primary big', icon: 'check', submit: true },
           { label: L('رجوع', 'Back'), value: undefined, cls: 'b-ghost' },
         ],
+    setup: (d) => {
+      const input = d.querySelector('[data-photo-input]');
+      const img = d.querySelector('[data-photo-preview]');
+      input.addEventListener('change', () => {
+        if (preview) URL.revokeObjectURL(preview);
+        const file = input.files?.[0];
+        preview = file ? URL.createObjectURL(file) : null;
+        img.hidden = !preview;
+        if (preview) img.src = preview;
+        d.querySelector('[data-photo-pick]').classList.toggle('has-photo', Boolean(preview));
+      });
+    },
   });
+  if (preview) URL.revokeObjectURL(preview);
   if (!r) return;
-  await act(o, 'delivered', { collected: r.value === 'cash' ? due : null }, L('تم التسليم ✦ يعطيك العافية', 'Delivered ✦ nice one'));
+  const file = r.data.photo;
+  if (!file?.size) return bad(new Error('photo_required'));
+  if (state.busy.has(o.id)) return;
+  state.busy.add(o.id);
+  paint();
+  let photo;
+  try {
+    toast(L('نرفع صورة التسليم…', 'Uploading the delivery photo…'));
+    photo = await state.api.uploadPhoto(await shrinkPhoto(file));
+  } catch (e) {
+    console.error(e);
+    bad(new Error('photo_failed'));
+    return;
+  } finally {
+    state.busy.delete(o.id);
+    paint();
+  }
+  await act(o, 'delivered', { text: photo, collected: r.value === 'cash' ? due : null }, L('تم التسليم ✦ يعطيك العافية', 'Delivered ✦ nice one'));
 }
 
 async function more(o) {
@@ -385,13 +456,20 @@ function card(o) {
         : `<span class="c-eta">${esc(o.status === 'preparing' ? L('قيد التجهيز', 'Preparing') : L('مؤكد', 'Confirmed'))}</span>`
   }</div>`;
   const who = `<div class="c-who"><strong>${esc(o.customer_name)}</strong><a href="tel:${esc(o.customer_phone)}" dir="ltr">${esc(o.customer_phone)}</a></div>
-    <div class="c-addr">${icon('pin')}<div>${where ? `<b>${esc(where)}</b>` : ''}${o.address ? `<span>${esc(o.address)}</span>` : ''}${o.delivery_location ? `<span class="c-pinned">${esc(L('موقع العميل:', 'Customer location:'))} ${esc(o.delivery_location)}</span>` : ''}</div></div>
+    <div class="c-addr">${icon('pin')}<div>${where ? `<b>${esc(where)}</b>` : ''}${
+      o.short_address || hasPin(o)
+        ? `<span class="c-tags">${o.short_address ? `<i dir="ltr">${esc(o.short_address)}</i>` : ''}${hasPin(o) ? `<i>${esc(L('📍 محدد على الخريطة', '📍 Pinned on the map'))}</i>` : ''}</span>`
+        : ''
+    }${o.address ? `<span>${esc(o.address)}</span>` : ''}${o.delivery_location ? `<span class="c-pinned">${esc(L('موقع العميل:', 'Customer location:'))} ${esc(o.delivery_location)}</span>` : ''}</div></div>
     ${o.customer_note ? `<p class="c-note">${icon('note')}${esc(o.customer_note)}</p>` : ''}
     <p class="c-items">${icon('box')}${esc(itemsLine(o))}</p>`;
   const money_ = due ? `<p class="c-due">${icon('cash')}${esc(L('حصّل', 'Collect'))} <b>${esc(money(due))}</b> <small>${esc(L('كاش', 'cash'))}</small></p>` : `<p class="c-paid">${icon('check')}${esc(L('مدفوع — لا تحصّل شي', 'Paid — collect nothing'))}</p>`;
 
   if (o.status === 'delivered') {
-    return `<article class="c-card is-done">${head}<div class="c-who"><strong>${esc(o.customer_name)}</strong></div><p class="c-items">${esc(where)}</p></article>`;
+    const photo = deliveryPhotoUrl(o.delivery_photo);
+    return `<article class="c-card is-done">${head}<div class="c-who"><strong>${esc(o.customer_name)}</strong></div><p class="c-items">${esc(where)}</p>${
+      photo ? `<a class="c-photo" href="${esc(photo)}" target="_blank" rel="noopener"><img src="${esc(photo)}" alt="${esc(L('صورة التسليم', 'Delivery photo'))}" loading="lazy"></a>` : ''
+    }</article>`;
   }
   const contact = `<div class="c-contact">
       <a class="b b-wa big" href="${esc(waLink(o))}" target="_blank" rel="noopener">${icon('wa')}${esc(L('واتساب العميل', 'WhatsApp customer'))}</a>

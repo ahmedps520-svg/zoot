@@ -33,12 +33,16 @@ async function enablePush() {
 }
 
 let ping = null;
+/** What the storefront checkout can offer (manual payments can still use any method). */
+const CHECKOUT_METHODS = ['online', 'cod'];
 
 export default {
   render(host) {
     const pub = store.settings.public || {};
     const nt = store.settings.notifications || {};
-    const methods = pub.payment_methods || ['cod', 'transfer'];
+    const methods = pub.payment_methods || ['cod'];
+    const pk = String(pub.moyasar_pk || '');
+    const pkMode = /^pk_live_/.test(pk) ? 'live' : /^pk_test_/.test(pk) ? 'test' : '';
     const demo = store.mode === 'demo';
     const notif = 'Notification' in window ? Notification.permission : 'unsupported';
     const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
@@ -53,10 +57,27 @@ export default {
               <label class="f"><span>${esc(L('رسوم الشحن (ر.س)', 'Shipping fee (SAR)'))}</span><input name="shipping_fee" type="number" min="0" step="0.01" value="${esc(pub.shipping_fee ?? 0)}"></label>
               <label class="f"><span>${esc(L('شحن مجاني فوق (ر.س، 0 = لا)', 'Free shipping over (SAR, 0 = off)'))}</span><input name="free_shipping_over" type="number" min="0" step="1" value="${esc(pub.free_shipping_over ?? 0)}"></label>
             </div>
-            <div class="f"><span>${esc(L('طرق الدفع المتاحة في المتجر', 'Payment methods offered at checkout'))}</span><div class="chips">${PAYMENT_METHODS.filter((m) => !['refund', 'cash'].includes(m.id))
+            <div class="f"><span>${esc(L('طرق الدفع المتاحة في المتجر', 'Payment methods offered at checkout'))}</span><div class="chips">${PAYMENT_METHODS.filter((m) => CHECKOUT_METHODS.includes(m.id))
               .map((m) => `<label class="check chip"><input type="checkbox" name="pm_${m.id}" ${methods.includes(m.id) ? 'checked' : ''}>${esc(tr(m))}</label>`)
               .join('')}</div></div>
-            <label class="f"><span>${esc(L('بيانات التحويل البنكي (تظهر للعميل وفي التذكير)', 'Bank transfer details (shown to customers & in reminders)'))}</span><textarea name="bank_details" rows="3" dir="auto" placeholder="${esc(L('اسم البنك — اسم الحساب — الآيبان SA…', 'Bank — account name — IBAN SA…'))}">${esc(pub.bank_details || '')}</textarea></label>
+            <fieldset class="f" style="border:1.5px dashed var(--line);border-radius:14px;padding:12px;display:grid;gap:10px">
+              <legend style="padding:0 6px;font-weight:800">${esc(L('الدفع الإلكتروني — ميسّر', 'Online payments — Moyasar'))}</legend>
+              <p class="muted" style="font-size:13px;margin:0">${esc(L('من لوحة ميسّر: Settings → API Keys. انسخ «Publishable key» فقط (يبدأ بـ pk_). المفتاح السري (sk_) ما ينكتب هنا أبدًا — مكانه أسرار Supabase.', 'From the Moyasar dashboard: Settings → API Keys. Copy only the “Publishable key” (starts with pk_). The secret key (sk_) never goes here — it belongs in Supabase secrets.'))}</p>
+              <label class="f"><span>${esc(L('المفتاح العام (Publishable key)', 'Publishable key'))}</span><input name="moyasar_pk" dir="ltr" autocomplete="off" spellcheck="false" pattern="pk_(test|live)_[A-Za-z0-9]+" placeholder="pk_live_…" value="${esc(pk)}"></label>
+              <p style="font-size:13px;margin:0">${
+                pkMode === 'live'
+                  ? `<span class="badge" style="--c:#2e9e5b"><i></i>${esc(L('مفعّل — دفع حقيقي', 'On — real payments'))}</span>`
+                  : pkMode === 'test'
+                    ? `<span class="badge" style="--c:var(--yellow)"><i></i>${esc(L('وضع التجربة — ما ينخصم شي', 'Test mode — no real charges'))}</span>`
+                    : `<span class="badge" style="--c:#bbb"><i></i>${esc(L('غير مربوط', 'Not connected'))}</span>`
+              }</p>
+            </fieldset>
+            <fieldset class="f" style="border:1.5px dashed var(--line);border-radius:14px;padding:12px;display:grid;gap:10px">
+              <legend style="padding:0 6px;font-weight:800">${esc(L('خرائط Google (اختياري)', 'Google Maps (optional)'))}</legend>
+              <p class="muted" style="font-size:13px;margin:0">${esc(L('بدونه تشتغل خريطة OpenStreetMap المجانية. مع مفتاح Google: الخريطة أدق، والعنوان المختصر يتحدد تلقائيًا على الخريطة.', 'Without it the free OpenStreetMap map is used. With a Google key the map is sharper and short addresses are found on the map automatically.'))}</p>
+              <label class="f"><span>${esc(L('مفتاح المتصفح (Browser key)', 'Browser key'))}</span><input name="google_maps_key" dir="ltr" autocomplete="off" spellcheck="false" pattern="AIza[0-9A-Za-z_\-]{35}" placeholder="AIza…" value="${esc(pub.google_maps_key || '')}"></label>
+              <label class="f"><span>${esc(L('Map ID (اختياري)', 'Map ID (optional)'))}</span><input name="google_map_id" dir="ltr" autocomplete="off" spellcheck="false" value="${esc(pub.google_map_id || '')}"></label>
+            </fieldset>
             <div class="grid-3">
               <label class="f"><span>${esc(L('واتساب المتجر', 'Store WhatsApp'))}</span><input name="whatsapp" dir="ltr" inputmode="tel" placeholder="9665XXXXXXXX" value="${esc(pub.whatsapp || '')}"></label>
               <label class="f"><span>Instagram</span><input name="instagram" dir="ltr" type="url" placeholder="https://instagram.com/…" value="${esc(pub.instagram || '')}"></label>
@@ -178,13 +199,21 @@ export default {
         value = {
           shipping_fee: Math.max(0, Number(d.shipping_fee) || 0),
           free_shipping_over: Math.max(0, Number(d.free_shipping_over) || 0),
-          payment_methods: PAYMENT_METHODS.map((m) => m.id).filter((id) => d[`pm_${id}`]),
-          bank_details: d.bank_details.trim(),
+          payment_methods: CHECKOUT_METHODS.filter((id) => d[`pm_${id}`]),
+          moyasar_pk: (d.moyasar_pk || '').trim(),
+          google_maps_key: (d.google_maps_key || '').trim(),
+          google_map_id: (d.google_map_id || '').trim(),
+          bank_details: '',
           whatsapp: d.whatsapp.replace(/\D/g, ''),
           instagram: d.instagram.trim(),
           tiktok: d.tiktok.trim(),
         };
         if (!value.payment_methods.length) return bad(new Error(L('اختر طريقة دفع وحدة على الأقل', 'Pick at least one payment method')));
+        if (value.moyasar_pk && !/^pk_(test|live)_[A-Za-z0-9]+$/.test(value.moyasar_pk))
+          return bad(new Error(L('المفتاح العام لازم يبدأ بـ pk_test_ أو pk_live_ — لا تحط المفتاح السري هنا', 'The publishable key starts with pk_test_ or pk_live_ — never paste the secret key here')));
+        if (value.payment_methods.includes('online') && !value.moyasar_pk)
+          return bad(new Error(L('أضف مفتاح ميسّر العام أول عشان يشتغل الدفع الإلكتروني', 'Add your Moyasar publishable key first to switch on online payments')));
+        if (value.google_maps_key && !/^AIza[0-9A-Za-z_-]{35}$/.test(value.google_maps_key)) return bad(new Error(L('مفتاح Google يبدأ بـ AIza', 'A Google key starts with AIza')));
       } else {
         value = { owner_email: d.owner_email.trim().toLowerCase(), owner_new_order: Boolean(d.owner_new_order), status_emails: Boolean(d.status_emails) };
       }

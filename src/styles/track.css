@@ -530,3 +530,67 @@ html[lang='en'] .track-status span {
 [dir='ltr'] .tm-back .tm-back-i {
   transform: none;
 }
+
+/* ------------------------------------------------------------------ proof of delivery */
+.track-photo {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+.track-photo a {
+  display: block;
+  border: 2px solid var(--ink);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 5px 5px 0 var(--yellow);
+}
+.track-photo img {
+  display: block;
+  width: 100%;
+  max-height: 420px;
+  object-fit: cover;
+}
+.track-photo figcaption {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+.track-photo figcaption svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+/* ------------------------------------------------------------------ pay now */
+.track-paybox {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 2px solid var(--ink);
+  border-radius: 18px;
+  background: var(--yellow);
+}
+.track-paybox p {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 0;
+}
+.track-paybox .num {
+  font-family: var(--f-latin-black);
+  font-size: 22px;
+}
+.track-payform {
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--white);
+}
+.track-paywait {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  text-align: center;
+}

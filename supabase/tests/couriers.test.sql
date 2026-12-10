@@ -113,7 +113,14 @@ select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000
 do $$
 declare r jsonb;
 begin
-  r := public.courier_action(current_setting('test.ready')::uuid, 'delivered', null, null, 9999);
+  begin
+    perform public.courier_action(current_setting('test.ready')::uuid, 'delivered', null, null, 9999);
+    raise exception 'should fail';
+  exception when others then
+    assert sqlerrm = 'photo_required', 'delivery needs a photo: ' || sqlerrm;
+  end;
+  r := public.courier_action(current_setting('test.ready')::uuid, 'delivered', null, '6f1d2c3b-4a59-4e6f-8a7b-9c0d1e2f3a4b.jpg', 9999);
+  assert r ->> 'delivery_photo' = '6f1d2c3b-4a59-4e6f-8a7b-9c0d1e2f3a4b.jpg', 'photo saved';
   assert r ->> 'status' = 'delivered' and r ->> 'delivered_at' is not null, 'delivered';
   assert (r ->> 'balance')::numeric = 0 and r ->> 'payment_status' = 'paid', 'cash collected: ' || (r ->> 'balance');
   -- still listed today as done

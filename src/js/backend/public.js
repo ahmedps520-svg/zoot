@@ -79,6 +79,7 @@ const remote = {
   trackOrder: (orderNo, phone) => rpc('track_order', { p_order_no: orderNo, p_phone: phone }),
   checkCoupon: ({ code, phone = null, subtotal = null }) => rpc('check_coupon', { p_code: code, p_phone: phone, p_subtotal: subtotal }),
   revealCoupon: (key) => rpc('coupon_reveal', { p_key: key }),
+  verifyPayment: async (id) => (await fn('verify-payment', { id })) || { status: 'unavailable', recorded: false },
   unsubscribe: (token) => rpc('unsubscribe', { p_token: token }),
   onChange: () => () => {},
   watchTopic,

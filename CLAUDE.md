@@ -14,7 +14,8 @@ HTTPS" is a repo setting (Settings → Pages) only the owner can tick — until 
   publishable key). `VITE_DEMO=1` switches to demo mode (localStorage only) for trying changes without real data;
   the Playwright checks in this repo's history ran against `VITE_DEMO=1 npx vite`.
 - Supabase: `supabase/migrations/*.sql` (schema, RLS, RPCs), `supabase/seed.sql` (products), edge functions in
-  `supabase/functions/` (`place-order`, `subscribe`, `admin-email`, all `verify_jwt = false`, they check auth themselves).
+  `supabase/functions/` (`place-order`, `subscribe`, `admin-email`, `verify-payment`, all `verify_jwt = false`, they
+  check auth themselves).
 
 Commands: `npm run dev`, `npm run build`, `npm run seed:sql`, `PGHOST=… PGUSER=postgres npm run test:db`.
 
@@ -56,3 +57,22 @@ into Supabase / GitHub / Resend settings pages themselves.
   the dashboard (PNG download / print-to-PDF).
 - Supabase grants EXECUTE on new functions to `anon`/`authenticated` by default: revoke it explicitly on internal
   helpers and trigger functions (see the security notes in the migrations).
+- Address / proof of delivery / online payments (`20261210000000_address_photo_payments.sql`, live 2026-12-10):
+  - Checkout asks for the Saudi short national address (`orders.short_address`, `^[A-Z]{4}[0-9]{4}$`) or, with
+    "I don't know it" ticked, a map pin (`pin_lat`/`pin_lng`, must be inside Saudi Arabia). Map picker:
+    `src/js/core/map-picker.js` — Google Maps when `settings.public.google_maps_key` is set (owner types a
+    referrer-restricted browser key in dashboard Settings; needs Maps JavaScript API + Places API (New) + billing),
+    else Leaflet/OpenStreetMap. City/district come from Nominatim reverse geocoding (max 1 req/s). Only Google can
+    find a short address on the map; couriers get a Google Maps link either way.
+  - Couriers must attach a photo to mark delivered: shrunk client-side, uploaded to the public `deliveries` bucket
+    as `<uuid>.jpg`, then `courier_action(..., 'delivered', p_text => file name)` checks it exists. Customers see it
+    in `track_order.delivery_photo` (only once delivered); `deliveryPhotoUrl()` in `config.js` builds the URL.
+  - Online payments = Moyasar (`moyasar-payment-form`, lazy chunk; `src/js/core/pay.js`). Shown when
+    `settings.public.moyasar_pk` (publishable `pk_…`) is set and `online` is in `payment_methods`. The order is
+    created first (`payment_method = 'online'`, unpaid), then Moyasar's form; it returns to `track.html?id=…&status=…`
+    and the `verify-payment` edge function re-fetches the payment from Moyasar with the `MOYASAR_SECRET_KEY` secret
+    (owner sets it in Supabase → Edge Functions → Secrets) and calls `record_online_payment` (service role only,
+    idempotent on `(provider, reference)`). The same URL works as Moyasar's webhook. Unpaid online orders show
+    "Pay now" on the tracking page. Apple Pay on the web also needs Moyasar's domain-association file at
+    `public/.well-known/apple-developer-merchantid-domain-association` (from Moyasar → Settings → Apple Pay).
+    No bank transfer (the owner has no business bank account).

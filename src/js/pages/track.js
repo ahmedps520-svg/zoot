@@ -7,6 +7,9 @@ import { CONFIG } from '../data.js';
 import { publicApi } from '../backend/public.js';
 import { FLOW, ORDER_STATUSES } from '../backend/model.js';
 import { forgetAll, forgetOrder, phoneFor, rememberOrder, savedOrders } from '../core/orders.js';
+import { deliveryPhotoUrl } from '../backend/config.js';
+import { storeSettings } from '../core/store.js';
+import { mountPayForm, onlineReady, pendingPayment } from '../core/pay.js';
 
 const params = new URLSearchParams(location.search);
 const L = (ar, en) => (getLang() === 'en' ? en : ar);
@@ -28,6 +31,7 @@ let timer = null;
 let stopLive = null;
 let stopListLive = [];
 let map = null; // { el, map, marker, ring } — survives re-renders so the map doesn't flicker
+let pay = null; // { no, el } — the open payment form survives live re-renders too
 const cache = new Map(); // order_no → last track_order result, so opening from the list is instant
 
 const clock = (iso) => new Intl.DateTimeFormat(getLang() === 'en' ? 'en-GB' : 'ar-SA-u-nu-latn-ca-gregory', { hour: 'numeric', minute: '2-digit' }).format(new Date(iso));
@@ -82,6 +86,26 @@ async function paintMap(host, d) {
   map = { el: slot, map: m, marker, ring };
 }
 
+/** Proof of delivery: the courier's photo of the order at the door. */
+function photoHTML(o) {
+  const src = o.status === 'delivered' && deliveryPhotoUrl(o.delivery_photo);
+  if (!src) return '';
+  return `<figure class="track-photo">
+    <a href="${esc(src)}" target="_blank" rel="noopener"><img src="${esc(src)}" alt="${esc(L('صورة تسليم طلبك', 'Photo of your delivered order'))}" loading="lazy"></a>
+    <figcaption><svg aria-hidden="true"><use href="#i-camera"/></svg>${esc(L('صورة التسليم من المندوب', 'Delivery photo from your courier'))}${o.delivered_at ? ` · ${esc(when(o.delivered_at))}` : ''}</figcaption>
+  </figure>`;
+}
+
+const needsPayment = (o) => o.payment_method === 'online' && Number(o.balance) > 0 && o.status !== 'cancelled' && onlineReady(storeSettings);
+
+function payHTML(o) {
+  if (!needsPayment(o)) return '';
+  return `<div class="track-paybox">
+    <p><b>${esc(L('باقي الدفع', 'Left to pay'))}</b> <span class="num">${formatPrice(o.balance)}</span></p>
+    <div data-pay-host>${pay?.no === o.order_no ? '' : `<button class="btn btn--block" type="button" data-pay-now><svg aria-hidden="true"><use href="#i-lock"/></svg><span>${esc(L('ادفع الحين — Apple Pay · مدى · بطاقة', 'Pay now — Apple Pay · mada · card'))}</span></button>`}</div>
+  </div>`;
+}
+
 function render(o) {
   const host = $('[data-track-result]');
   const s = statusOf(o.status);
@@ -99,6 +123,8 @@ function render(o) {
       </div>
       <p class="track-status" style="--c:${s.color}"><span>${esc(t(s))}</span></p>
       <p class="lead">${esc(L(...COPY[o.status]))}</p>
+      ${payHTML(o)}
+      ${photoHTML(o)}
       ${driverHTML(o.driver)}
       ${
         cancelled
@@ -138,6 +164,43 @@ function render(o) {
     </div>`;
   show('result');
   paintMap(host, o.driver);
+  // Keep a payment form the shopper already opened (live updates re-render the card).
+  const slot = host.querySelector('[data-pay-host]');
+  if (pay?.no === o.order_no && slot) slot.replaceWith(pay.el);
+  else if (pay && !slot) pay = null;
+}
+
+async function openPay(o) {
+  const el = document.createElement('div');
+  el.className = 'track-payform';
+  el.dataset.payHost = '';
+  el.innerHTML = `<p class="track-paywait">${esc(L('نحمّل الدفع الآمن…', 'Loading secure payment…'))}</p>`;
+  pay = { no: o.order_no, el };
+  $('[data-track-result] [data-pay-host]')?.replaceWith(el);
+  try {
+    await mountPayForm(el, { settings: storeSettings, order: { id: o.id, order_no: o.order_no, amount: Number(o.balance) }, lang: getLang() });
+  } catch (e) {
+    console.error(e);
+    el.innerHTML = `<p class="form-msg is-error">${esc(L('ما تحمّل الدفع — جرّب بعد شوي.', 'Payment didn’t load — try again in a moment.'))}</p>`;
+  }
+}
+
+/** Back from Moyasar (?id=…&status=…): confirm the payment on the server, then show the order. */
+async function paymentReturn(id, status, message) {
+  const pending = pendingPayment();
+  toast(L('نتأكد من الدفع…', 'Confirming your payment…'));
+  let res = null;
+  try {
+    res = await (await publicApi()).verifyPayment(id);
+  } catch (e) {
+    console.error(e);
+  }
+  const no = res?.order_no || pending?.no || '';
+  if (res?.status === 'paid') toast(L('تم الدفع ✓ شكرًا لك!', 'Payment received ✓ Thank you!'));
+  else if (status === 'paid') toast(L('وصلنا الدفع — بيظهر بعد لحظات.', 'Payment received — it will show in a moment.'));
+  else toast(L(`ما تم الدفع${message ? `: ${message}` : ''} — تقدر تجرّب مرة ثانية.`, `The payment didn’t go through${message ? `: ${message}` : ''} — you can try again.`));
+  history.replaceState(null, '', no ? `?order=${encodeURIComponent(no)}` : location.pathname);
+  return no;
 }
 
 /* ------------------------------------------------------------------ views */
@@ -151,6 +214,7 @@ function show(view) {
     stopLive = null;
     current = null;
     map = null;
+    pay = null;
   }
   if (view !== 'mine') {
     stopListLive.forEach((stop) => stop());
@@ -361,6 +425,7 @@ boot({
         }
       }
       if (e.target.closest('[data-another]')) savedOrders().length > 1 ? showList() : showForm();
+      if (e.target.closest('[data-pay-now]') && current?.data) openPay(current.data);
     });
     $('[data-track-mine]').addEventListener('click', (e) => {
       const card = e.target.closest('[data-open]');
@@ -387,7 +452,11 @@ boot({
       return showForm({ focus: false });
     };
     window.addEventListener('popstate', route);
-    route();
+    const payId = params.get('id');
+    if (payId && params.get('status')) paymentReturn(payId, params.get('status'), params.get('message')).then(route);
+    else route();
+    // Store settings arrive after the first paint: show "Pay now" once they're in.
+    window.addEventListener('catalog:change', () => current?.data && render(current.data));
 
     window.addEventListener('langchange', () => {
       if (current?.data) render(current.data);

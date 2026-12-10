@@ -407,6 +407,106 @@ html[lang='en'] .sheet h2 {
   font-size: 34px;
 }
 
+/* proof-of-delivery photo */
+.photo-pick {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 150px;
+  border-radius: 18px;
+  border: 2px dashed rgb(13 13 13 / 0.25);
+  background: #fff;
+  overflow: hidden;
+  cursor: pointer;
+}
+.photo-pick input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  z-index: 2;
+}
+.photo-ph {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 18px;
+  text-align: center;
+}
+.photo-ph .i {
+  width: 38px;
+  height: 38px;
+}
+.photo-ph small {
+  color: var(--muted, #6e665b);
+  font-size: 13px;
+}
+.photo-pick img {
+  display: block;
+  width: 100%;
+  max-height: 46svh;
+  object-fit: cover;
+}
+.photo-again {
+  display: none;
+  position: absolute;
+  inset-inline-end: 10px;
+  bottom: 10px;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgb(13 13 13 / 0.75);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+}
+.photo-again .i {
+  width: 16px;
+  height: 16px;
+}
+.photo-pick.has-photo {
+  border-style: solid;
+  border-color: var(--ink);
+}
+.photo-pick.has-photo .photo-ph {
+  display: none;
+}
+.photo-pick.has-photo .photo-again {
+  display: inline-flex;
+}
+.photo-pick:has(input:user-invalid) {
+  border-color: #c62828;
+}
+.c-photo {
+  display: block;
+  margin-top: 8px;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.c-photo img {
+  display: block;
+  width: 100%;
+  max-height: 180px;
+  object-fit: cover;
+}
+.c-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 2px 0;
+}
+.c-tags i {
+  font-style: normal;
+  font-weight: 700;
+  font-size: 13px;
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: var(--yellow);
+}
+
 /* ------------------------------------------------------------------ login */
 .c-login {
   display: grid;

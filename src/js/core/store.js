@@ -9,7 +9,7 @@ import { publicApi } from '../backend/public.js';
 import { cart } from './cart.js';
 
 const CACHE = 'zooot-catalog-v1';
-export const storeSettings = { shipping_fee: 0, free_shipping_over: 0, payment_methods: ['cod', 'transfer'], bank_details: '', whatsapp: '' };
+export const storeSettings = { shipping_fee: 0, free_shipping_over: 0, payment_methods: ['cod'], whatsapp: '' };
 
 const readCache = () => {
   try {
@@ -43,7 +43,9 @@ function apply(snapshot) {
     changed = true;
   }
   CONFIG.customSoldOut = custom ? Boolean(custom.out_of_stock) : false;
+  const before = JSON.stringify(storeSettings);
   Object.assign(storeSettings, snapshot.settings || {});
+  if (JSON.stringify(storeSettings) !== before) changed = true; // e.g. online payment switched on
   if (storeSettings.whatsapp) CONFIG.whatsapp = storeSettings.whatsapp;
   for (const k of ['instagram', 'tiktok']) if (storeSettings[k]) CONFIG.socials[k] = storeSettings[k];
   return changed;

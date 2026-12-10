@@ -132,10 +132,10 @@ export function waText(o, kind = 'status') {
   const en = o.lang === 'en';
   const link = trackUrl(o);
   if (kind === 'reminder') {
-    const bank = store.settings.public?.bank_details;
+    const online = o.payment_method === 'online' && /^pk_(test|live)_/.test(store.settings.public?.moyasar_pk || '');
     return en
-      ? `Hi ${name}! A friendly reminder that order ${o.order_no} has a balance of SAR ${balanceOf(o)}.${bank ? `\n\nBank details:\n${bank}` : ''}\n\nTrack: ${link}`
-      : `هلا ${name}! تذكير لطيف إن طلبك ${o.order_no} باقي عليه ${balanceOf(o)} ر.س.${bank ? `\n\nبيانات التحويل:\n${bank}` : ''}\n\nتتبّع طلبك: ${link}`;
+      ? `Hi ${name}! A friendly reminder that order ${o.order_no} has a balance of SAR ${balanceOf(o)}.\n\n${online ? 'Pay securely (Apple Pay, mada, card)' : 'Track'}: ${link}`
+      : `هلا ${name}! تذكير لطيف إن طلبك ${o.order_no} باقي عليه ${balanceOf(o)} ر.س.\n\n${online ? 'ادفع بأمان (Apple Pay، مدى، بطاقة)' : 'تتبّع طلبك'}: ${link}`;
   }
   if (kind === 'shipped') {
     return en

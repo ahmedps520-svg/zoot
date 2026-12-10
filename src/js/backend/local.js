@@ -28,7 +28,7 @@ const blank = () => ({
   products: {},
   subscribers: [],
   settings: {
-    public: { shipping_fee: 0, free_shipping_over: 0, whatsapp: CONFIG.whatsapp || '', payment_methods: ['cod', 'transfer'], bank_details: '', instagram: '', tiktok: '' },
+    public: { shipping_fee: 0, free_shipping_over: 0, whatsapp: CONFIG.whatsapp || '', payment_methods: ['cod'], moyasar_pk: '', google_maps_key: '', instagram: '', tiktok: '' },
     notifications: { owner_email: DEMO_OWNER.email, status_emails: true, owner_new_order: true },
   },
   emails: [],
@@ -164,7 +164,16 @@ function buildOrder(db, p, { admin = false, actor = null, at = now() } = {}) {
   if (!String(p.customer_name || '').trim()) throw new Error('invalid_name');
   if (!/^\+?[0-9 ]{9,18}$/.test(String(p.customer_phone || ''))) throw new Error('invalid_phone');
   if (p.customer_email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(p.customer_email)) throw new Error('invalid_email');
-  if (!admin && (!String(p.city || '').trim() || !String(p.address || '').trim())) throw new Error('invalid_address');
+  const short = String(p.short_address || '').replace(/[\s-]/g, '').toUpperCase() || null;
+  if (short && !/^[A-Z]{4}[0-9]{4}$/.test(short)) throw new Error('invalid_short_address');
+  let pin = null;
+  if (p.pin && typeof p.pin === 'object') {
+    const lat = Number(p.pin.lat);
+    const lng = Number(p.pin.lng);
+    if (!Number.isFinite(lat) || !Number.isFinite(lng) || (!admin && !(lat >= 16 && lat <= 33 && lng >= 34 && lng <= 56))) throw new Error('invalid_pin');
+    pin = { lat: Math.round(lat * 1e6) / 1e6, lng: Math.round(lng * 1e6) / 1e6 };
+  }
+  if (!admin && (!String(p.city || '').trim() || (!short && !pin && !String(p.address || '').trim()))) throw new Error('invalid_address');
   if (!Array.isArray(p.items) || !p.items.length || p.items.length > 30) throw new Error('invalid_items');
 
   const catalog = products(db);
@@ -209,6 +218,10 @@ function buildOrder(db, p, { admin = false, actor = null, at = now() } = {}) {
     city: p.city || null,
     district: p.district || null,
     address: p.address || null,
+    short_address: short,
+    pin_lat: pin?.lat ?? null,
+    pin_lng: pin?.lng ?? null,
+    delivery_photo: null,
     customer_note: p.customer_note || null,
     internal_note: admin ? p.internal_note || null : null,
     lang: p.lang === 'en' ? 'en' : 'ar',
@@ -358,6 +371,11 @@ export async function subscribe({ email, lang = 'ar', source = 'footer' }) {
   );
 }
 
+/** Online payments need the live backend (Moyasar is verified on the server). */
+export async function verifyPayment() {
+  return { status: 'not_configured', recorded: false };
+}
+
 export async function trackOrder(orderNo, phone) {
   const db = load();
   const o = db.orders.find((x) => x.order_no.toUpperCase() === String(orderNo || '').trim().toUpperCase());
@@ -367,6 +385,8 @@ export async function trackOrder(orderNo, phone) {
     order_no: o.order_no,
     status: o.status,
     payment_status: o.payment_status,
+    payment_method: o.payment_method,
+    balance: balanceOf(o),
     created_at: o.created_at,
     updated_at: o.updated_at,
     courier: o.courier,
@@ -375,6 +395,7 @@ export async function trackOrder(orderNo, phone) {
     currency: o.currency,
     lang: o.lang,
     delivered_at: o.delivered_at || null,
+    delivery_photo: o.status === 'delivered' ? o.delivery_photo || null : null,
     driver: driverFor(db, o),
     items: o.items.map(({ name, qty, image, options }) => ({ name, qty, image, options })),
     events: o.events.filter((e) => ['created', 'status'].includes(e.type)).map((e) => ({ type: e.type, to: e.data.to, at: e.created_at })),
@@ -744,7 +765,7 @@ export const demo = {
     const last = ['العتيبي', 'الشهري', 'القحطاني', 'الزهراني', 'الحربي', 'المطيري', 'الدوسري', 'العنزي', 'السبيعي', 'الشمري'];
     const cities = ['الرياض', 'جدة', 'جدة', 'الدمام', 'مكة', 'المدينة', 'الخبر', 'أبها', 'الطائف', 'تبوك', 'الرياض', 'بريدة'];
     const sources = ['web', 'web', 'web', 'web', 'instagram', 'instagram', 'tiktok', 'whatsapp'];
-    const methods = ['cod', 'cod', 'transfer', 'mada', 'applepay', 'stcpay'];
+    const methods = ['cod', 'cod', 'cod', 'online', 'online', 'online'];
     tx((db) => {
       const catalog = products(db).filter((p) => p.type !== 'custom');
       // Coupons: the Ramadan envelope page (key demoRamadan) and an everyday code.
@@ -811,9 +832,10 @@ export const demo = {
         if (['shipped', 'delivered'].includes(target)) Object.assign(o, { courier: pick(['SMSA', 'Aramex', 'SPL']), tracking_no: `${Math.floor(100000000 + r() * 899999999)}` });
         const paidNow = method !== 'cod' ? target !== 'cancelled' : target === 'delivered';
         if (paidNow) {
-          const amt = r() < 0.12 && method === 'transfer' ? round2(o.total / 2) : o.total;
-          o.payments.push({ id: uid(), amount: amt, method: method === 'cod' ? 'cash' : method, reference: null, note: null, paid_at: at });
-          o.events.push(ev('payment', { amount: amt, method }, 'demo', at));
+          const amt = o.total;
+          const how = method === 'cod' ? 'cash' : pick(['applepay', 'mada', 'card']);
+          o.payments.push({ id: uid(), amount: amt, method: how, reference: null, note: null, paid_at: at });
+          o.events.push(ev('payment', { amount: amt, method: how }, 'demo', at));
         }
         Object.assign(o, computeTotals(o));
         if (target === 'cancelled') adjustStock(db, o, 1);
@@ -980,6 +1002,9 @@ const courierView = (o, me) => ({
   city: o.city,
   district: o.district,
   address: o.address,
+  short_address: o.short_address || null,
+  pin_lat: o.pin_lat ?? null,
+  pin_lng: o.pin_lng ?? null,
   customer_note: o.customer_note,
   lang: o.lang,
   has_email: Boolean(o.customer_email),
@@ -993,6 +1018,7 @@ const courierView = (o, me) => ({
   delivery_location: o.delivery_location || null,
   out_for_delivery_at: o.out_for_delivery_at || null,
   delivered_at: o.delivered_at || null,
+  delivery_photo: o.delivery_photo || null,
   items: o.items.map(({ name, qty, image, options }) => ({ name, qty, image, options })),
 });
 
@@ -1075,11 +1101,13 @@ export const courierApp = {
         else if (action === 'location') patchOrder(db, o, { delivery_location: String(text || '').trim().slice(0, 500) || null }, actor);
         else if (action === 'delivered') {
           if (o.status !== 'shipped') throw new Error(`bad_status:${o.status}`);
+          if (!/^data:image\/(jpeg|png|webp);base64,/.test(String(text || ''))) throw new Error('photo_required');
           const cash = Math.min(Number(collected) || 0, balanceOf(o));
           if (cash > 0) {
             o.payments.push({ id: uid(), amount: round2(cash), method: 'cash', reference: null, note: 'collected by courier', paid_at: now() });
             o.events.push(ev('payment', { amount: round2(cash), method: 'cash' }, actor));
           }
+          o.delivery_photo = text;
           patchOrder(db, o, { status: 'delivered' }, actor);
         } else if (action === 'release') {
           if (o.status === 'delivered') throw new Error(`bad_status:${o.status}`);
@@ -1090,6 +1118,16 @@ export const courierApp = {
       },
       (v) => ({ table: 'orders', type: 'UPDATE', record: { id: v.id } }),
     );
+  },
+  /** Proof-of-delivery photo. Demo mode keeps the (already shrunk) photo inline as a data URL. */
+  async uploadPhoto(blob) {
+    requireCourier();
+    return new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => resolve(r.result);
+      r.onerror = () => reject(new Error('photo_failed'));
+      r.readAsDataURL(blob);
+    });
   },
   async ping({ lat, lng, accuracy = null, heading = null, speed = null }) {
     const me = requireCourier();

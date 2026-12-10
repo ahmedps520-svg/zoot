@@ -57,8 +57,32 @@
           <small class="field-err" data-en="Enter a valid email — or leave it empty">اكتب بريد صحيح — أو خلّه فاضي</small>
         </div>
       </section>
-      <section class="co-sec">
+      <section class="co-sec co-where">
         <h3 class="co-sec-title"><b>2</b><span data-en="Where do we deliver?">وين نوصّل طلبك؟</span></h3>
+        <div class="field co-short" data-short-field>
+          <label for="co-short" data-en="Short national address">العنوان الوطني المختصر</label>
+          <input id="co-short" name="short_address" dir="ltr" required maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" pattern="[A-Za-z]{4}[0-9]{4}" placeholder="ABCD1234" data-short-input>
+          <small class="field-hint" data-en="4 letters + 4 numbers — find it in the Tawakkalna or SPL (Saudi Post) app.">٤ حروف و٤ أرقام — تلقاه في تطبيق «توكلنا» أو «سبل».</small>
+          <small class="field-err" data-en="4 letters then 4 numbers, e.g. RRRD2929">٤ حروف بعدها ٤ أرقام، مثل RRRD2929</small>
+        </div>
+        <label class="co-check"><input type="checkbox" name="no_short" data-no-short><span data-en="I don’t know my short address">ما أعرف عنواني المختصر</span></label>
+        <div class="field co-map" data-map-field>
+          <div class="co-map-label">
+            <b data-map-title data-en="Your location on the map">موقعك على الخريطة</b>
+            <button class="co-map-locate" type="button" data-locate><svg aria-hidden="true"><use href="#i-pin"/></svg><span data-en="Use my location">موقعي الحالي</span></button>
+          </div>
+          <div class="co-map-search" role="search">
+            <label class="sr-only" for="co-map-q" data-en="Search for a place">ابحث عن مكان</label>
+            <input id="co-map-q" type="search" data-map-q autocomplete="off" enterkeyhint="search" placeholder="ابحث عن حيّك أو شارعك أو معلم قريب" data-en-placeholder="Search your district, street or a landmark">
+            <button class="btn btn--sm" type="button" data-map-go><span data-en="Search">ابحث</span></button>
+          </div>
+          <ul class="co-map-results" data-map-results hidden></ul>
+          <div class="co-map-canvas" data-map-canvas dir="ltr"><p class="co-map-loading" data-en="Loading the map…">نحمّل الخريطة…</p></div>
+          <p class="co-map-status" data-map-status role="status" aria-live="polite"></p>
+          <small class="field-err" data-en="Drop the pin on your home so the courier can find you">حدّد بيتك على الخريطة عشان يلقاك المندوب</small>
+          <input type="hidden" name="pin_lat" data-pin-lat>
+          <input type="hidden" name="pin_lng" data-pin-lng>
+        </div>
         <div class="field-row">
           <div class="field">
             <label for="co-city" data-en="City">المدينة</label>
@@ -71,9 +95,8 @@
           </div>
         </div>
         <div class="field">
-          <label for="co-address" data-en="Address details">العنوان بالتفصيل</label>
-          <textarea id="co-address" name="address" rows="2" required placeholder="مثال: شارع التحلية، فيلا 12، بجانب المسجد" data-en-placeholder="e.g. Tahlia St, villa 12, next to the mosque"></textarea>
-          <small class="field-err" data-en="Add your address so the courier can find you">اكتب عنوانك عشان يوصلك المندوب</small>
+          <label for="co-address" data-en="Building, apartment &amp; landmark (optional)">رقم المبنى والشقة وأقرب معلم (اختياري)</label>
+          <textarea id="co-address" name="address" rows="2" placeholder="مثال: فيلا 12، الدور الثاني، بجانب المسجد" data-en-placeholder="e.g. villa 12, 2nd floor, next to the mosque"></textarea>
         </div>
       </section>
       <fieldset class="co-sec pay-methods" data-pay-methods>
@@ -105,6 +128,18 @@
     </form>
   </div>
 
+  <div class="checkout-step checkout-pay" data-step="pay" hidden>
+    <header class="co-head">
+      <p class="kicker">SECURE PAYMENT · <span data-pay-no></span></p>
+      <h2 class="h2" data-en="Pay securely">ادفع بأمان</h2>
+      <p class="co-secure"><svg aria-hidden="true"><use href="#i-lock"/></svg><span data-en="Order saved ✓ Pay now to confirm it">طلبك انحفظ ✓ ادفع الحين عشان نأكده</span></p>
+    </header>
+    <p class="co-pay-amount"><span data-en="Amount">المبلغ</span><strong class="num" data-pay-amount></strong></p>
+    <div class="co-pay-form" data-pay-form><p class="co-map-loading" data-en="Loading secure payment…">نحمّل الدفع الآمن…</p></div>
+    <p class="co-fine"><svg aria-hidden="true"><use href="#i-lock"/></svg><span data-en="Payments are processed by Moyasar, licensed by the Saudi Central Bank (SAMA). We never see or store your card.">الدفع عن طريق «ميسّر» المرخّصة من البنك المركزي السعودي (ساما). ما نشوف بيانات بطاقتك ولا نحفظها.</span></p>
+    <button class="btn btn--ghost btn--block" type="button" data-pay-later><span data-en="Pay later from the tracking page">أدفع لاحقًا من صفحة التتبّع</span></button>
+  </div>
+
   <div class="checkout-step checkout-done" data-step="done" hidden>
     <p class="kicker">THANK YOU · DROP 001</p>
     <h2 class="h2" data-en="Thanks for choosing ZOOOT">شكرًا لأنك اخترت زوووط</h2>
@@ -124,10 +159,6 @@
       </span>
     </button>
     <p class="checkout-next" data-checkout-next></p>
-    <div class="bank-box" data-bank hidden>
-      <strong data-en="Bank transfer details">بيانات التحويل</strong>
-      <p data-bank-text dir="auto"></p>
-    </div>
     <div class="checkout-done-actions">
       <a class="btn" data-track-link href="track.html"><svg aria-hidden="true"><use href="#i-arrow"/></svg><span data-en="Follow it live">تابع طلبك مباشر</span></a>
       <a class="btn btn--whatsapp" data-whatsapp-link href="#" target="_blank" rel="noopener" hidden><svg aria-hidden="true"><use href="#i-whatsapp"/></svg><span data-en="Confirm on WhatsApp">أكّد عبر واتساب</span></a>

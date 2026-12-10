@@ -58,6 +58,15 @@ export async function act(orderId, action, { eta = null, text = null, collected 
   return data;
 }
 
+/** Proof-of-delivery photo → the public `deliveries` bucket under a random name; returns that name. */
+export async function uploadPhoto(blob) {
+  const type = blob.type === 'image/png' || blob.type === 'image/webp' ? blob.type : 'image/jpeg';
+  const name = `${crypto.randomUUID()}.${type.split('/')[1].replace('jpeg', 'jpg')}`;
+  const { error } = await sb.storage.from('deliveries').upload(name, blob, { contentType: type, upsert: false, cacheControl: '31536000' });
+  fail(error);
+  return name;
+}
+
 export async function ping({ lat, lng, accuracy = null, heading = null, speed = null }) {
   const { error } = await sb.rpc('courier_ping', { p_lat: lat, p_lng: lng, p_accuracy: accuracy, p_heading: heading, p_speed: speed });
   fail(error);

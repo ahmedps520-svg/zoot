@@ -115,6 +115,8 @@ const ERRORS = {
   not_courier: ['هذا الحساب مو مسجّل كمندوب', 'This account isn’t a courier'],
   not_your_order: ['هذا الطلب مع مندوب ثاني', 'Another courier has this order'],
   bad_status: ['حالة الطلب ما تسمح بهذا', 'The order’s status doesn’t allow that'],
+  photo_required: ['صوّر الطلب عند الباب أول', 'Take a photo of the delivered order first'],
+  photo_failed: ['ما قدرنا نرفع الصورة — تأكد من النت وجرّب مرة ثانية', 'Couldn’t upload the photo — check your connection and try again'],
 };
 export function errorText(e) {
   const msg = e?.message || String(e);

@@ -28,6 +28,6 @@ on conflict (id) do update set
   images = excluded.images, swatches = excluded.swatches, sizes = excluded.sizes, sort = excluded.sort;
 
 insert into public.settings (key, value) values
-  ('public', '{"shipping_fee":0,"free_shipping_over":0,"whatsapp":"","payment_methods":["cod","transfer"],"bank_details":""}'::jsonb),
+  ('public', '{"shipping_fee":0,"free_shipping_over":0,"whatsapp":"","payment_methods":["cod"]}'::jsonb),
   ('notifications', '{"owner_email":"","status_emails":true,"owner_new_order":true}'::jsonb)
 on conflict (key) do nothing;

@@ -86,8 +86,12 @@ export default {
             ${methods.length ? hbars(methods, { format: money }) : `<p class="muted">—</p>`}
           </section>
           <section class="card">
-            <div class="card-h"><h2>${esc(L('بيانات التحويل', 'Transfer details'))}</h2><a class="b b-sm" href="#/settings">${icon('edit')}</a></div>
-            ${store.settings.public?.bank_details ? `<p style="white-space:pre-wrap" dir="auto">${esc(store.settings.public.bank_details)}</p>` : `<p class="muted">${esc(L('أضف بيانات حسابك البنكي من الإعدادات عشان تنضاف تلقائيًا لرسائل التذكير والفواتير.', 'Add your bank details in Settings — they’re added to reminders and invoices automatically.'))}</p>`}
+            <div class="card-h"><h2>${esc(L('الدفع الإلكتروني', 'Online payments'))}</h2><a class="b b-sm" href="#/settings">${icon('edit')}</a></div>
+            ${
+              /^pk_(test|live)_/.test(store.settings.public?.moyasar_pk || '') && (store.settings.public?.payment_methods || []).includes('online')
+                ? `<p>${esc(L('Apple Pay · مدى · بطاقة عن طريق ميسّر — مفعّل', 'Apple Pay · mada · card through Moyasar — on'))}${/^pk_test_/.test(store.settings.public.moyasar_pk) ? ` <span class="badge" style="--c:var(--yellow)"><i></i>${esc(L('وضع التجربة', 'Test mode'))}</span>` : ''}</p><p class="muted" style="font-size:13px">${esc(L('الدفعات الإلكترونية تنسجّل هنا تلقائيًا، وفلوسها تتحول لحسابك في ميسّر.', 'Online payments are recorded here automatically; the money is paid out to your Moyasar account.'))}</p>`
+                : `<p class="muted">${esc(L('اربط ميسّر من الإعدادات عشان يدفع عملاؤك بـ Apple Pay ومدى والبطاقات.', 'Connect Moyasar in Settings so customers can pay with Apple Pay, mada and cards.'))}</p>`
+            }
           </section>
         </div>
       </div>`,

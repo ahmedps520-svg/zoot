@@ -21,6 +21,7 @@ export const PAYMENT_STATUSES = [
 ];
 
 export const PAYMENT_METHODS = [
+  { id: 'online', ar: 'دفع إلكتروني (Apple Pay · مدى · بطاقة)', en: 'Online (Apple Pay · mada · card)' },
   { id: 'cod', ar: 'الدفع عند الاستلام', en: 'Cash on delivery' },
   { id: 'transfer', ar: 'تحويل بنكي', en: 'Bank transfer' },
   { id: 'mada', ar: 'مدى', en: 'mada' },

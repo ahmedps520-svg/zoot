@@ -1952,23 +1952,6 @@ html.js.motion .reveal-up {
   outline: 3px solid var(--blue);
   outline-offset: 2px;
 }
-.bank-box {
-  width: 100%;
-  max-width: 440px;
-  display: grid;
-  gap: 6px;
-  padding: 14px 16px;
-  border-radius: 14px;
-  border: 1.5px dashed rgb(13 13 13 / 0.3);
-  background: var(--paper);
-  text-align: start;
-  font-size: 14px;
-}
-.bank-box p {
-  white-space: pre-wrap;
-  font-family: var(--f-latin);
-}
-
 /* ---------------------------------------------------- checkout: trust, review, sections */
 .checkout .checkout-form {
   gap: 22px;
@@ -2329,4 +2312,206 @@ legend.co-sec-title {
 }
 .drawer-coupon[hidden] {
   display: none;
+}
+
+/* ---------------------------------------------------- checkout: short address + map */
+.co-short input {
+  font-family: var(--f-latin);
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.co-short input::placeholder {
+  letter-spacing: 0.14em;
+  color: rgb(13 13 13 / 0.25);
+}
+.co-short.is-off {
+  opacity: 0.45;
+}
+.co-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: -6px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  justify-self: start;
+}
+.co-check input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--ink);
+}
+.co-map {
+  gap: 8px;
+}
+.co-map-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 14px;
+}
+.co-map.is-required .co-map-label b::after {
+  content: ' *';
+  color: var(--magenta);
+}
+.co-map-locate {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--yellow);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.co-map-locate svg {
+  width: 16px;
+  height: 16px;
+}
+.co-map-search {
+  display: flex;
+  gap: 8px;
+}
+.co-map-search input {
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+  padding: 10px 14px;
+  font-size: 15px;
+}
+.co-map-search .btn {
+  flex-shrink: 0;
+}
+.co-map-results {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  background: var(--white);
+  max-height: 220px;
+  overflow-y: auto;
+}
+.co-map-results button {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--ink);
+  text-align: start;
+  cursor: pointer;
+}
+.co-map-results button:hover,
+.co-map-results button:focus-visible {
+  background: var(--cream);
+}
+.co-map-results small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.co-map-results .is-note {
+  padding: 8px 10px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.co-map-canvas {
+  position: relative;
+  height: 250px;
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--cream-2);
+  z-index: 0;
+}
+.co-map.is-invalid .co-map-canvas {
+  border-color: var(--magenta);
+  box-shadow: 4px 4px 0 var(--magenta);
+}
+.co-map.has-pin .co-map-canvas {
+  box-shadow: 4px 4px 0 var(--blue);
+}
+.co-map-loading {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  margin: 0;
+  padding: 16px;
+  color: var(--muted);
+  font-size: 14px;
+  text-align: center;
+}
+.co-map-status {
+  min-height: 1.3em;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.co-map-status[data-kind='ok'] {
+  color: #0f6b3a;
+}
+.co-map-status[data-kind='warn'] {
+  color: #9a5b00;
+}
+.co-map-status[data-kind='error'] {
+  color: var(--magenta);
+}
+.co-map.is-invalid .co-map-status {
+  display: none;
+}
+.map-pin-wrap {
+  background: none;
+  border: 0;
+}
+.map-pin {
+  display: block;
+  width: 32px;
+  height: 44px;
+  filter: drop-shadow(0 3px 3px rgb(0 0 0 / 0.35));
+  cursor: grab;
+}
+.map-pin svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------------------------------------------------- checkout: online payment step */
+.checkout-pay {
+  display: grid;
+  gap: 18px;
+}
+.co-pay-amount {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 0;
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: var(--yellow);
+  border: 2px solid var(--ink);
+  font-weight: 800;
+}
+.co-pay-amount strong {
+  font-family: var(--f-latin-black);
+  font-size: 26px;
+}
+.co-pay-form {
+  min-height: 200px;
+}
+.co-pay-form .mysr-form {
+  width: 100%;
+  max-width: none;
 }

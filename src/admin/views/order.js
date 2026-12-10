@@ -1,5 +1,6 @@
 import { COURIERS, FLOW, ORDER_STATUSES, PAYMENT_METHODS, SOURCES, byIdIn } from '../../js/backend/model.js';
 import { go, reload, store } from '../main.js';
+import { deliveryPhotoUrl } from '../../js/backend/config.js';
 import {
   L,
   bad,
@@ -136,9 +137,8 @@ function driverLine(o) {
 }
 
 function invoiceHTML(o) {
-  const s = store.settings.public || {};
   return `<div class="inv-head"><svg aria-hidden="true"><use href="#zooot-logo"/></svg><div style="text-align:end"><h1 style="font-size:20pt">${esc(L('فاتورة', 'Invoice'))}</h1><div dir="ltr">${esc(o.order_no)}</div><div>${esc(date(o.created_at, { day: 'numeric', month: 'long', year: 'numeric' }))}</div></div></div>
-    <p><strong>${esc(o.customer_name)}</strong><br><span dir="ltr">${esc(o.customer_phone)}</span>${o.customer_email ? `<br>${esc(o.customer_email)}` : ''}<br>${esc([o.city, o.district, o.address].filter(Boolean).join('، '))}</p>
+    <p><strong>${esc(o.customer_name)}</strong><br><span dir="ltr">${esc(o.customer_phone)}</span>${o.customer_email ? `<br>${esc(o.customer_email)}` : ''}<br>${esc([o.short_address, o.city, o.district, o.address].filter(Boolean).join('، '))}</p>
     <table><thead><tr><th>${esc(L('القطعة', 'Item'))}</th><th>${esc(L('الكمية', 'Qty'))}</th><th>${esc(L('السعر', 'Price'))}</th><th>${esc(L('المجموع', 'Total'))}</th></tr></thead><tbody>
     ${o.items.map((it) => `<tr><td>${esc(itemName(it))}<br><small>${esc(itemOpts(it))}</small></td><td>${it.qty}</td><td>${esc(money(it.unit_price))}</td><td>${esc(money(it.qty * it.unit_price))}</td></tr>`).join('')}
     </tbody></table>
@@ -150,7 +150,7 @@ function invoiceHTML(o) {
       <tr><td>${esc(L('المدفوع', 'Paid'))}</td><td>${esc(money(o.paid_amount))}</td></tr>
       <tr><td>${esc(L('المتبقي', 'Balance'))}</td><td>${esc(money(balanceOf(o)))}</td></tr>
     </table>
-    <p style="margin-top:18pt">${esc(L('الدفع', 'Payment'))}: ${esc(methodName(o.payment_method))}${s.bank_details && balanceOf(o) > 0 ? `<br><span style="white-space:pre-wrap">${esc(s.bank_details)}</span>` : ''}</p>
+    <p style="margin-top:18pt">${esc(L('الدفع', 'Payment'))}: ${esc(methodName(o.payment_method))}${o.payment_method === 'online' && balanceOf(o) > 0 ? `<br>${esc(L('ادفع أونلاين من رابط التتبّع', 'Pay online from the tracking link'))}: <span dir="ltr">${esc(trackUrl(o))}</span>` : ''}</p>
     <p style="margin-top:24pt;text-align:center">${esc(L('شكرًا إنك اخترت زوووط — البس بصوت عالي.', 'Thanks for choosing ZOOOT — wear it loud.'))}</p>`;
 }
 
@@ -268,8 +268,15 @@ function paint(host, o) {
             <div><dt>${esc(L('الجوال', 'Phone'))}</dt><dd><a href="tel:${esc(o.customer_phone)}" dir="ltr">${esc(o.customer_phone)}</a></dd></div>
             <div><dt>${esc(L('البريد', 'Email'))}</dt><dd>${o.customer_email ? `<a href="mailto:${esc(o.customer_email)}">${esc(o.customer_email)}</a>` : '<span class="muted">—</span>'}</dd></div>
             <div><dt>${esc(L('المدينة', 'City'))}</dt><dd>${esc([o.city, o.district].filter(Boolean).join('، ') || '—')}</dd></div>
+            ${o.short_address ? `<div><dt>${esc(L('العنوان المختصر', 'Short address'))}</dt><dd><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.short_address)}" target="_blank" rel="noopener" dir="ltr"><strong>${esc(o.short_address)}</strong></a></dd></div>` : ''}
+            ${o.pin_lat != null ? `<div><dt>${esc(L('الموقع', 'Location'))}</dt><dd><a href="https://www.google.com/maps?q=${o.pin_lat},${o.pin_lng}" target="_blank" rel="noopener">${icon('pin')}${esc(L('على الخريطة', 'On the map'))}</a></dd></div>` : ''}
             <div><dt>${esc(L('العنوان', 'Address'))}</dt><dd>${esc(o.address || '—')}</dd></div>
           </dl>
+          ${
+            deliveryPhotoUrl(o.delivery_photo)
+              ? `<a class="pod-photo" href="${esc(deliveryPhotoUrl(o.delivery_photo))}" target="_blank" rel="noopener" style="display:block;margin-top:14px;border-radius:12px;overflow:hidden"><img src="${esc(deliveryPhotoUrl(o.delivery_photo))}" alt="${esc(L('صورة التسليم', 'Delivery photo'))}" loading="lazy" style="display:block;width:100%;max-height:260px;object-fit:cover"></a><p class="muted" style="font-size:12.5px;margin-top:6px">${icon('camera')} ${esc(L('صورة التسليم من المندوب — العميل يشوفها في صفحة التتبّع', 'Delivery photo from the courier — the customer sees it on the tracking page'))}</p>`
+              : ''
+          }
           <div class="row" style="margin-top:14px">
             <a class="b b-sm" href="tel:${esc(o.customer_phone)}">${icon('phone')}${esc(L('اتصال', 'Call'))}</a>
             <a class="b b-sm b-wa" href="${esc(waHref(o.customer_phone, waText(o)))}" target="_blank" rel="noopener">${icon('wa')}WhatsApp</a>
