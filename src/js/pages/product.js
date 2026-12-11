@@ -4,7 +4,7 @@ import { gsap, reduceMotion, ScrollTrigger, finePointer, lockScroll } from '../c
 import { $, $$, addToCart, esc, toast } from '../core/ui.js';
 import { formatPrice, getLang, t, UI, ui } from '../core/i18n.js';
 import { byId, COLORWAYS, CONFIG, FABRICS, LOOKS, PRODUCTS, productById, STATEMENTS } from '../data.js';
-import { createOutfit, encodeOutfit, HOODIE_COLORS } from '../components/outfit.js';
+import { createOutfit, HOODIE_COLORS } from '../components/outfit.js';
 import { productCard, bindQuickAdd, productCode, TYPE_LABEL } from '../components/productCard.js';
 import { renderAnatomy } from '../components/hotspots.js';
 import { soldOut } from '../core/store.js';
@@ -291,7 +291,6 @@ function renderInfo() {
           ? `<button class="btn btn--block" type="button" disabled aria-disabled="true" style="opacity:.55;cursor:not-allowed"><span>${esc(ui('soldOutLong'))}</span></button>`
           : `<button class="btn btn--block" type="button" data-add data-magnetic="0.15"><svg aria-hidden="true"><use href="#i-bag"/></svg><span>${esc(ui('addToBag'))} — ${formatPrice(p.price)}</span></button>`
       }
-      <a class="btn btn--ghost btn--block" href="studio.html?${encodeOutfit(state)}"><span>${esc(L('عدّلها في الاستوديو', 'Remix it in the studio'))}</span></a>
     </div>
     <p class="pdp-perk"><svg aria-hidden="true"><use href="#i-crown"/></svg><span>${esc(L('تجيك في صندوق التوقيع — مع مفاجأة داخل العلبة.', 'Ships in the signature box — with a surprise inside.'))}</span></p>
     <div class="pdp-acc">${details()}</div>`;

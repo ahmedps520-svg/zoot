@@ -14,7 +14,17 @@ const read = () => {
   }
 };
 
+// The old made-to-order "custom-set" is no longer sold: drop any left in an old bag.
+const sellable = (l) => l && l.pid !== 'custom-set';
 let lines = read();
+if (!lines.every(sellable)) {
+  lines = lines.filter(sellable);
+  try {
+    localStorage.setItem(KEY, JSON.stringify(lines));
+  } catch {
+    /* ignore */
+  }
+}
 
 const persist = () => {
   try {
@@ -62,7 +72,7 @@ export const cart = {
 // Keep tabs in sync.
 window.addEventListener('storage', (e) => {
   if (e.key === KEY) {
-    lines = read();
+    lines = read().filter(sellable);
     window.dispatchEvent(new CustomEvent('cart:change', { detail: { lines } }));
   }
 });

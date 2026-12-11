@@ -8,21 +8,7 @@ const j = (v) => (v === null || v === undefined ? 'null' : `${q(JSON.stringify(v
 
 const sizesFor = (type) => (type === 'set' ? [] : CONFIG.sizes);
 
-const rows = [
-  ...PRODUCTS.map((p, i) => ({ ...p, sort: (i + 1) * 10, sizes: sizesFor(p.type) })),
-  {
-    id: 'custom-set',
-    type: 'custom',
-    ref: 'studio',
-    name: { ar: 'طقم زوووط مخصّص', en: 'Custom ZOOOT set' },
-    sub: { ar: 'من استوديو زوووط', en: 'From the ZOOOT studio' },
-    price: CONFIG.prices.set,
-    imgs: [],
-    swatches: [],
-    sizes: [],
-    sort: 999,
-  },
-];
+const rows = PRODUCTS.map((p, i) => ({ ...p, sort: (i + 1) * 10, sizes: sizesFor(p.type) }));
 
 const values = rows
   .map(
@@ -41,7 +27,7 @@ on conflict (id) do update set
   images = excluded.images, swatches = excluded.swatches, sizes = excluded.sizes, sort = excluded.sort;
 
 insert into public.settings (key, value) values
-  ('public', ${j({ shipping_fee: 0, free_shipping_over: 0, whatsapp: CONFIG.whatsapp || '', payment_methods: ['cod', 'transfer'], bank_details: '' })}),
+  ('public', ${j({ shipping_fee: 0, free_shipping_over: 0, whatsapp: CONFIG.whatsapp || '', payment_methods: ['cod'] })}),
   ('notifications', ${j({ owner_email: '', status_emails: true, owner_new_order: true })})
 on conflict (key) do nothing;
 `;

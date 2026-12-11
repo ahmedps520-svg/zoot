@@ -44,8 +44,8 @@
   inset: 0;
   background: var(--hoodie);
   mix-blend-mode: multiply;
-  -webkit-mask: url('/img/studio/hoodie-mask.webp') center / 100% 100% no-repeat;
-  mask: url('/img/studio/hoodie-mask.webp') center / 100% 100% no-repeat;
+  -webkit-mask: url('/img/preview/hoodie-mask.webp') center / 100% 100% no-repeat;
+  mask: url('/img/preview/hoodie-mask.webp') center / 100% 100% no-repeat;
   transition: background-color 0.6s ease;
 }
 .o-mini {
@@ -90,8 +90,8 @@
 .o-fold {
   position: absolute;
   inset: 0;
-  -webkit-mask: url('/img/studio/sirwal-mask.webp') center / 100% 100% no-repeat;
-  mask: url('/img/studio/sirwal-mask.webp') center / 100% 100% no-repeat;
+  -webkit-mask: url('/img/preview/sirwal-mask.webp') center / 100% 100% no-repeat;
+  mask: url('/img/preview/sirwal-mask.webp') center / 100% 100% no-repeat;
 }
 .o-fabric {
   background: var(--fab) center top / var(--fab-size, 70%) auto repeat;

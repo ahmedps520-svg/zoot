@@ -42,7 +42,7 @@
           <p class="hero-claim" data-en="Oversized hoodies, souq-fabric sirwals and one loud word on the back.">هودي أوفرسايز، شروال من أقمشة السوق، وكلمة وحدة عالية على الظهر.</p>
           <div class="hero-ctas">
             <a class="btn" href="shop.html" data-magnetic><span data-en="Shop DROP 001">تسوّق DROP 001</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
-            <a class="btn btn--ghost" href="studio.html"><span data-en="Build your look">صمّم إطلالتك</span></a>
+            <a class="btn btn--ghost" href="shop.html?type=set"><span data-en="See the look sets">شوف الأطقم</span></a>
           </div>
         </div>
         <p class="hero-tag" data-hero-fade>WEAR THE MOOD.</p>
@@ -64,6 +64,23 @@
         <div class="marquee-track"><span class="marquee-item">زوووط <svg><use href="#i-star"/></svg></span><span class="marquee-item">امسك شروالك مزبوووط <svg><use href="#i-star"/></svg></span><span class="marquee-item">على وضع زوووط <svg><use href="#i-star"/></svg></span><span class="marquee-item">المزاج زوووط <svg><use href="#i-star"/></svg></span></div>
       </div>
     </div>
+
+    <!-- ================================================== SHOP THE DROP -->
+    <section class="section drop theme-cream" id="drop" data-drop>
+      <div class="container">
+        <header class="drop-head">
+          <div>
+            <p class="kicker drop-kicker" data-reveal><i aria-hidden="true"></i><span data-en="DROP 001 · Available now">DROP 001 · متوفر الحين</span></p>
+            <h2 class="h1" data-split data-en="Shop the drop">تسوّق الدروب</h2>
+          </div>
+          <a class="btn" href="shop.html" data-magnetic data-reveal><span data-en="Shop all pieces">كل القطع</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        </header>
+        <nav class="drop-cats" aria-label="أقسام الدروب" data-en-aria-label="Shop by category" data-drop-cats></nav>
+        <p class="drop-sub" data-reveal data-en="Our picks — add straight to your bag">مختاراتنا — أضفها للسلة على طول</p>
+        <div class="drop-picks" data-drop-picks></div>
+        <a class="btn btn--block drop-all" href="shop.html"><span data-en="Shop all pieces">تسوّق كل القطع</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </div>
+    </section>
 
     <!-- ====================================================== MANIFESTO -->
     <section class="section manifesto theme-cream" id="manifesto">
@@ -162,25 +179,8 @@
         </div>
         <div class="container looks-foot">
           <div class="looks-progress" aria-hidden="true"><i data-looks-progress></i></div>
-          <a class="link-arrow" href="shop.html"><span data-en="Shop all 20 pieces">تسوّق الـ20 قطعة</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <a class="link-arrow" href="shop.html"><span data-en="Shop all pieces">تسوّق كل القطع</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
         </div>
-      </div>
-    </section>
-
-    <!-- ========================================================= STUDIO -->
-    <section class="section teaser theme-blue" id="studio-teaser">
-      <div class="teaser-dots" aria-hidden="true"></div>
-      <div class="container teaser-grid">
-        <div class="teaser-copy">
-          <p class="kicker kicker--light" data-reveal>ZOOOT STUDIO</p>
-          <h2 class="h1" data-split data-en="Build<br>your look">صمّم<br>إطلالتك</h2>
-          <p class="lead" data-reveal data-en="Hoodie colour × statement × souq fabric × the colour of the big «ZOOOT». Over 2,300 combinations — every one of them yours.">لون الهودي × العبارة × قماش السوق × لون «زوووط» الكبيرة. أكثر من 2,300 طقم — وكلها تحكي عنك.</p>
-          <ul class="teaser-chips" data-teaser-chips aria-hidden="true"></ul>
-          <a class="btn" href="studio.html" data-magnetic data-reveal><span data-en="Enter the studio">ادخل الاستوديو</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
-        </div>
-        <a class="teaser-stage" href="studio.html" data-cursor="صمّم" data-cursor-en="BUILD" aria-label="افتح الاستوديو" data-en-aria-label="Open the studio">
-          <div class="teaser-outfit" data-teaser-outfit></div>
-        </a>
       </div>
     </section>
 
@@ -244,6 +244,7 @@
       <img class="closing-logo" src="img/brand/founders-glow.webp" width="1400" height="955" alt="شذى وسارة — وراء الزوووطة" data-en-alt="Shatha &amp; Sarah — behind the ZOOOTA" loading="lazy" data-reveal="pop">
       <p class="kicker kicker--light closing-kicker" data-reveal>THIS IS ONLY THE BEGINNING.</p>
       <p class="closing-drop" data-reveal><span>ZOOOT — DROP</span><b class="outline-num">001</b></p>
+      <a class="btn closing-shop" href="shop.html" data-magnetic data-reveal><span data-en="Shop DROP 001">تسوّق DROP 001</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
     </section>
   </main>
 

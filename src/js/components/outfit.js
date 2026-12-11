@@ -16,7 +16,7 @@ export const HOODIE_COLORS = [
 
 // Absolute URL: a relative url() inside a custom property would resolve against the
 // stylesheet (assets/) in production, not the page.
-const fabricTile = (f) => new URL(`img/studio/fab-${f.img.split('/').pop().replace('.webp', '')}.webp`, document.baseURI).href;
+const fabricTile = (f) => new URL(`img/preview/fab-${f.img.split('/').pop().replace('.webp', '')}.webp`, document.baseURI).href;
 
 export function createOutfit(host, config = DEFAULT_OUTFIT, { label = '' } = {}) {
   host.classList.add('outfit');
@@ -25,11 +25,11 @@ export function createOutfit(host, config = DEFAULT_OUTFIT, { label = '' } = {})
     <div class="o-sirwal">
       <div class="o-fabric"></div>
       <div class="o-fold"></div>
-      <img class="o-trim" src="img/studio/sirwal-trim.webp" alt="" width="942" height="1600" draggable="false">
+      <img class="o-trim" src="img/preview/sirwal-trim.webp" alt="" width="942" height="1600" draggable="false">
       <svg class="o-logo" aria-hidden="true"><use href="#zooot-logo"/></svg>
     </div>
     <div class="o-hoodie">
-      <img class="o-shade" src="img/studio/hoodie-shade.webp" alt="" width="938" height="1181" draggable="false">
+      <img class="o-shade" src="img/preview/hoodie-shade.webp" alt="" width="938" height="1181" draggable="false">
       <div class="o-tint"></div>
       <svg class="o-mini" aria-hidden="true"><use href="#zooot-logo"/></svg>
       <div class="o-print"><img alt="" draggable="false"></div>
@@ -78,16 +78,4 @@ export function luminance(hex) {
     return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
   });
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-}
-
-/** Config → compact query string and back (for shareable studio links). */
-export const encodeOutfit = (c) => new URLSearchParams({ h: c.hoodie.replace('#', ''), s: c.statement, f: c.fabric, c: c.colorway }).toString();
-export function decodeOutfit(search) {
-  const p = new URLSearchParams(search);
-  const out = {};
-  if (/^[0-9a-f]{6}$/i.test(p.get('h') || '')) out.hoodie = `#${p.get('h')}`;
-  if (byId(STATEMENTS, p.get('s'))) out.statement = p.get('s');
-  if (byId(FABRICS, p.get('f'))) out.fabric = p.get('f');
-  if (byId(COLORWAYS, p.get('c'))) out.colorway = p.get('c');
-  return out;
 }

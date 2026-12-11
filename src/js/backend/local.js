@@ -101,24 +101,6 @@ const BASE = [
     sort: (i + 1) * 10,
     builtin: true,
   })),
-  {
-    id: 'custom-set',
-    type: 'custom',
-    ref: 'studio',
-    name: { ar: 'طقم زوووط مخصّص', en: 'Custom ZOOOT set' },
-    sub: { ar: 'من استوديو زوووط', en: 'From the ZOOOT studio' },
-    description: null,
-    price: CONFIG.prices.set,
-    compare_at_price: null,
-    images: [],
-    swatches: [],
-    sizes: [],
-    stock: null,
-    out_of_stock: false,
-    active: true,
-    sort: 999,
-    builtin: true,
-  },
 ];
 
 function products(db) {

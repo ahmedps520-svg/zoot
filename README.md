@@ -13,10 +13,9 @@ Brand design by **Shatha & Sarah Alghamdi** · Website developed by **Mamar**.
 
 | Page | What it does |
 | --- | --- |
-| `index.html` | Campaign hero, scroll-lit manifesto, the iconic back, **statement explorer** (S01–S06, autoplay), draggable **mood meter** that picks your statement, pinned horizontal **collection** of the 8 looks, live studio teaser, draggable street polaroids, the flip-card "surprise inside the box". |
-| `shop.html` | All 20 pieces (8 look sets, 6 statement hoodies, 6 sirwal colourways), animated filter & sort (GSAP Flip), hover quick-add by size. |
+| `index.html` | Campaign hero, scroll-lit manifesto, the iconic back, **statement explorer** (S01–S06, autoplay), draggable **mood meter** that picks your statement, **shop the drop** block right under the hero (Sets / Hoodies / Sirwals tiles with live counts and prices, plus picks you can add straight to the bag), pinned horizontal **collection** of the 8 looks, draggable street polaroids, the flip-card "surprise inside the box". |
+| `shop.html` | All 20 pieces (8 look sets, 6 statement hoodies, 6 sirwal colourways), animated filter & sort (GSAP Flip), hover quick-add by size on desktop, a bag button on every card that opens a quick size sheet on phones (and for look sets everywhere). Header and menu category links switch the filter in place. |
 | `product.html?id=…` | Follows the magazine's e-store concept (p.62): starts from the **back**, then look → statement → size. Hover zoom on the print, live recoloured preview for any hoodie colour, sirwal anatomy hotspots, "how to wear it", fit guide, sticky mobile buy bar. |
-| `studio.html` | **ZOOOT Studio** configurator: hoodie colour × statement × souq fabric × «زوووط» colourway, rendered live (2,300+ combinations), zoom views, randomiser, shareable URLs, add the custom set to the bag. |
 | `story.html` | The brand system as an editorial: signature rules, logo variants, colourways, click-to-copy colour system, souq fabrics, anatomy, hoodie & print spec, print methods, founders' signature collection. |
 | `ramadan.html` | **Ramadan envelope page** (opened from the QR in the envelopes, `?k=` secret key): live countdown to 1 Ramadan, then reveals the discount code and saves it so checkout applies it automatically. |
 | `track.html` | **Order tracking** for customers: order number + the mobile used at checkout → live status timeline, courier and tracking number, items. Orders placed or tracked on a device are remembered there ("My orders"), so refreshing never asks again; the page updates by itself within a second or two. Also handles newsletter unsubscribe links. |
@@ -162,11 +161,11 @@ public/img/          optimised WebP assets extracted from the magazine
 
 **Translations** sit next to the Arabic in the HTML: `data-en="…"` for text and `data-en-placeholder`, `data-en-aria-label` or `data-en-alt` for attributes. JS-only strings live in `UI` in `src/js/core/i18n.js`.
 
-**The logo** is the real vector «زوووط» from the magazine, used as an SVG symbol with three CSS variables (`--zl-fill`, `--zl-edge`, `--zl-shadow`). That lets the studio and the colourway pickers recolour it live.
+**The logo** is the real vector «زوووط» from the magazine, used as an SVG symbol with three CSS variables (`--zl-fill`, `--zl-edge`, `--zl-shadow`). That lets the colourway pickers and the product preview recolour it live.
 
 ## Imagery
 
-All photos and artwork come from the magazine PDF. Low-resolution shots were upscaled locally with Real-ESRGAN. The statement artworks were cut out from their black backgrounds so they can sit on any hoodie colour. The studio renders the magazine's flat illustrations with live recolouring and fabric masks; it is labelled on-site as a digital preview.
+All photos and artwork come from the magazine PDF. Low-resolution shots were upscaled locally with Real-ESRGAN. The statement artworks were cut out from their black backgrounds so they can sit on any hoodie colour. The product page's live preview (hoodie colours that weren't photographed) renders the magazine's flat illustrations with live recolouring and fabric masks (`public/img/preview/`); it is labelled on-site as a digital preview.
 
 ## Banana Claude (AI image skill)
 

@@ -37,12 +37,6 @@ function apply(snapshot) {
     set(p, 'soldOut', Boolean(row.out_of_stock) || (row.stock ? Object.values(row.stock).every((v) => Number(v) <= 0) : false));
     set(p, 'stock', row.stock || null);
   }
-  const custom = snapshot.rows.find((r) => r.id === 'custom-set');
-  if (custom && CONFIG.prices.set !== Number(custom.price)) {
-    CONFIG.prices.set = Number(custom.price);
-    changed = true;
-  }
-  CONFIG.customSoldOut = custom ? Boolean(custom.out_of_stock) : false;
   const before = JSON.stringify(storeSettings);
   Object.assign(storeSettings, snapshot.settings || {});
   if (JSON.stringify(storeSettings) !== before) changed = true; // e.g. online payment switched on
@@ -65,7 +59,7 @@ export function soldOut(p, size) {
 function repriceCart() {
   let touched = false;
   for (const l of cart.lines) {
-    const price = l.pid === 'custom-set' ? CONFIG.prices.set : PRODUCTS.find((p) => p.id === l.pid)?.price;
+    const price = PRODUCTS.find((p) => p.id === l.pid)?.price;
     if (price != null && l.price !== price) {
       l.price = price;
       touched = true;

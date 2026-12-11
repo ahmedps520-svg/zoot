@@ -26,7 +26,7 @@ into Supabase / GitHub / Resend settings pages themselves.
 
 ## Supabase (project ref `ffwjxvrporoittxrllru`) — live since 2026-10-23
 
-- Schema = `supabase/migrations/*.sql` + `supabase/seed.sql` (21 products). On the live project they were applied in
+- Schema = `supabase/migrations/*.sql` + `supabase/seed.sql` (20 products). On the live project they were applied in
   pieces through the Supabase connector: statements like `drop ... if exists` and `delete` wait for the owner's
   confirmation and time out after 60 s, so on a fresh object leave them out, and remove data as the owner via the
   REST API (RLS lets admins delete) instead of `delete` through the connector.

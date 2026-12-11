@@ -96,16 +96,29 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 7px 12px;
+  min-height: 40px;
+  padding: 8px 16px;
   margin-inline-end: 6px;
   border-radius: 999px;
   background: var(--ink);
   color: var(--cream);
-  font-family: var(--f-latin);
   font-weight: 800;
-  font-size: 10.5px;
-  letter-spacing: 0.18em;
-  direction: ltr;
+  font-size: 14px;
+  white-space: nowrap;
+  transition:
+    background 0.25s,
+    color 0.25s,
+    transform 0.25s var(--spring);
+}
+.drop-pill .pill-short {
+  display: none;
+}
+.drop-pill:hover {
+  background: var(--magenta);
+  color: var(--white);
+}
+.drop-pill:active {
+  transform: scale(0.95);
 }
 .drop-pill i {
   width: 7px;
@@ -211,15 +224,46 @@ html[lang='en'] .lang-btn .lang-ar {
 
 @media (max-width: 960px) {
   .main-nav,
-  .drop-pill,
   .brand-word {
     display: none;
+  }
+  .drop-pill {
+    margin-inline-end: 4px;
+    padding-inline: 14px;
+  }
+  .drop-pill .pill-long {
+    display: none;
+  }
+  .drop-pill .pill-short {
+    display: inline;
   }
   .menu-btn {
     display: grid;
   }
   .header-actions {
     margin-inline-start: auto;
+    gap: 2px;
+  }
+}
+@media (max-width: 370px) {
+  .header-inner {
+    gap: 6px;
+    padding-inline: 12px 4px;
+  }
+  [dir='ltr'] .header-inner {
+    padding-inline: 12px 4px;
+  }
+  .brand-logo {
+    width: 66px;
+    height: 34px;
+  }
+  .drop-pill {
+    min-height: 36px;
+    padding-inline: 12px;
+  }
+  .header-actions .icon-btn {
+    width: 40px;
+    height: 40px;
   }
 }
 
@@ -255,7 +299,7 @@ html[lang='en'] .lang-btn .lang-ar {
   gap: 16px;
   font-family: var(--f-head);
   font-weight: 900;
-  font-size: clamp(38px, 11vw, 64px);
+  font-size: clamp(32px, min(9.5vw, 6.4svh), 60px);
   line-height: 1.2;
   overflow: hidden;
 }
@@ -727,6 +771,195 @@ html[lang='en'] .tape {
     display: none;
   }
 }
+/* Sirwal colourway shots are landscape: letterbox them on souq kilim. */
+.p-card[data-type='sirwal'] .p-media img:first-child {
+  object-fit: contain;
+  background: linear-gradient(rgb(13 13 13 / 0.55), rgb(13 13 13 / 0.55)), url('/img/fabrics/souq-onbody.webp') center / cover;
+}
+/* Phones: a round "add to bag" button on every card opens the quick-add sheet. */
+.p-plus {
+  display: none;
+}
+@media (hover: none) {
+  .p-plus {
+    position: absolute;
+    inset-inline-end: 10px;
+    bottom: 10px;
+    z-index: 3;
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: var(--yellow);
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    box-shadow: 3px 3px 0 var(--ink);
+    transition: transform 0.25s var(--spring);
+  }
+  .p-plus:active {
+    transform: scale(0.9);
+  }
+  .p-plus svg {
+    width: 20px;
+    height: 20px;
+  }
+  .p-plus span {
+    position: absolute;
+    top: -4px;
+    inset-inline-start: -4px;
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--magenta);
+    color: var(--white);
+    font-family: var(--f-latin-black);
+    font-size: 14px;
+    line-height: 1;
+  }
+}
+
+/* -------------------------------------------------------- quick-add sheet */
+/* .modal.qsheet: beats the generic .modal rules that come later in this file. */
+.modal.qsheet {
+  display: grid;
+  gap: 18px;
+  width: min(520px, calc(100% - 24px));
+  padding: clamp(20px, 3.4vw, 32px);
+}
+.modal.qsheet:not([open]) {
+  display: none;
+}
+.qs-head {
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  gap: 16px;
+  align-items: center;
+  padding-inline-end: 40px;
+}
+.qs-head img {
+  width: 92px;
+  height: 115px;
+  object-fit: cover;
+  border-radius: 14px;
+  background: var(--cream-2);
+}
+.qs-head .kicker {
+  margin-bottom: 4px;
+}
+.qs-name {
+  font-family: var(--f-head);
+  font-weight: 900;
+  font-size: clamp(20px, 2.4vw, 26px);
+  line-height: 1.25;
+}
+html[lang='en'] .qs-name {
+  font-weight: 400;
+  text-transform: uppercase;
+  line-height: 1.05;
+}
+.qs-price {
+  margin-top: 6px;
+  font-weight: 800;
+  font-size: 17px;
+}
+.qs-block {
+  display: grid;
+  gap: 10px;
+}
+.qs-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  font-size: 14px;
+}
+.qs-title span {
+  font-weight: 700;
+}
+.qs-title b {
+  font-weight: 600;
+  color: var(--muted);
+  text-align: end;
+}
+.qsheet .opt-group {
+  gap: 6px;
+}
+.qsheet .opt--size {
+  flex: 1;
+  min-width: 48px;
+  padding-inline: 6px;
+}
+.qs-statements {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+.qs-st {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  place-items: center;
+  aspect-ratio: 1;
+  min-width: 0;
+  padding: 6px 4px 3px;
+  border-radius: 12px;
+  background: var(--ink);
+  border: 2px solid var(--ink);
+  color: var(--cream);
+}
+.qs-st img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+.qs-st span {
+  font-size: 10px;
+  opacity: 0.7;
+}
+.qs-st[aria-checked='true'] {
+  box-shadow:
+    0 0 0 3px var(--cream),
+    0 0 0 5px var(--magenta);
+}
+.qs-add {
+  margin-top: 4px;
+}
+.qs-more {
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.qs-more svg {
+  width: 16px;
+  height: 16px;
+}
+/* Phones: slide up from the bottom like a native sheet. */
+@media (max-width: 760px) {
+  .modal.qsheet {
+    width: 100%;
+    max-width: 100%;
+    max-height: 92svh;
+    margin: auto 0 0;
+    border-radius: 24px 24px 0 0;
+    padding-bottom: calc(20px + env(safe-area-inset-bottom));
+  }
+  .modal.qsheet[open] {
+    animation: sheet-up 0.45s var(--ease);
+  }
+}
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
 .p-info {
   display: grid;
   grid-template-columns: 1fr auto;
@@ -766,6 +999,20 @@ html[lang='en'] .p-name {
   inset: 0;
   z-index: 1;
   border-radius: var(--radius);
+}
+/* Two-up grids on phones: keep each card to the photo, name and price. */
+@media (max-width: 760px) {
+  .p-sub,
+  .p-card .sw-row {
+    display: none;
+  }
+  .p-info {
+    grid-template-columns: 1fr;
+  }
+  .p-price {
+    grid-row: auto;
+    grid-column: 1;
+  }
 }
 
 /* ---------------------------------------------------------------- forms */

@@ -5,9 +5,9 @@ import { InertiaPlugin } from 'gsap/InertiaPlugin';
 import { finePointer, gsap, reduceMotion, ScrollTrigger } from '../core/motion.js';
 import { $, $$, esc } from '../core/ui.js';
 import { formatPrice, t, ui } from '../core/i18n.js';
-import { byId, COLORWAYS, FABRICS, LOOKS, PRODUCTS, STATEMENTS } from '../data.js';
+import { byId, LOOKS, PRODUCTS, STATEMENTS } from '../data.js';
 import { createGauge } from '../components/gauge.js';
-import { createOutfit } from '../components/outfit.js';
+import { bindQuickAdd, productCard } from '../components/productCard.js';
 
 gsap.registerPlugin(Draggable, InertiaPlugin);
 
@@ -259,45 +259,39 @@ function setupLooks() {
   });
 }
 
-/* ---------------------------------------------------------------- teaser */
-function setupTeaser() {
-  const host = $('[data-teaser-outfit]');
-  const chips = $('[data-teaser-chips]');
-  const presets = LOOKS.map((l, i) => ({ hoodie: l.hoodie, statement: STATEMENTS[i % STATEMENTS.length].id, fabric: l.fabric, colorway: l.colorway }));
-  let i = 0;
-  const outfit = createOutfit(host, presets[0], { label: t({ ar: 'معاينة طقم زوووط', en: 'ZOOOT outfit preview' }) });
-  const renderChips = (c) => {
-    const st = byId(STATEMENTS, c.statement);
-    const fab = byId(FABRICS, c.fabric);
-    const cw = byId(COLORWAYS, c.colorway);
-    const look = LOOKS.find((l) => l.hoodie === c.hoodie);
-    chips.innerHTML = [
-      [c.hoodie, ui('hoodieColor'), t({ ar: look.ar, en: look.en })],
-      [st.colors[1], ui('statement'), `S${st.n}`],
-      [null, ui('fabric'), t({ ar: fab.ar, en: fab.en })],
-      [cw.fill, ui('backLogo'), t({ ar: cw.ar, en: cw.en })],
-    ]
-      .map(([c2, k, v]) => `<li>${c2 ? `<i class="sw" style="--c:${c2}"></i>` : `<i class="sw" style="background:url(${fab.img}) center/cover"></i>`}<small>${esc(k)}</small> ${esc(v)}</li>`)
-      .join('');
+/* ------------------------------------------------------------ shop drop */
+const CATS = [
+  { type: 'set', name: { ar: 'الأطقم', en: 'Look sets' }, sub: { ar: 'هودي + شروال', en: 'Hoodie + sirwal' }, img: () => LOOKS[0].imgs[0] },
+  { type: 'hoodie', name: { ar: 'الهوديز', en: 'Hoodies' }, sub: { ar: 'عبارة على الظهر', en: 'A statement on the back' }, img: () => STATEMENTS[0].back },
+  { type: 'sirwal', name: { ar: 'الشراويل', en: 'Sirwals' }, sub: { ar: 'أقمشة السوق', en: 'Souq fabrics' }, img: () => 'img/details/iconic-back.webp' },
+];
+const PICKS = ['hoodie-01', 'set-01', 'sirwal-souq-pop', 'hoodie-03', 'set-02', 'hoodie-05', 'sirwal-late-night', 'set-06'];
+
+function setupDrop() {
+  const cats = $('[data-drop-cats]');
+  const picks = $('[data-drop-picks]');
+  const render = () => {
+    cats.innerHTML = CATS.map((c) => {
+      const live = PRODUCTS.filter((p) => p.type === c.type && !p.hidden);
+      const from = live.length ? Math.min(...live.map((p) => p.price)) : null;
+      return `
+        <a class="drop-cat" href="shop.html?type=${c.type}" data-cursor="تسوّق" data-cursor-en="SHOP">
+          <img src="${c.img()}" alt="" loading="lazy" decoding="async">
+          <span class="drop-cat-text">
+            <strong>${esc(t(c.name))}</strong>
+            <small>${esc(t(c.sub))}</small>
+            <span class="drop-cat-meta">${live.length} ${esc(ui('results'))}${from != null ? ` · ${esc(ui('from'))} ${formatPrice(from)}` : ''}</span>
+          </span>
+          <span class="drop-cat-go" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span>
+        </a>`;
+    }).join('');
+    const items = PICKS.map((id) => PRODUCTS.find((p) => p.id === id)).filter((p) => p && !p.hidden);
+    picks.innerHTML = items.slice(0, 8).map((p) => productCard(p)).join('');
   };
-  renderChips(presets[0]);
-  window.addEventListener('langchange', () => renderChips(outfit.config));
-  if (reduceMotion) return;
-  let timer;
-  ScrollTrigger.create({
-    trigger: host,
-    start: 'top bottom',
-    end: 'bottom top',
-    onToggle: (self) => {
-      clearInterval(timer);
-      if (self.isActive)
-        timer = setInterval(() => {
-          i = (i + 1) % presets.length;
-          renderChips(outfit.update(presets[i]));
-          gsap.fromTo(host.querySelector('.o-logo'), { scale: 0.7 }, { scale: 1, duration: 0.7, ease: 'back.out(3)' });
-        }, 2400);
-    },
-  });
+  render();
+  bindQuickAdd(picks, PRODUCTS);
+  window.addEventListener('langchange', render);
+  window.addEventListener('catalog:change', render);
 }
 
 /* ---------------------------------------------------------------- street */
@@ -329,8 +323,8 @@ boot({
     setupHero();
     setupStatements();
     setupMood();
+    setupDrop();
     setupLooks();
-    setupTeaser();
     setupStreet();
   },
   intro: heroIntro,

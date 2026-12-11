@@ -18,10 +18,8 @@ export { $, $$, esc };
 function initHeader() {
   const header = $('[data-header]');
   if (!header) return;
-  const page = document.body.dataset.page;
-  $$('[data-nav]', header).forEach((a) => {
-    if (a.dataset.nav === page) a.setAttribute('aria-current', 'page');
-  });
+  markNav();
+  window.addEventListener('shop:filter', markNav);
   let lastY = window.scrollY;
   const onScroll = () => {
     const y = window.scrollY;
@@ -31,6 +29,16 @@ function initHeader() {
     lastY = y;
   };
   window.addEventListener('scroll', onScroll, { passive: true });
+}
+
+/** Underline the header link for this page (on the shop: the category being shown). */
+function markNav() {
+  const page = document.body.dataset.page;
+  const type = page === 'shop' ? new URLSearchParams(location.search).get('type') : null;
+  $$('[data-nav], [data-nav-type]', $('[data-header]')).forEach((a) => {
+    const on = type ? a.dataset.navType === type : a.dataset.nav === page;
+    on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
+  });
 }
 
 /* ------------------------------------------------------------------- menu */
