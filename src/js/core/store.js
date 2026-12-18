@@ -10,6 +10,8 @@ import { cart } from './cart.js';
 
 const CACHE = 'zooot-catalog-v1';
 export const storeSettings = { shipping_fee: 0, free_shipping_over: 0, payment_methods: ['cod'], whatsapp: '' };
+/** Star ratings for the product cards and the newsletter welcome offer (no code). */
+export const shopExtras = { ratings: {}, welcome: null };
 
 const readCache = () => {
   try {
@@ -36,6 +38,12 @@ function apply(snapshot) {
     set(p, 'compareAt', row.compare_at_price ? Number(row.compare_at_price) : null);
     set(p, 'soldOut', Boolean(row.out_of_stock) || (row.stock ? Object.values(row.stock).every((v) => Number(v) <= 0) : false));
     set(p, 'stock', row.stock || null);
+    const r = snapshot.extras?.ratings?.[p.id];
+    set(p, 'rating', r ? { avg: Number(r[0]), count: Number(r[1]) } : null);
+  }
+  if (snapshot.extras) {
+    if (JSON.stringify(shopExtras.welcome) !== JSON.stringify(snapshot.extras.welcome || null)) changed = true;
+    Object.assign(shopExtras, { ratings: snapshot.extras.ratings || {}, welcome: snapshot.extras.welcome || null });
   }
   const before = JSON.stringify(storeSettings);
   Object.assign(storeSettings, snapshot.settings || {});
@@ -74,8 +82,13 @@ export function syncCatalog(force = false) {
   syncing ||= (async () => {
     try {
       const api = await publicApi();
-      const [rows, settings] = await Promise.all([api.catalog(), api.publicSettings().catch(() => ({}))]);
-      const snapshot = { rows: rows.map(({ id, price, compare_at_price, out_of_stock, stock }) => ({ id, price, compare_at_price, out_of_stock, stock })), settings, at: Date.now() };
+      const [rows, settings, extras] = await Promise.all([api.catalog(), api.publicSettings().catch(() => ({})), api.shopExtras?.().catch(() => null)]);
+      const snapshot = {
+        rows: rows.map(({ id, price, compare_at_price, out_of_stock, stock }) => ({ id, price, compare_at_price, out_of_stock, stock })),
+        settings,
+        extras: extras || readCache()?.extras || null,
+        at: Date.now(),
+      };
       const changed = apply(snapshot);
       try {
         localStorage.setItem(CACHE, JSON.stringify(snapshot));
@@ -96,7 +109,7 @@ export function syncCatalog(force = false) {
 // Demo mode: the dashboard in another tab changes stock/prices → follow along live.
 publicApi().then((api) =>
   api.onChange?.((c) => {
-    if (c.table === 'products' || c.table === 'settings' || c.table === '*') {
+    if (['products', 'settings', 'reviews', 'coupons', '*'].includes(c.table)) {
       syncCatalog(true);
     }
   }),

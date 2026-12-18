@@ -96,6 +96,25 @@ function photoHTML(o) {
   </figure>`;
 }
 
+/** Delivered → ask for a review (only real buyers can; the owner approves before it shows). */
+function reviewHTML(o) {
+  if (o.status !== 'delivered') return '';
+  if (Number(o.reviewed) > 0)
+    return `<p class="track-review is-done"><svg aria-hidden="true"><use href="#i-rate"/></svg><span>${esc(L('شكرًا على تقييمك ✦ نراجعه وننشره قريب.', 'Thanks for your review ✦ We’ll publish it soon.'))}</span></p>`;
+  return `<div class="track-review">
+    <p><svg aria-hidden="true"><use href="#i-rate"/></svg><span><b>${esc(L('وش رأيك بطلبك؟', 'How was your order?'))}</b><small>${esc(L('قيّم قطعك وأضف صورتك — يساعد غيرك يختار.', 'Rate your pieces and add a photo — it helps others choose.'))}</small></span></p>
+    <button class="btn btn--sm" type="button" data-review>${esc(L('قيّم طلبك', 'Rate your order'))}</button>
+  </div>`;
+}
+
+function giftHTML(o) {
+  if (!o.gift) return '';
+  const bits = [o.gift.wrap && L('تغليف هدية', 'Gift wrapped'), o.gift.hide_price && L('بدون أسعار في الصندوق', 'No prices in the box')].filter(Boolean);
+  return `<div class="track-gift"><svg aria-hidden="true"><use href="#i-gift"/></svg><div><b>${esc(L('طلب هدية', 'Gift order'))}</b>${bits.length ? `<small>${esc(bits.join(' · '))}</small>` : ''}${
+    o.gift.note ? `<q>${esc(o.gift.note)}</q>` : ''
+  }</div></div>`;
+}
+
 const needsPayment = (o) => o.payment_method === 'online' && Number(o.balance) > 0 && o.status !== 'cancelled' && onlineReady(storeSettings);
 
 function payHTML(o) {
@@ -125,6 +144,7 @@ function render(o) {
       <p class="lead">${esc(L(...COPY[o.status]))}</p>
       ${payHTML(o)}
       ${photoHTML(o)}
+      ${reviewHTML(o)}
       ${driverHTML(o.driver)}
       ${
         cancelled
@@ -142,10 +162,11 @@ function render(o) {
           ? `<div class="track-ship"><span>${esc(L('شركة الشحن', 'Courier'))}: <b>${esc(o.courier || '—')}</b></span>${o.tracking_no ? `<button type="button" class="track-copy" data-copy="${esc(o.tracking_no)}"><span>${esc(L('رقم الشحنة', 'Tracking'))}:</span> <b dir="ltr">${esc(o.tracking_no)}</b> <small>${esc(L('نسخ', 'Copy'))}</small></button>` : ''}</div>`
           : ''
       }
+      ${giftHTML(o)}
       <ul class="track-items">${(o.items || [])
         .map(
           (it) => `<li>
-            ${it.image ? `<img src="${esc(it.image)}" alt="" loading="lazy">` : '<span class="track-ph"></span>'}
+            ${it.image ? `<img src="${esc(it.image)}" alt="" loading="lazy">` : `<span class="track-ph">${it.name?.en === 'Gift wrap' ? '<svg aria-hidden="true"><use href="#i-gift"/></svg>' : ''}</span>`}
             <div><b>${esc(t(it.name))}</b>${it.qty > 1 ? ` <span class="num">×${it.qty}</span>` : ''}<small>${esc((it.options || []).map((op) => `${t(op.label)}: ${typeof op.value === 'object' ? t(op.value) : op.value}`).join(' · '))}</small></div>
           </li>`,
         )
@@ -426,6 +447,16 @@ boot({
       }
       if (e.target.closest('[data-another]')) savedOrders().length > 1 ? showList() : showForm();
       if (e.target.closest('[data-pay-now]') && current?.data) openPay(current.data);
+      if (e.target.closest('[data-review]') && current?.data) {
+        const o = current.data;
+        import('../components/reviews.js').then((m) => m.openReviewDialog({ orderNo: o.order_no, phone: phoneFor(o.order_no) || current.phone || '' }));
+      }
+    });
+    window.addEventListener('reviews:sent', (e) => {
+      if (current?.data && (!e.detail?.orderNo || e.detail.orderNo === current.data.order_no)) {
+        current.data = { ...current.data, reviewed: Math.max(1, Number(current.data.reviewed) || 0) };
+        render(current.data);
+      }
     });
     $('[data-track-mine]').addEventListener('click', (e) => {
       const card = e.target.closest('[data-open]');

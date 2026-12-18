@@ -1,4 +1,5 @@
 <a class="skip-link" href="#main" data-en="Skip to content">تخطَّ إلى المحتوى</a>
+<div class="announce" data-announce hidden></div>
 
 <header class="site-header" data-header>
   <div class="header-inner">
@@ -17,6 +18,8 @@
 
     <div class="header-actions">
       <a class="drop-pill" href="shop.html" data-nav="shop-pill"><i aria-hidden="true"></i><span class="pill-long" data-en="Shop the drop">تسوّق الدروب</span><span class="pill-short" data-en="Shop">تسوّق</span></a>
+      <button class="icon-btn search-btn" type="button" data-search-open aria-label="ابحث في المتجر" data-en-aria-label="Search the shop"><svg aria-hidden="true"><use href="#i-search"/></svg></button>
+      <a class="icon-btn fav-head" href="shop.html?type=fav" data-nav-type="fav" aria-label="المفضلة" data-en-aria-label="Favourites"><svg aria-hidden="true"><use href="#i-heart"/></svg><span class="bag-count fav-count" data-fav-count>0</span></a>
       <button class="icon-btn lang-btn" type="button" data-lang-toggle aria-label="Switch to English" data-en-aria-label="التبديل إلى العربية">
         <span class="lang-ar">EN</span><span class="lang-en">ع</span>
       </button>
@@ -33,6 +36,7 @@
 
 <div class="mobile-menu" id="mobile-menu" data-menu hidden>
   <div class="mobile-menu-bg" aria-hidden="true"></div>
+  <button class="mm-search" type="button" data-search-open data-menu-link><svg aria-hidden="true"><use href="#i-search"/></svg><span data-en="Search the shop…">ابحث في المتجر…</span></button>
   <nav class="mobile-menu-nav" aria-label="قائمة الجوال" data-en-aria-label="Mobile navigation">
     <a href="shop.html" data-menu-link><small>01</small><span data-en="Shop the drop">تسوّق الدروب</span></a>
     <a href="shop.html?type=set" data-menu-link><small>02</small><span data-en="Look sets">الأطقم</span></a>
@@ -40,8 +44,13 @@
     <a href="shop.html?type=sirwal" data-menu-link><small>04</small><span data-en="Sirwals">الشراويل</span></a>
     <a href="track.html" data-menu-link><small>05</small><span data-en="My orders">طلباتي</span></a>
     <a href="story.html" data-menu-link><small>06</small><span data-en="The story">الحكاية</span></a>
-    <a href="index.html" data-menu-link><small>07</small><span data-en="Home">الرئيسية</span></a>
+    <a href="help.html" data-menu-link><small>07</small><span data-en="Help">المساعدة</span></a>
   </nav>
+  <div class="mm-quick">
+    <a href="shop.html?type=fav" data-menu-link><svg aria-hidden="true"><use href="#i-heart"/></svg><span data-en="Favourites">المفضلة</span> <b class="num" data-fav-count>0</b></a>
+    <a href="help.html#returns" data-menu-link><svg aria-hidden="true"><use href="#i-return"/></svg><span data-en="Returns">الاستبدال</span></a>
+    <a href="help.html#contact" data-menu-link><svg aria-hidden="true"><use href="#i-chat"/></svg><span data-en="Contact">تواصل</span></a>
+  </div>
   <div class="mobile-menu-foot">
     <p class="kicker">WEAR THE MOOD. OWN THE STREET.</p>
     <div class="socials">

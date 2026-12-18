@@ -534,3 +534,7 @@ html[lang='en'] .sheet h2 {
 html[lang='en'] .c-login-card h1 {
   font-weight: 400;
 }
+.c-gift {
+  background: #fdeef5;
+  font-weight: 700;
+}

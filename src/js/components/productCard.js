@@ -2,7 +2,8 @@ import { CONFIG, LOOKS, PRODUCTS, STATEMENTS, COLORWAYS, byId } from '../data.js
 import { formatPrice, t, UI, ui } from '../core/i18n.js';
 import { esc } from '../core/ui.js';
 import { addToCart, toast } from '../core/ui.js';
-import { soldOut } from '../core/store.js';
+import { soldOut, storeSettings } from '../core/store.js';
+import { favs } from '../core/favs.js';
 import { lockScroll } from '../core/motion.js';
 
 export const TYPE_LABEL = { set: UI.typeSet, hoodie: UI.typeHoodie, sirwal: UI.typeSirwal };
@@ -25,10 +26,19 @@ const quickHTML = (p) =>
           .map((s) => `<button type="button" data-quick="${p.id}" data-size="${s}" ${soldOut(p, s) ? `disabled aria-disabled="true" title="${esc(ui('sizeSoldOut'))}"` : ''}>${s}</button>`)
           .join('')}</div>`;
 
+/** Total pieces left when the owner tracks stock and it's running low (else null). */
+export function lowLeft(p) {
+  if (!p.stock || soldOut(p)) return null;
+  const total = Object.values(p.stock).reduce((a, n) => a + Math.max(0, Number(n) || 0), 0);
+  return total > 0 && total <= (Number(storeSettings.low_stock_at) || 3) ? total : null;
+}
+
 export function productCard(p, { quick = true } = {}) {
   if (p.hidden) return '';
   const name = t(p.name);
   const out = soldOut(p);
+  const fav = favs.has(p.id);
+  const left = lowLeft(p);
   return `
   <article class="p-card${out ? ' is-soldout' : ''}" data-id="${p.id}" data-type="${p.type}" data-price="${p.price}"${quick ? ' data-q="1"' : ''}>
     <div class="p-media">
@@ -36,12 +46,15 @@ export function productCard(p, { quick = true } = {}) {
       ${p.imgs[1] ? `<img src="${p.imgs[1]}" alt="" loading="lazy" decoding="async">` : ''}
       <div class="p-badges"><span class="tag ${p.type === 'set' ? 'tag--yellow' : p.type === 'hoodie' ? 'tag--ink' : ''}">${esc(t(TYPE_LABEL[p.type]))}</span><span class="p-num">${productCode(p)}</span></div>
       ${out ? `<span class="p-soldout">${esc(ui('soldOut'))}</span>` : ''}
+      ${left ? `<span class="p-low">${esc(t({ ar: `باقي ${left} بس`, en: `Only ${left} left` }))}</span>` : ''}
+      <button type="button" class="p-fav" data-fav="${p.id}" aria-pressed="${fav}" aria-label="${esc(t({ ar: `أضف ${name} للمفضلة`, en: `Save ${name} to favourites` }))}"><svg aria-hidden="true"><use href="#i-heart${fav ? '-fill' : ''}"/></svg></button>
       ${quick ? quickHTML(p) : ''}
       ${quick && !out ? `<button type="button" class="p-plus" data-quick-open="${p.id}" aria-label="${esc(`${ui('addToBag')} — ${name}`)}"><svg aria-hidden="true"><use href="#i-bag"/></svg><span>+</span></button>` : ''}
     </div>
     <div class="p-info">
       <h3 class="p-name">${esc(name)}</h3>
       <span class="p-price">${priceHTML(p)}</span>
+      ${p.rating?.count ? `<span class="p-rate" aria-label="${esc(t({ ar: `${p.rating.avg} من 5 · ${p.rating.count} تقييم`, en: `${p.rating.avg} out of 5 · ${p.rating.count} reviews` }))}"><svg aria-hidden="true"><use href="#i-rate"/></svg><b class="num">${Number(p.rating.avg).toFixed(1)}</b><small class="num">(${p.rating.count})</small></span>` : ''}
       <p class="p-sub">${esc(t(p.sub))}</p>
       <span class="sw-row" aria-hidden="true">${p.swatches.map((c) => `<i class="sw" style="--c:${c}"></i>`).join('')}</span>
     </div>

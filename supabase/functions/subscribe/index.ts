@@ -33,5 +33,6 @@ Deno.serve(async (req) => {
       headers: { 'List-Unsubscribe': `<${unsubscribeUrl}>` },
     });
   }
-  return json({ ok: true, is_new: Boolean(data?.is_new) });
+  // The welcome code (if the owner set one) is shown in the sign-up popup straight away.
+  return json({ ok: true, is_new: Boolean(data?.is_new), welcome: data?.welcome ?? null });
 });

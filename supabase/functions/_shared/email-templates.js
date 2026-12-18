@@ -342,6 +342,7 @@ export function ownerNewOrderEmail(opts) {
     ${p(`${esc(order.city || '')} · <span dir="ltr">${esc(order.customer_phone)}</span>${order.customer_email ? ` · ${esc(order.customer_email)}` : ''}`, font)}
     ${itemsTable({ ...order, lang: 'ar' }, 'ar', siteUrl, font)}
     ${order.customer_note ? box(`<div style="font-family:${font};font-size:14px;line-height:1.8;"><strong>ملاحظة العميل</strong><br>${esc(order.customer_note)}</div>`) : ''}
+    ${order.gift ? box(`<div style="font-family:${font};font-size:14px;line-height:1.8;"><strong>🎁 هدية${order.gift.wrap ? ' · تغليف هدية' : ''}${order.gift.hide_price ? ' · بدون أسعار أو فاتورة في الصندوق' : ''}</strong>${order.gift.note ? `<br>بطاقة الإهداء: ${esc(order.gift.note)}` : ''}</div>`) : ''}
     ${button(dashboardUrl || `${siteUrl}/admin/`, 'افتح الطلب في لوحة التحكم', font, { bg: C.magenta, fg: '#FFFFFF' })}`;
   return { subject, html: layout({ lang: 'ar', title: subject, preheader: `${order.customer_name} · ${money(order.total, 'ar')}`, body, siteUrl }), text: `${subject}\n${order.customer_name} · ${order.customer_phone}\n${dashboardUrl || siteUrl + '/admin/'}` };
 }

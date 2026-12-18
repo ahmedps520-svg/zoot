@@ -81,6 +81,25 @@ const remote = {
   revealCoupon: (key) => rpc('coupon_reveal', { p_key: key }),
   verifyPayment: async (id) => (await fn('verify-payment', { id })) || { status: 'unavailable', recorded: false },
   unsubscribe: (token) => rpc('unsubscribe', { p_token: token }),
+  shopExtras: () => rpc('shop_extras', {}),
+  productReviews: (pid) => rpc('product_reviews', { p_pid: pid }),
+  reviewStart: (orderNo, phone) => rpc('review_start', { p_order_no: orderNo, p_phone: phone }),
+  /** Review photo → the public `reviews` bucket under <token>/<uuid>.jpg (the token opens the folder). */
+  uploadReviewPhoto: async (token, blob) => {
+    const name = `${token}/${crypto.randomUUID()}.jpg`;
+    const h = headers();
+    delete h['Content-Type'];
+    const res = await fetch(`${SUPABASE_URL}/storage/v1/object/reviews/${name}`, {
+      method: 'POST',
+      headers: { ...h, 'Content-Type': 'image/jpeg', 'x-upsert': 'false', 'cache-control': 'max-age=31536000' },
+      body: blob,
+    });
+    if (!res.ok) throw new Error('photo_failed');
+    return name;
+  },
+  submitReview: ({ token, pid, rating, body, name, photos = [], lang = 'ar' }) =>
+    rpc('submit_review', { p_token: token, p_pid: pid, p_rating: rating, p_body: body || null, p_name: name, p_photos: photos, p_lang: lang }),
+  stockAlert: ({ pid, size = null, phone, name = null, lang = 'ar' }) => rpc('stock_alert_add', { p_pid: pid, p_size: size, p_phone: phone, p_name: name, p_lang: lang }),
   onChange: () => () => {},
   watchTopic,
   warmUp,

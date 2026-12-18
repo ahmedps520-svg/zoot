@@ -26,6 +26,10 @@ export const MODE = env.VITE_DEMO === '1' || !SUPABASE_URL || !SUPABASE_KEY ? 'd
 export const deliveryPhotoUrl = (v) =>
   !v ? '' : /^data:image\//.test(v) ? v : /^[0-9a-f-]{36}\.(jpg|png|webp)$/.test(v) ? `${SUPABASE_URL}/storage/v1/object/public/deliveries/${v}` : '';
 
+/** Review photo: <token>/<uuid>.jpg in the public `reviews` bucket (or a data URL in demo mode). */
+export const reviewPhotoUrl = (v) =>
+  !v ? '' : /^data:image\//.test(v) ? v : /^[0-9a-f-]{36}\/[0-9a-f-]{36}\.(jpg|png|webp)$/.test(v) ? `${SUPABASE_URL}/storage/v1/object/public/reviews/${v}` : '';
+
 /**
  * Demo owner login (demo mode only — ignored once Supabase is connected).
  * Only a salted PBKDF2-SHA256 hash is stored, never the password itself.

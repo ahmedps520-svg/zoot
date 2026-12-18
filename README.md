@@ -18,10 +18,13 @@ Brand design by **Shatha & Sarah Alghamdi** · Website developed by **Mamar**.
 | `product.html?id=…` | Follows the magazine's e-store concept (p.62): starts from the **back**, then look → statement → size. Hover zoom on the print, live recoloured preview for any hoodie colour, sirwal anatomy hotspots, "how to wear it", fit guide, sticky mobile buy bar. |
 | `story.html` | The brand system as an editorial: signature rules, logo variants, colourways, click-to-copy colour system, souq fabrics, anatomy, hoodie & print spec, print methods, founders' signature collection. |
 | `ramadan.html` | **Ramadan envelope page** (opened from the QR in the envelopes, `?k=` secret key): live countdown to 1 Ramadan, then reveals the discount code and saves it so checkout applies it automatically. |
+| `help.html` | **Help & policies**: exchange & returns, delivery, FAQ, privacy, terms and contact, each linked from the footer. The numbers in them (exchange days, delivery time, fees, payment methods, WhatsApp, store registration) come from dashboard → Settings → Store page. |
 | `track.html` | **Order tracking** for customers: order number + the mobile used at checkout → live status timeline, courier and tracking number, items. Orders placed or tracked on a device are remembered there ("My orders"), so refreshing never asks again; the page updates by itself within a second or two. Also handles newsletter unsubscribe links. |
 | `admin/` | **ZOOOT HQ**, the owners' dashboard (installable app). See below. |
 | `courier/` | **ZOOOT Delivery**, the couriers' app (installable). See below. |
 | `404.html` | "هالصفحة مو مزبوووطة". |
+
+Shop features (Salla/Shopify style): announcement bar (dashboard → Settings), search, ❤️ favourites saved on the phone, "only N left" on low sizes, **notify me when it's back** on sold-out sizes, reviews with stars and photos (only real buyers, after delivery; nothing shows until the owner approves), free-delivery progress bar and "complete the look" picks in the bag, gift option at checkout (wrap, card note, no prices in the box), first-order welcome popup (10% code for joining the newsletter), floating WhatsApp button, and a trust strip (payment marks, store registration numbers) in the footer and at checkout.
 
 Site-wide: intro loader, page-wipe transitions, smooth scrolling (Lenis), word-by-word reveals (Arabic-safe: split on words, never letters), custom cursor, magnetic buttons, velocity-reactive marquees, cart drawer with persistent bag, checkout with validation and order confirmation, newsletter form, AR/EN switch, reduced-motion support, keyboard and screen-reader labels.
 
@@ -43,7 +46,8 @@ If Pages isn't on yet: **Settings → Pages → Build and deployment → Source:
 ## Before launch: fill these in
 
 - **Prices**: the magazine marks prices as *pending sample approval*, so the current numbers (hoodie 289, sirwal 229, set 479 SAR) are **placeholders**. Change them per product in the dashboard (**Products & stock**), or the defaults in `src/js/data.js` → `CONFIG.prices`.
-- **WhatsApp, bank transfer details, shipping fee, payment methods, Instagram/TikTok**: dashboard → **Settings**.
+- **WhatsApp, shipping fee, free-delivery threshold, payment methods, Instagram/TikTok**: dashboard → **Settings**.
+- **Store page** (dashboard → Settings): commercial registration / freelance number, contact email, exchange days, delivery time, gift-wrap price, announcement messages.
 - **Connect Supabase** (below). Until then the site runs in *demo mode*: orders are saved in the visitor's own browser and never reach you.
 
 Final fabric, sizing and print specs are labelled "proposed / confirmed with supplier samples", exactly as in the magazine.
@@ -60,7 +64,9 @@ An installable app (PWA) for the owners, in Arabic and English, on desktop and p
   - Record payments, partial payments and refunds.
   - Customer details with call and WhatsApp buttons, internal notes, status or custom emails to the customer, printable invoice, tracking link.
 - **New order**: for Instagram, WhatsApp or pop-up sales. Tap products, pick sizes, override prices, mark as paid. Returning customers are recognised by phone number.
-- **Payments**: ledger, totals by method, balances still owed, with a one-tap WhatsApp reminder that includes your bank details.
+- **Payments**: ledger, totals by method, balances still owed, and **unfinished online payments** (started paying, never finished) with a one-tap WhatsApp reminder.
+- **Reviews**: approve, hide, reply to or delete customer reviews; thank the customer on WhatsApp.
+- **Back-in-stock alerts**: who asked for which sold-out size, grouped by product, with a one-tap WhatsApp message once it's back.
 - **Products & stock**: edit prices inline, stock per size (auto-deducted by orders, restocked on cancel), a **sold-out** switch, a show/hide switch, add new products with photos.
   - Changes show on the store instantly: sold-out badges, disabled sizes, new prices.
 - **Customers**: lifetime spend, repeat rate, top customers, CSV export.

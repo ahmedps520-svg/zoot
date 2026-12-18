@@ -11,6 +11,7 @@
     </div>
     <div class="drawer-body" data-cart-lines></div>
     <footer class="drawer-foot" data-cart-foot>
+      <div class="freeship" data-freeship hidden></div>
       <div class="drawer-total">
         <span data-en="Subtotal">المجموع</span>
         <strong data-cart-subtotal>0</strong>
@@ -103,6 +104,20 @@
         <legend class="co-sec-title"><b>3</b><span data-en="Payment">طريقة الدفع</span></legend>
         <div class="pay-opts" data-pay-opts></div>
       </fieldset>
+      <div class="co-gift" data-gift hidden>
+        <label class="co-gift-toggle"><input type="checkbox" name="gift_on" data-gift-toggle><span><svg aria-hidden="true"><use href="#i-gift"/></svg><b data-en="This order is a gift">هذا الطلب هدية</b><small data-en="Gift wrap, a card with your message, no prices in the box">تغليف هدية، بطاقة برسالتك، وبدون أسعار في الصندوق</small></span></label>
+        <div class="co-gift-body" data-gift-body hidden>
+          <label class="co-check"><input type="checkbox" name="gift_wrap" checked data-gift-wrap><span><span data-en="Gift wrap">تغليف هدية</span> <em class="num" data-gift-fee></em></span></label>
+          <div class="field">
+            <label for="co-gift-note" data-en="Message on the gift card (optional)">رسالة على بطاقة الإهداء (اختياري)</label>
+            <textarea id="co-gift-note" name="gift_note" rows="3" maxlength="300" placeholder="كل عام وأنت زوووط ✦" data-en-placeholder="Happy Eid — stay ZOOOT ✦" data-gift-note></textarea>
+            <small class="field-hint" dir="ltr"><span class="num" data-gift-count>0</span>/300</small>
+          </div>
+          <label class="co-check"><input type="checkbox" name="gift_hide" checked><span data-en="No prices or invoice in the box">بدون أسعار أو فاتورة في الصندوق</span></label>
+          <p class="co-gift-note-tip" data-en="Put the recipient’s address in “Where do we deliver?” above. Your mobile stays as the contact.">اكتب عنوان المستلم في «وين نوصّل طلبك؟» فوق. رقم جوالك يبقى للتواصل.</p>
+          <p class="co-gift-cod" data-gift-cod hidden><svg aria-hidden="true"><use href="#i-cash"/></svg><span data-en="Cash on delivery: the courier collects the amount from whoever receives it. Pay online to keep it a full surprise.">الدفع عند الاستلام: المندوب يستلم المبلغ من اللي يستلم الطلب. ادفع أونلاين لو تبيها مفاجأة كاملة.</span></p>
+        </div>
+      </div>
       <div class="co-coupon" data-coupon>
         <button class="co-coupon-toggle" type="button" data-coupon-toggle aria-expanded="false"><svg aria-hidden="true"><use href="#i-tag"/></svg><span data-en="Have a discount code?">عندك كود خصم؟</span></button>
         <div class="co-coupon-form" data-coupon-form hidden>
@@ -125,6 +140,8 @@
         <svg aria-hidden="true"><use href="#i-check"/></svg>
       </button>
       <p class="co-fine"><svg aria-hidden="true"><use href="#i-lock"/></svg><span data-en="We only use your details to deliver this order and contact you about it.">نستخدم بياناتك فقط لتوصيل طلبك والتواصل معك بخصوصه.</span></p>
+      <div class="pay-marks co-marks" data-pay-marks></div>
+      <p class="co-policy"><a href="help.html#returns" target="_blank" data-en="Exchange &amp; returns">الاستبدال والاسترجاع</a> · <a href="help.html#delivery" target="_blank" data-en="Delivery">التوصيل</a> · <a href="help.html#privacy" target="_blank" data-en="Privacy">الخصوصية</a></p>
     </form>
   </div>
 

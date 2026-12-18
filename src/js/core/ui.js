@@ -1,6 +1,6 @@
 import { gsap, lenis, lockScroll, reduceMotion, resplit, ScrollTrigger } from './motion.js';
 import { cart } from './cart.js';
-import { CONFIG } from '../data.js';
+import { CONFIG, PRODUCTS } from '../data.js';
 import { applyLang, formatPrice, getLang, setLang, t, ui } from './i18n.js';
 import { publicApi } from '../backend/public.js';
 import { storeSettings, syncCatalog } from './store.js';
@@ -8,6 +8,9 @@ import { rememberOrder } from './orders.js';
 import { clearCoupon, couponDiscount, couponLabel, couponMessage, savedCoupon, saveCoupon } from './coupon.js';
 import { createPicker, inSaudi, reverseGeocode } from './map-picker.js';
 import { mountPayForm, onlineReady } from './pay.js';
+import { favs } from './favs.js';
+import { initSearch } from './search.js';
+import { initExtras, payMarksHTML } from './extras.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -100,7 +103,98 @@ export function toast(message, { img, action } = {}) {
   setTimeout(dismiss, 4200);
 }
 
+/* -------------------------------------------------------------- favourites */
+function paintFavs() {
+  const n = favs.count();
+  $$('[data-fav-count]').forEach((el) => {
+    el.textContent = n;
+    el.classList.toggle('has-items', n > 0);
+  });
+  $$('[data-fav]').forEach((b) => {
+    const on = favs.has(b.dataset.fav);
+    b.setAttribute('aria-pressed', String(on));
+    b.querySelector('use')?.setAttribute('href', on ? '#i-heart-fill' : '#i-heart');
+  });
+}
+function initFavs() {
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-fav]');
+    if (!b) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const p = PRODUCTS.find((x) => x.id === b.dataset.fav);
+    const on = favs.toggle(b.dataset.fav);
+    if (on && !reduceMotion) gsap.fromTo(b, { scale: 0.6 }, { scale: 1, duration: 0.5, ease: 'back.out(3)' });
+    const en = getLang() === 'en';
+    toast(on ? (en ? 'Saved to favourites ♥' : 'انحفظت في المفضلة ♥') : en ? 'Removed from favourites' : 'انشالت من المفضلة', {
+      img: p?.imgs[0],
+      action: on ? { label: en ? 'View' : 'شوفها', onClick: () => (location.href = 'shop.html?type=fav') } : null,
+    });
+  });
+  window.addEventListener('favs:change', paintFavs);
+  window.addEventListener('catalog:change', paintFavs);
+  paintFavs();
+}
+
 /* ------------------------------------------------------------------- cart */
+/** "Add 45 SAR more for free delivery" — only when the owner set both a fee and a threshold. */
+function paintFreeShip(sub) {
+  const el = $('[data-freeship]');
+  if (!el) return;
+  const fee = Number(storeSettings.shipping_fee) || 0;
+  const free = Number(storeSettings.free_shipping_over) || 0;
+  el.hidden = !(fee > 0 && free > 0 && sub > 0);
+  if (el.hidden) return;
+  const left = Math.max(0, free - sub);
+  const en = getLang() === 'en';
+  el.classList.toggle('is-free', left === 0);
+  el.innerHTML = `<p><svg aria-hidden="true"><use href="#i-truck"/></svg><span>${
+    left
+      ? en
+        ? `Add <b class="num">${formatPrice(left)}</b> more for free delivery`
+        : `أضف <b class="num">${formatPrice(left)}</b> وتوصيلك مجاني`
+      : en
+        ? 'Your delivery is free ✦'
+        : 'توصيلك صار مجاني ✦'
+  }</span></p><i class="freeship-bar" style="--p:${Math.min(100, Math.round((sub / free) * 100))}%"></i>`;
+}
+
+/** "Complete the look": a hoodie in the bag suggests its sirwal, a sirwal suggests a hoodie. */
+function lookSuggestions() {
+  const inBag = new Set(cart.lines.map((l) => l.pid));
+  const bagged = cart.lines.map((l) => PRODUCTS.find((p) => p.id === l.pid)).filter(Boolean);
+  const has = (type) => bagged.some((p) => p.type === type);
+  const want = has('hoodie') && !has('sirwal') ? 'sirwal' : has('sirwal') && !has('hoodie') ? 'hoodie' : !has('hoodie') && has('set') ? 'hoodie' : null;
+  if (!want) return [];
+  const pool = PRODUCTS.filter((p) => p.type === want && !inBag.has(p.id) && !p.hidden && !soldOutAll(p));
+  // Hoodie S0n and sirwal B0n were designed as a pair: put the partner of what's in the bag first.
+  const partnerIdx = bagged
+    .filter((p) => p.type !== want && p.type !== 'set')
+    .map((p) => PRODUCTS.filter((x) => x.type === p.type).indexOf(p));
+  const same = PRODUCTS.filter((p) => p.type === want);
+  pool.sort((a, b) => (partnerIdx.includes(same.indexOf(b)) ? 1 : 0) - (partnerIdx.includes(same.indexOf(a)) ? 1 : 0));
+  return pool.slice(0, 3);
+}
+const soldOutAll = (p) => p.soldOut || (p.stock && Object.values(p.stock).every((v) => Number(v) <= 0));
+function crossSellHTML() {
+  const list = lookSuggestions();
+  if (!list.length) return '';
+  const en = getLang() === 'en';
+  return `<section class="xsell" aria-label="${en ? 'Complete the look' : 'كمّل اللوك'}">
+    <p class="xsell-h">${en ? 'Complete the look' : 'كمّل اللوك'}<small>${en ? 'Pieces that go with your bag' : 'قطع تمشي مع اللي في سلتك'}</small></p>
+    <div class="xsell-row">${list
+      .map(
+        (p) => `<button type="button" class="xsell-item" data-xsell="${p.id}">
+        <span class="xsell-img"><img src="${esc(p.imgs[0])}" alt="" loading="lazy"></span>
+        <span class="xsell-txt"><b>${esc(t(p.name))}</b><small class="num">${formatPrice(p.price)}</small></span>
+        <i class="xsell-add" aria-hidden="true"><svg><use href="#i-plus"/></svg></i>
+        <span class="sr-only">${en ? 'Add' : 'أضف'}</span>
+      </button>`,
+      )
+      .join('')}</div>
+  </section>`;
+}
+
 const optionText = (o) => `${t(o.label)}: ${typeof o.value === 'object' ? t(o.value) : o.value}`;
 
 function renderCart() {
@@ -119,6 +213,7 @@ function renderCart() {
   });
   if (!linesEl) return;
   $('[data-cart-subtotal]').textContent = formatPrice(cart.subtotal());
+  paintFreeShip(cart.subtotal());
   const saved = savedCoupon();
   const note = $('[data-drawer-coupon]');
   if (note) {
@@ -151,7 +246,7 @@ function renderCart() {
       </div>
     </div>`,
     )
-    .join('');
+    .join('') + crossSellHTML();
 }
 
 let lastFocus = null;
@@ -195,6 +290,8 @@ function initCart() {
   document.addEventListener('click', (e) => {
     if (e.target.closest('[data-cart-open]')) openCart();
     if (e.target.closest('[data-cart-close]')) closeCart();
+    const x = e.target.closest('[data-xsell]');
+    if (x) import('../components/productCard.js').then((m) => m.openQuickSheet(PRODUCTS.find((p) => p.id === x.dataset.xsell)));
     const q = e.target.closest('[data-qty]');
     if (q) {
       const line = q.closest('[data-key]');
@@ -209,6 +306,7 @@ function initCart() {
   window.addEventListener('cart:change', renderCart);
   window.addEventListener('langchange', renderCart);
   window.addEventListener('coupon:change', renderCart);
+  window.addEventListener('catalog:change', renderCart);
   renderCart();
 }
 
@@ -298,6 +396,22 @@ function initCheckout() {
   const en = () => getLang() === 'en';
   const where = initWhere(form);
 
+  /* ---- gift option (owner can switch it off; wrap fee 0 = free) */
+  const gBox = $('[data-gift]', form);
+  const giftFee = () => Math.max(0, Number(storeSettings.gift_wrap_fee) || 0);
+  const giftOn = () => !gBox.hidden && $('[data-gift-toggle]', gBox).checked;
+  const giftWrapFee = () => (giftOn() && form.gift_wrap.checked ? giftFee() : 0);
+  const paintGift = () => {
+    gBox.hidden = storeSettings.gift_on === false || String(storeSettings.gift_on) === 'false';
+    $('[data-gift-body]', gBox).hidden = !giftOn();
+    $('[data-gift-fee]', gBox).textContent = `(${giftFee() ? formatPrice(giftFee()) : en() ? 'free' : 'مجاني'})`;
+    $('[data-gift-cod]', gBox).hidden = form.payment_method?.value !== 'cod';
+    $('[data-gift-count]', gBox).textContent = form.gift_note.value.length;
+  };
+  gBox.addEventListener('change', () => (paintGift(), renderSummary()));
+  form.gift_note.addEventListener('input', () => ($('[data-gift-count]', gBox).textContent = form.gift_note.value.length));
+  $('[data-pay-opts]', form).addEventListener('change', paintGift);
+
   // Online payment shows once the owner connected Moyasar (publishable key in the dashboard).
   const payMethods = () => {
     const on = (storeSettings.payment_methods || ['cod']).filter((m) => m === 'cod' || (m === 'online' && onlineReady(storeSettings)));
@@ -342,11 +456,13 @@ function initCheckout() {
       cMsg.textContent = '';
       cMsg.classList.remove('is-error');
     }
-    const total = Math.max(0, sub - off + ship);
+    const wrap = giftWrapFee();
+    const total = Math.max(0, sub - off + ship) + wrap;
     $('[data-checkout-totals]', dialog).innerHTML =
       `<div><span>${en() ? 'Subtotal' : 'المجموع الفرعي'}</span><span class="num">${formatPrice(sub)}</span></div>` +
       (off ? `<div class="co-off"><span>${esc(couponLabel(coupon))} <b dir="ltr">${esc(coupon.code)}</b></span><span class="num">−${formatPrice(off)}</span></div>` : '') +
       `<div><span>${en() ? 'Shipping' : 'الشحن'}</span><span class="num">${ship ? formatPrice(ship) : en() ? 'Free' : 'مجاني'}</span></div>` +
+      (giftOn() && form.gift_wrap.checked ? `<div><span>🎁 ${en() ? 'Gift wrap' : 'تغليف هدية'}</span><span class="num">${wrap ? formatPrice(wrap) : en() ? 'Free' : 'مجاني'}</span></div>` : '') +
       `<div class="total"><span>${en() ? 'Total' : 'الإجمالي'}</span><span class="num">${formatPrice(total)}</span></div>`;
     $('[data-co-total]', form).textContent = formatPrice(total);
   };
@@ -424,6 +540,7 @@ function initCheckout() {
       stepDone.hidden = true;
       msg.textContent = '';
       renderPay();
+      paintGift();
       cMsg.textContent = '';
       const saved = savedCoupon();
       if (saved && saved.code !== coupon?.code) {
@@ -444,8 +561,8 @@ function initCheckout() {
     const flip = e.target.closest('[data-flip]');
     if (flip) flip.setAttribute('aria-pressed', String(flip.getAttribute('aria-pressed') !== 'true'));
   });
-  window.addEventListener('catalog:change', () => dialog.open && !stepForm.hidden && (renderPay(), renderSummary()));
-  window.addEventListener('langchange', () => dialog.open && !stepForm.hidden && (renderPay(), paintCoupon(), renderSummary(), where.repaint()));
+  window.addEventListener('catalog:change', () => dialog.open && !stepForm.hidden && (renderPay(), paintGift(), renderSummary()));
+  window.addEventListener('langchange', () => dialog.open && !stepForm.hidden && (renderPay(), paintGift(), paintCoupon(), renderSummary(), where.repaint()));
   window.addEventListener('cart:change', () => dialog.open && !stepForm.hidden && renderSummary());
   dialog.addEventListener('close', () => lockScroll(false));
   dialog.addEventListener('click', (e) => {
@@ -504,6 +621,7 @@ function initCheckout() {
         pin: data.pin,
         payment_method: data.payment_method || payMethods()[0] || 'cod',
         coupon: coupon?.code || null,
+        gift: giftOn() ? { wrap: form.gift_wrap.checked, note: form.gift_note.value.trim() || null, hide_price: form.gift_hide.checked } : null,
         lang: getLang(),
         items: lines.map(toItem),
       });
@@ -541,6 +659,7 @@ function initCheckout() {
     }
     cart.clear();
     form.reset();
+    paintGift();
     where.reset();
     stepForm.hidden = true;
     if (payOnline) {
@@ -858,6 +977,9 @@ export function initUI() {
   syncCatalog();
   initHeader();
   initMenu();
+  initFavs();
+  initSearch();
+  initExtras();
   initCart();
   initCheckout();
   initNewsletter();

@@ -136,7 +136,26 @@ function driverLine(o) {
   }${o.delivery_location ? `<br>${esc(L('موقع العميل', 'Customer location'))}: ${/^https?:/.test(o.delivery_location) ? `<a href="${esc(o.delivery_location)}" target="_blank" rel="noopener">${esc(o.delivery_location)}</a>` : esc(o.delivery_location)}` : ''}</span></div>`;
 }
 
+/** Gift orders: what to pack (wrap, card message, no prices in the box). */
+function giftHTML(o) {
+  const g = o.gift;
+  if (!g) return '';
+  const bits = [g.wrap && L('غلّفه كهدية', 'Gift wrap it'), g.hide_price && L('لا تحط أسعار أو فاتورة في الصندوق', 'No prices or invoice in the box')].filter(Boolean);
+  return `<div class="mode-note gift-note">${icon('star')}<span><strong>${esc(L('طلب هدية 🎁', 'Gift order 🎁'))}</strong>${bits.length ? ` — ${esc(bits.join(' · '))}` : ''}${
+    g.note ? `<br>${esc(L('رسالة البطاقة', 'Card message'))}: <q dir="auto" style="white-space:pre-wrap">${esc(g.note)}</q>` : ''
+  }${g.hide_price ? `<br><small>${esc(L('زر الطباعة يطلع «ورقة تغليف» بدون أسعار مع رسالة البطاقة.', 'The print button makes a packing slip without prices, with the card message.'))}</small>` : ''}</span></div>`;
+}
+
 function invoiceHTML(o) {
+  if (o.gift?.hide_price) {
+    // Packing slip for a gift: no prices, no payment details — just the pieces and the message.
+    return `<div class="inv-head"><svg aria-hidden="true"><use href="#zooot-logo"/></svg><div style="text-align:end"><h1 style="font-size:20pt">${esc(L('هدية لك 🎁', 'A gift for you 🎁'))}</h1><div dir="ltr">${esc(o.order_no)}</div></div></div>
+    ${o.gift.note ? `<div style="margin:18pt 0;padding:16pt;border:1.5pt dashed #0d0d0d;border-radius:10pt;font-size:15pt;line-height:1.7;white-space:pre-wrap;text-align:center" dir="auto">${esc(o.gift.note)}</div>` : ''}
+    <table><thead><tr><th>${esc(L('القطعة', 'Item'))}</th><th>${esc(L('الكمية', 'Qty'))}</th></tr></thead><tbody>
+    ${o.items.filter((it) => it.meta?.kind !== 'gift_wrap').map((it) => `<tr><td>${esc(itemName(it))}<br><small>${esc(itemOpts(it))}</small></td><td>${it.qty}</td></tr>`).join('')}
+    </tbody></table>
+    <p style="margin-top:24pt;text-align:center">${esc(L('البسها بصوت عالي — زوووط ✦', 'Wear it loud — ZOOOT ✦'))}</p>`;
+  }
   return `<div class="inv-head"><svg aria-hidden="true"><use href="#zooot-logo"/></svg><div style="text-align:end"><h1 style="font-size:20pt">${esc(L('فاتورة', 'Invoice'))}</h1><div dir="ltr">${esc(o.order_no)}</div><div>${esc(date(o.created_at, { day: 'numeric', month: 'long', year: 'numeric' }))}</div></div></div>
     <p><strong>${esc(o.customer_name)}</strong><br><span dir="ltr">${esc(o.customer_phone)}</span>${o.customer_email ? `<br>${esc(o.customer_email)}` : ''}<br>${esc([o.short_address, o.city, o.district, o.address].filter(Boolean).join('، '))}</p>
     <table><thead><tr><th>${esc(L('القطعة', 'Item'))}</th><th>${esc(L('الكمية', 'Qty'))}</th><th>${esc(L('السعر', 'Price'))}</th><th>${esc(L('المجموع', 'Total'))}</th></tr></thead><tbody>
@@ -202,6 +221,7 @@ function paint(host, o) {
       }
     </section>
 
+    ${giftHTML(o)}
     <div class="cols">
       <div style="display:grid;gap:18px;min-width:0">
         <section class="card">

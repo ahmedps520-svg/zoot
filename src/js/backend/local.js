@@ -33,6 +33,9 @@ const blank = () => ({
   },
   emails: [],
   coupons: [],
+  reviews: [],
+  reviewTokens: [],
+  stockAlerts: [],
   couriers: [{ id: DEMO_COURIERS[0].id, email: DEMO_COURIERS[0].email, name: 'سالم', phone: '0550000001', active: true, created_at: new Date().toISOString() }],
   locations: {},
 });
@@ -138,8 +141,23 @@ function couponValidate(db, c, phone, subtotal) {
   if (c.max_uses && couponUses(db, c.code) >= c.max_uses) throw new Error('coupon_used_up');
   if (c.once_per_customer && phoneKey(phone).length >= 9 && db.orders.some((o) => o.coupon_code === c.code && o.status !== 'cancelled' && phoneKey(o.customer_phone) === phoneKey(phone)))
     throw new Error('coupon_already_used');
+  // First order only: earlier orders from this mobile count, except cancelled ones and unpaid online ones.
+  if (
+    c.first_order_only &&
+    phoneKey(phone).length >= 9 &&
+    db.orders.some((o) => o.status !== 'cancelled' && !(o.payment_method === 'online' && o.payment_status === 'unpaid') && phoneKey(o.customer_phone) === phoneKey(phone))
+  )
+    throw new Error('coupon_first_order');
   if (subtotal != null && subtotal < Number(c.min_subtotal || 0)) throw new Error(`coupon_min:${Number(c.min_subtotal).toFixed(2)}`);
   return subtotal == null ? null : couponDiscount(c, subtotal);
+}
+
+/** The welcome code usable right now (mirror of welcome_coupon()). */
+function welcomeCoupon(db) {
+  const t = Date.now();
+  return (db.coupons || []).find(
+    (c) => c.welcome && c.active && !c.reveal_key && (!c.starts_at || Date.parse(c.starts_at) <= t) && (!c.ends_at || Date.parse(c.ends_at) > t) && (!c.max_uses || couponUses(db, c.code) < c.max_uses),
+  );
 }
 
 function buildOrder(db, p, { admin = false, actor = null, at = now() } = {}) {
@@ -182,6 +200,13 @@ function buildOrder(db, p, { admin = false, actor = null, at = now() } = {}) {
 
   const pub = db.settings.public || {};
   const subtotal = items.reduce((s, it) => s + it.unit_price * it.qty, 0);
+  // Gift: wrap / card note / no prices in the box (gift wrap is its own line, outside shipping + coupon maths).
+  let gift = null;
+  if (p.gift && typeof p.gift === 'object' && (admin || pub.gift_on !== false)) {
+    gift = { wrap: p.gift.wrap === true, note: String(p.gift.note || '').trim().slice(0, 300) || null, hide_price: p.gift.hide_price === true };
+    if (gift.wrap)
+      items.push({ id: uid(), product_id: null, name: { ar: 'تغليف هدية', en: 'Gift wrap' }, image: null, options: [], size: null, meta: { kind: 'gift_wrap' }, unit_price: round2(Math.max(0, Number(pub.gift_wrap_fee) || 0)), qty: 1 });
+  }
   let shipping = Number(pub.shipping_fee) || 0;
   if (Number(pub.free_shipping_over) > 0 && subtotal >= Number(pub.free_shipping_over)) shipping = 0;
   if (admin && p.shipping !== undefined && p.shipping !== '') shipping = Math.max(0, Number(p.shipping));
@@ -203,6 +228,7 @@ function buildOrder(db, p, { admin = false, actor = null, at = now() } = {}) {
     short_address: short,
     pin_lat: pin?.lat ?? null,
     pin_lng: pin?.lng ?? null,
+    gift,
     delivery_photo: null,
     customer_note: p.customer_note || null,
     internal_note: admin ? p.internal_note || null : null,
@@ -303,7 +329,7 @@ export async function placeOrder(payload) {
     },
     (o) => ({ table: 'orders', type: 'INSERT', record: strip(o) }),
   );
-  return { id: order.id, order_no: order.order_no, total: order.total, subtotal: order.subtotal, shipping: order.shipping, discount: order.discount, coupon_code: order.coupon_code };
+  return { id: order.id, order_no: order.order_no, total: order.total, subtotal: order.subtotal, shipping: order.shipping, discount: order.discount, coupon_code: order.coupon_code, gift: order.gift || null };
 }
 
 export async function checkCoupon({ code, phone = null, subtotal = null }) {
@@ -342,12 +368,14 @@ export async function subscribe({ email, lang = 'ar', source = 'footer' }) {
   return tx(
     (db) => {
       const existing = db.subscribers.find((s) => s.email === clean);
-      if (existing && existing.status === 'subscribed') return { is_new: false };
+      const w = welcomeCoupon(db);
+      const welcome = w ? { code: w.code, kind: w.kind, value: w.value, min_subtotal: w.min_subtotal || 0, first_order_only: Boolean(w.first_order_only) } : null;
+      if (existing && existing.status === 'subscribed') return { is_new: false, welcome };
       if (existing) Object.assign(existing, { status: 'subscribed', unsubscribed_at: null });
       const sub = existing || { id: uid(), email: clean, lang: lang === 'en' ? 'en' : 'ar', source, status: 'subscribed', token: uid(), created_at: now() };
       if (!existing) db.subscribers.unshift(sub);
       outbox(db, 'welcome', clean, { lang: sub.lang, unsubscribeUrl: `${siteUrl()}/track.html?unsubscribe=${sub.token}` });
-      return { is_new: true };
+      return { is_new: true, welcome };
     },
     { table: 'subscribers', type: 'INSERT' },
   );
@@ -378,8 +406,10 @@ export async function trackOrder(orderNo, phone) {
     lang: o.lang,
     delivered_at: o.delivered_at || null,
     delivery_photo: o.status === 'delivered' ? o.delivery_photo || null : null,
+    gift: o.gift || null,
+    reviewed: (db.reviews || []).filter((r) => r.order_id === o.id).length,
     driver: driverFor(db, o),
-    items: o.items.map(({ name, qty, image, options }) => ({ name, qty, image, options })),
+    items: o.items.map(({ name, qty, image, options, product_id }) => ({ name, qty, image, options, pid: product_id })),
     events: o.events.filter((e) => ['created', 'status'].includes(e.type)).map((e) => ({ type: e.type, to: e.data.to, at: e.created_at })),
   };
 }
@@ -401,6 +431,109 @@ export async function unsubscribe(token) {
       return Boolean(s);
     },
     { table: 'subscribers', type: 'UPDATE' },
+  );
+}
+
+/* ------------------------------------------------------------------ reviews, alerts, extras (mirror of the shop_extras migration) */
+const findForCustomer = (db, orderNo, phone) => {
+  const o = db.orders.find((x) => x.order_no.toUpperCase() === String(orderNo || '').trim().toUpperCase());
+  return o && phoneKey(phone).length >= 9 && phoneKey(o.customer_phone) === phoneKey(phone) ? o : null;
+};
+
+export async function shopExtras() {
+  const db = load();
+  const ratings = {};
+  for (const r of (db.reviews || []).filter((x) => x.status === 'approved')) (ratings[r.product_id] ||= []).push(r.rating);
+  const w = welcomeCoupon(db);
+  return {
+    ratings: Object.fromEntries(Object.entries(ratings).map(([pid, rs]) => [pid, [Math.round((rs.reduce((a, b) => a + b, 0) / rs.length) * 10) / 10, rs.length]])),
+    welcome: w ? { kind: w.kind, value: w.value, min_subtotal: w.min_subtotal || 0, first_order_only: Boolean(w.first_order_only) } : null,
+  };
+}
+
+export async function productReviews(pid) {
+  const list = (load().reviews || []).filter((r) => r.product_id === pid && r.status === 'approved').sort((a, b) => b.created_at.localeCompare(a.created_at));
+  const dist = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+  list.forEach((r) => dist[r.rating]++);
+  return {
+    avg: list.length ? Math.round((list.reduce((s, r) => s + r.rating, 0) / list.length) * 10) / 10 : 0,
+    count: list.length,
+    dist,
+    items: list.slice(0, 60).map((r) => ({ id: r.id, rating: r.rating, body: r.body, name: r.name, photos: r.photos, reply: r.reply || null, lang: r.lang, at: r.approved_at || r.created_at })),
+  };
+}
+
+export async function reviewStart(orderNo, phone) {
+  return tx(
+    (db) => {
+      const o = findForCustomer(db, orderNo, phone);
+      if (!o) throw new Error('not_found');
+      if (o.status !== 'delivered') throw new Error('not_delivered');
+      db.reviewTokens = (db.reviewTokens || []).filter((t) => Date.parse(t.expires_at) > Date.now());
+      const token = uid();
+      db.reviewTokens.push({ token, order_id: o.id, expires_at: new Date(Date.now() + 2 * 3600_000).toISOString() });
+      const seen = new Set();
+      const items = o.items
+        .filter((i) => i.product_id && !seen.has(i.product_id) && seen.add(i.product_id))
+        .map((i) => {
+          const r = (db.reviews || []).find((x) => x.order_id === o.id && x.product_id === i.product_id);
+          return { pid: i.product_id, name: i.name, image: i.image, review: r ? { rating: r.rating, body: r.body, name: r.name, photos: r.photos, status: r.status } : null };
+        });
+      return { token, order_no: o.order_no, name: o.customer_name.trim().split(/\s+/)[0], items };
+    },
+    null,
+  );
+}
+
+/** Demo: the photo is kept inline (shrunk) — there is no storage bucket in this browser. */
+export async function uploadReviewPhoto(token, blob) {
+  if (!(load().reviewTokens || []).some((t) => t.token === token)) throw new Error('token_expired');
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(r.result);
+    r.onerror = () => reject(new Error('photo_failed'));
+    r.readAsDataURL(blob);
+  });
+}
+
+export async function submitReview({ token, pid, rating, body, name, photos = [], lang = 'ar' }) {
+  return tx(
+    (db) => {
+      const t = (db.reviewTokens || []).find((x) => x.token === token && Date.parse(x.expires_at) > Date.now());
+      const o = t && db.orders.find((x) => x.id === t.order_id && x.status === 'delivered');
+      if (!o) throw new Error('token_expired');
+      if (!o.items.some((i) => i.product_id === pid)) throw new Error('not_in_order');
+      if (!(rating >= 1 && rating <= 5)) throw new Error('invalid_rating');
+      if (!String(name || '').trim() || String(name).trim().length > 40) throw new Error('invalid_name');
+      if (String(body || '').length > 1000) throw new Error('too_long');
+      if (photos.length > 3) throw new Error('too_many_photos');
+      db.reviews ||= [];
+      let r = db.reviews.find((x) => x.order_id === o.id && x.product_id === pid);
+      const fields = { rating, body: String(body || '').trim() || null, name: String(name).trim(), photos, lang: lang === 'en' ? 'en' : 'ar', status: 'pending', approved_at: null, updated_at: now() };
+      if (r) Object.assign(r, fields);
+      else db.reviews.unshift((r = { id: uid(), order_id: o.id, product_id: pid, reply: null, created_at: now(), ...fields }));
+      return { id: r.id, status: 'pending' };
+    },
+    { table: 'reviews', type: 'INSERT' },
+  );
+}
+
+export async function stockAlert({ pid, size = null, phone, name = null, lang = 'ar' }) {
+  return tx(
+    (db) => {
+      const prod = products(db).find((x) => x.id === pid && x.active);
+      if (!prod) throw new Error('unknown_product');
+      const clean = String(phone || '').replace(/[^0-9+]/g, '');
+      if (!/^\+?[0-9]{9,15}$/.test(clean)) throw new Error('invalid_phone');
+      const sz = String(size || '').trim().toUpperCase() || null;
+      if (sz && !(prod.sizes.length === 0 || prod.sizes.includes(sz) || sz === ONE)) throw new Error('invalid_size');
+      db.stockAlerts ||= [];
+      const hit = db.stockAlerts.find((a) => a.product_id === pid && (a.size || '') === (sz || '') && phoneKey(a.phone) === phoneKey(clean));
+      if (hit) Object.assign(hit, { status: 'waiting', notified_at: null, created_at: now(), name: String(name || '').trim() || hit.name, lang });
+      else db.stockAlerts.unshift({ id: uid(), product_id: pid, size: sz, name: String(name || '').trim() || null, phone: clean, lang: lang === 'en' ? 'en' : 'ar', status: 'waiting', created_at: now(), notified_at: null });
+      return { ok: true };
+    },
+    { table: 'stock_alerts', type: 'INSERT' },
   );
 }
 
@@ -873,7 +1006,7 @@ export const demo = {
 };
 
 /* ================================================================== coupons (owner) */
-const COUPON_FIELDS = ['code', 'label', 'kind', 'value', 'min_subtotal', 'starts_at', 'ends_at', 'max_uses', 'once_per_customer', 'active', 'reveal_key'];
+const COUPON_FIELDS = ['code', 'label', 'kind', 'value', 'min_subtotal', 'starts_at', 'ends_at', 'max_uses', 'once_per_customer', 'active', 'reveal_key', 'first_order_only', 'welcome'];
 
 function couponFields(input, base = {}) {
   const c = { ...base };
@@ -888,6 +1021,8 @@ function couponFields(input, base = {}) {
   if (c.starts_at && c.ends_at && Date.parse(c.ends_at) <= Date.parse(c.starts_at)) throw new Error('invalid_dates');
   c.once_per_customer = c.once_per_customer !== false;
   c.active = c.active !== false;
+  c.first_order_only = Boolean(c.first_order_only);
+  c.welcome = Boolean(c.welcome) && !c.reveal_key;
   return c;
 }
 
@@ -906,6 +1041,7 @@ export const coupons = {
       (db) => {
         const c = couponFields(input, { id: uid(), once_per_customer: true, active: true, created_at: now() });
         if (db.coupons.some((x) => x.code === c.code)) throw new Error('duplicate_code');
+        if (c.welcome) db.coupons.forEach((x) => (x.welcome = false)); // only one welcome code
         db.coupons.unshift(c);
         return clone(c);
       },
@@ -919,6 +1055,7 @@ export const coupons = {
         if (i < 0) throw new Error('not_found');
         const c = couponFields(patch, db.coupons[i]);
         if (db.coupons.some((x) => x.code === c.code && x.id !== id)) throw new Error('duplicate_code');
+        if (c.welcome) db.coupons.forEach((x) => (x.welcome = false));
         db.coupons[i] = { ...c, updated_at: now() };
         return clone(db.coupons[i]);
       },
@@ -931,6 +1068,68 @@ export const coupons = {
         db.coupons = db.coupons.filter((x) => x.id !== id);
       },
       { table: 'coupons', type: 'DELETE' },
+    );
+  },
+};
+
+/* ================================================================== reviews + back-in-stock (owner) */
+export const reviews = {
+  async list() {
+    const db = load();
+    return clone(
+      (db.reviews || []).map((r) => {
+        const o = db.orders.find((x) => x.id === r.order_id);
+        return { ...r, order: o ? { order_no: o.order_no, customer_name: o.customer_name, customer_phone: o.customer_phone } : null };
+      }),
+    );
+  },
+  async save(id, patch) {
+    return tx(
+      (db) => {
+        const r = (db.reviews || []).find((x) => x.id === id);
+        if (!r) throw new Error('not_found');
+        if ('status' in patch) {
+          r.status = patch.status;
+          r.approved_at = patch.status === 'approved' ? now() : r.approved_at;
+        }
+        if ('reply' in patch) r.reply = String(patch.reply || '').trim().slice(0, 600) || null;
+        r.updated_at = now();
+        return clone(r);
+      },
+      { table: 'reviews', type: 'UPDATE' },
+    );
+  },
+  async remove(id) {
+    tx(
+      (db) => {
+        db.reviews = (db.reviews || []).filter((x) => x.id !== id);
+      },
+      { table: 'reviews', type: 'DELETE' },
+    );
+  },
+};
+
+export const stockAlerts = {
+  async list() {
+    return clone(load().stockAlerts || []);
+  },
+  async save(id, patch) {
+    return tx(
+      (db) => {
+        const a = (db.stockAlerts || []).find((x) => x.id === id);
+        if (!a) throw new Error('not_found');
+        if (patch.status) Object.assign(a, { status: patch.status, notified_at: patch.status === 'notified' ? now() : null });
+        return clone(a);
+      },
+      { table: 'stock_alerts', type: 'UPDATE' },
+    );
+  },
+  async remove(id) {
+    tx(
+      (db) => {
+        db.stockAlerts = (db.stockAlerts || []).filter((x) => x.id !== id);
+      },
+      { table: 'stock_alerts', type: 'DELETE' },
     );
   },
 };
@@ -1001,6 +1200,7 @@ const courierView = (o, me) => ({
   out_for_delivery_at: o.out_for_delivery_at || null,
   delivered_at: o.delivered_at || null,
   delivery_photo: o.delivery_photo || null,
+  gift: o.gift ? { wrap: Boolean(o.gift.wrap), hide_price: Boolean(o.gift.hide_price) } : null,
   items: o.items.map(({ name, qty, image, options }) => ({ name, qty, image, options })),
 });
 

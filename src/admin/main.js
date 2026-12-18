@@ -23,6 +23,8 @@ import subscribers from './views/subscribers.js';
 import emails from './views/emails.js';
 import settings from './views/settings.js';
 import more from './views/more.js';
+import reviews, { pendingReviews } from './views/reviews.js';
+import alerts, { waitingAlerts } from './views/alerts.js';
 
 /* ------------------------------------------------------------------ store */
 export const store = {
@@ -36,6 +38,8 @@ export const store = {
   emails: [],
   couriers: [],
   coupons: [],
+  reviews: [],
+  stockAlerts: [],
   live: false,
   selfCreated: new Set(),
   installPrompt: null,
@@ -44,9 +48,11 @@ export const store = {
 const NAV = [
   { path: '', icon: 'home', ar: 'نظرة عامة', en: 'Overview', view: overview },
   { path: 'orders', icon: 'orders', ar: 'الطلبات', en: 'Orders', view: orders, count: () => store.orders.filter((o) => o.status === 'new').length },
-  { path: 'payments', icon: 'pay', ar: 'المدفوعات', en: 'Payments', view: payments },
+  { path: 'payments', icon: 'pay', ar: 'المدفوعات', en: 'Payments', view: payments, count: () => unfinishedPayments().length || '' },
   { path: 'coupons', icon: 'tag', ar: 'الكوبونات والخصومات', en: 'Coupons & discounts', view: coupons },
   { path: 'products', icon: 'box', ar: 'المنتجات والمخزون', en: 'Products & stock', view: products, count: () => lowStock().length || '' },
+  { path: 'reviews', icon: 'star', ar: 'التقييمات', en: 'Reviews', view: reviews, count: () => pendingReviews() || '' },
+  { path: 'alerts', icon: 'bell', ar: 'نبّهني لما يرجع', en: 'Back-in-stock alerts', view: alerts, count: () => waitingAlerts() || '' },
   { path: 'customers', icon: 'users', ar: 'العملاء', en: 'Customers', view: customers },
   { path: 'subscribers', icon: 'heart', ar: 'المشتركين', en: 'Subscribers', view: subscribers },
   { path: 'emails', icon: 'mail', ar: 'الإيميلات', en: 'Emails', view: emails },
@@ -58,12 +64,18 @@ const EXTRA = [
   { path: 'more', view: more, ar: 'المزيد', en: 'More' },
 ];
 
+/** Online orders where the customer never finished paying (started over 10 minutes ago). */
+export function unfinishedPayments() {
+  const cutoff = Date.now() - 10 * 60_000;
+  return store.orders.filter((o) => o.payment_method === 'online' && o.payment_status === 'unpaid' && o.status !== 'cancelled' && Date.parse(o.created_at) < cutoff);
+}
+
 export function lowStock() {
   return store.products.filter((p) => p.active && p.type !== 'custom' && (p.out_of_stock || (p.stock && Object.values(p.stock).some((v) => Number(v) <= 2))));
 }
 
 /* ------------------------------------------------------------------ data */
-export async function reload(which = ['orders', 'products', 'subscribers', 'settings', 'emails', 'couriers', 'coupons']) {
+export async function reload(which = ['orders', 'products', 'subscribers', 'settings', 'emails', 'couriers', 'coupons', 'reviews', 'stockAlerts']) {
   const api = store.api;
   const jobs = {
     orders: () => api.orders.list(),
@@ -73,6 +85,8 @@ export async function reload(which = ['orders', 'products', 'subscribers', 'sett
     emails: () => api.emails.list(),
     couriers: () => api.couriers?.list() ?? [],
     coupons: () => api.coupons?.list() ?? [],
+    reviews: () => api.reviews?.list() ?? [],
+    stockAlerts: () => api.stockAlerts?.list() ?? [],
   };
   const results = await Promise.allSettled(which.map((k) => jobs[k]()));
   results.forEach((r, i) => {
@@ -137,10 +151,17 @@ function updateChrome(route) {
     el.textContent = n;
     el.hidden = !n;
   });
-  const low = lowStock().length;
-  document.querySelectorAll('[data-count="products"]').forEach((el) => {
-    el.textContent = low;
-    el.hidden = !low;
+  for (const r of NAV.filter((x) => x.count && x.path !== 'orders')) {
+    const c = r.count();
+    document.querySelectorAll(`[data-count="${r.path}"]`).forEach((el) => {
+      el.textContent = c;
+      el.hidden = !c;
+    });
+  }
+  const extra = pendingReviews() + unfinishedPayments().length;
+  document.querySelectorAll('[data-count="more"]').forEach((el) => {
+    el.textContent = extra;
+    el.hidden = !extra;
   });
   document.title = `${n ? `(${n}) ` : ''}ZOOOT HQ`;
   if ('setAppBadge' in navigator) (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => {});
@@ -196,7 +217,7 @@ function shell() {
       <a href="#/orders" data-nav="orders">${icon('orders')}<span>${esc(L('الطلبات', 'Orders'))}</span><span class="count" data-count="orders" hidden></span></a>
       <a href="#/new" data-nav="new" class="tab-new"><span>${icon('plus')}</span><span>${esc(L('جديد', 'New'))}</span></a>
       <a href="#/products" data-nav="products">${icon('box')}<span>${esc(L('المخزون', 'Stock'))}</span><span class="count" data-count="products" hidden></span></a>
-      <a href="#/more" data-nav="more">${icon('more')}<span>${esc(L('المزيد', 'More'))}</span></a>
+      <a href="#/more" data-nav="more">${icon('more')}<span>${esc(L('المزيد', 'More'))}</span><span class="count" data-count="more" hidden></span></a>
     </nav>`;
 
   root.addEventListener('click', async (e) => {
@@ -240,6 +261,12 @@ function onLive(change) {
             ? ['subscribers', 'emails']
             : change.table === 'settings'
               ? ['settings']
+              : change.table === 'reviews'
+                ? ['reviews']
+                : change.table === 'stock_alerts'
+                  ? ['stockAlerts']
+                  : change.table === 'coupons'
+                    ? ['coupons']
               : change.table === 'email_log'
                 ? ['emails', 'orders']
                 : ['couriers', 'courier_locations'].includes(change.table)

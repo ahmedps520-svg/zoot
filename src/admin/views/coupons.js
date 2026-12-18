@@ -71,7 +71,7 @@ function tableHTML(list) {
         <td><button class="b b-sm b-ghost cpn-code" type="button" data-copy-code="${esc(c.code)}" title="${esc(L('نسخ', 'Copy'))}" dir="ltr">${esc(c.code)}</button>${c.label ? `<small class="muted cpn-label">${c.reveal_key ? icon('moon') : ''}${esc(c.label)}</small>` : ''}</td>
         <td><b>${esc(valueText(c))}</b>${Number(c.min_subtotal) > 0 ? `<small class="muted cpn-label">${esc(L(`فوق ${money(c.min_subtotal)}`, `over ${money(c.min_subtotal)}`))}</small>` : ''}</td>
         <td class="hide-s">${esc(windowText(c))}</td>
-        <td><span class="num">${num(c.uses || 0)}</span>${c.max_uses ? ` / <span class="num">${num(c.max_uses)}</span>` : ''}${c.once_per_customer ? `<small class="muted cpn-label">${esc(L('مرة لكل جوال', 'once per mobile'))}</small>` : ''}</td>
+        <td><span class="num">${num(c.uses || 0)}</span>${c.max_uses ? ` / <span class="num">${num(c.max_uses)}</span>` : ''}${c.once_per_customer ? `<small class="muted cpn-label">${esc(L('مرة لكل جوال', 'once per mobile'))}</small>` : ''}${c.first_order_only ? `<small class="muted cpn-label">${esc(L('أول طلب', 'first order'))}</small>` : ''}${c.welcome ? `<small class="muted cpn-label">${icon('mail')}${esc(L('كود الترحيب', 'welcome code'))}</small>` : ''}</td>
         <td class="hide-s">${esc(money(c.discount_total || 0))}</td>
         <td>${badge(c)}</td>
         <td class="end"><div class="row" style="justify-content:flex-end;gap:4px;flex-wrap:nowrap">
@@ -101,6 +101,8 @@ async function editCoupon(c) {
       </div>
       <div style="display:grid;gap:10px;margin-top:6px">
         <label class="check"><input type="checkbox" name="once_per_customer" ${c.once_per_customer ? 'checked' : ''}>${esc(L('مرة وحدة لكل رقم جوال', 'Once per mobile number'))}</label>
+        <label class="check"><input type="checkbox" name="first_order_only" ${c.first_order_only ? 'checked' : ''}>${esc(L('لأول طلب فقط (رقم جوال ما طلب قبل)', 'First order only (a mobile that hasn’t ordered before)'))}</label>
+        <label class="check"><input type="checkbox" name="welcome" ${c.welcome ? 'checked' : ''}>${esc(L('كود الترحيب: يطلع لمن يشترك بالنشرة من النافذة المنبثقة (كود وحد بس)', 'Welcome code: shown to people who join the newsletter from the popup (only one at a time)'))}</label>
         <label class="check"><input type="checkbox" name="active" ${c.active ? 'checked' : ''}>${esc(L('مفعّل', 'Active'))}</label>
         <label class="check"><input type="checkbox" name="envelope" ${c.reveal_key ? 'checked' : ''}>${esc(L('صفحة ظرف: عدّ تنازلي لين وقت البداية ثم يكشف الكود (يحتاج وقت بداية)', 'Envelope page: countdown to the start time, then reveal the code (needs a start time)'))}</label>
       </div>`,
@@ -124,6 +126,8 @@ async function editCoupon(c) {
     min_subtotal: Number(f.min_subtotal) || 0,
     max_uses: f.max_uses ? Math.max(1, Math.round(Number(f.max_uses))) : null,
     once_per_customer: 'once_per_customer' in f,
+    first_order_only: 'first_order_only' in f,
+    welcome: 'welcome' in f,
     active: 'active' in f,
     reveal_key: 'envelope' in f ? c.reveal_key || newKey() : null,
   };

@@ -35,7 +35,9 @@
           <button class="opt" type="button" role="radio" aria-checked="false" data-filter="set"><span data-en="Look sets">الأطقم</span> <small class="num" data-count-for="set"></small></button>
           <button class="opt" type="button" role="radio" aria-checked="false" data-filter="hoodie"><span data-en="Hoodies">الهوديز</span> <small class="num" data-count-for="hoodie"></small></button>
           <button class="opt" type="button" role="radio" aria-checked="false" data-filter="sirwal"><span data-en="Sirwals">الشراويل</span> <small class="num" data-count-for="sirwal"></small></button>
+          <button class="opt opt--fav" type="button" role="radio" aria-checked="false" data-filter="fav" hidden><svg aria-hidden="true"><use href="#i-heart-fill"/></svg><span data-en="Favourites">المفضلة</span> <small class="num" data-count-for="fav"></small></button>
         </div>
+        <p class="shop-query" data-query hidden></p>
         <div class="shop-tools">
           <p class="shop-count" aria-live="polite"><b class="num" data-result-count>20</b> <span data-en="pieces">قطعة</span></p>
           <label class="sr-only" for="shop-sort" data-en="Sort">ترتيب</label>
@@ -51,6 +53,7 @@
     <section class="shop-body theme-cream">
       <div class="container">
         <div class="shop-grid" data-grid></div>
+        <div class="shop-empty" data-empty hidden></div>
       </div>
     </section>
 

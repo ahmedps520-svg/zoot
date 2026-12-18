@@ -18,6 +18,7 @@ import '../styles/courier.css';
 import { courierBackend, MODE } from '../js/backend/courier.js';
 import { deliveryPhotoUrl, SITE_URL } from '../js/backend/config.js';
 import { waNumber } from '../js/backend/model.js';
+import { shrinkPhoto } from '../js/core/photo.js';
 import { bad, chime, errorText, esc, icon, L, lang, money, ok, setLang, toast, tr } from '../admin/ui.js';
 
 const state = { api: null, me: null, orders: [], tab: null, busy: new Set(), loaded: false };
@@ -51,31 +52,6 @@ function mapLink(o) {
   if (o.short_address) return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.short_address)}`;
   const q = [o.address, o.district, o.city, L('السعودية', 'Saudi Arabia')].filter(Boolean).join('، ');
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
-}
-
-/** Phone photos are 3–12 MB: shrink to ~1280 px JPEG (≈150–300 KB) before uploading. */
-async function shrinkPhoto(file, max = 1280, quality = 0.72) {
-  let img;
-  try {
-    img = await createImageBitmap(file, { imageOrientation: 'from-image' });
-  } catch {
-    img = await new Promise((resolve, reject) => {
-      const el = new Image();
-      el.onload = () => resolve(el);
-      el.onerror = () => reject(new Error('photo_failed'));
-      el.src = URL.createObjectURL(file);
-    });
-  }
-  const w = img.width || img.naturalWidth;
-  const h = img.height || img.naturalHeight;
-  const k = Math.min(1, max / Math.max(w, h));
-  const c = document.createElement('canvas');
-  c.width = Math.round(w * k);
-  c.height = Math.round(h * k);
-  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-  const blob = await new Promise((resolve) => c.toBlob(resolve, 'image/jpeg', quality));
-  if (!blob) throw new Error('photo_failed');
-  return blob;
 }
 
 /* ------------------------------------------------------------------ bottom sheet */
@@ -462,6 +438,7 @@ function card(o) {
         : ''
     }${o.address ? `<span>${esc(o.address)}</span>` : ''}${o.delivery_location ? `<span class="c-pinned">${esc(L('موقع العميل:', 'Customer location:'))} ${esc(o.delivery_location)}</span>` : ''}</div></div>
     ${o.customer_note ? `<p class="c-note">${icon('note')}${esc(o.customer_note)}</p>` : ''}
+    ${o.gift ? `<p class="c-note c-gift">🎁 ${esc(L('هدية', 'Gift'))}${o.gift.hide_price ? ` — ${esc(L('لا تذكر السعر للمستلم', 'don’t mention the price to the recipient'))}` : ''}</p>` : ''}
     <p class="c-items">${icon('box')}${esc(itemsLine(o))}</p>`;
   const money_ = due ? `<p class="c-due">${icon('cash')}${esc(L('حصّل', 'Collect'))} <b>${esc(money(due))}</b> <small>${esc(L('كاش', 'cash'))}</small></p>` : `<p class="c-paid">${icon('check')}${esc(L('مدفوع — لا تحصّل شي', 'Paid — collect nothing'))}</p>`;
 

@@ -56,6 +56,7 @@ export function couponMessage(err) {
     coupon_expired: ['انتهت صلاحية الكود.', 'This code has expired.'],
     coupon_used_up: ['خلصت مرات استخدام هالكود.', 'This code has been fully used.'],
     coupon_already_used: ['استخدمت هالكود قبل برقم جوالك.', 'You’ve already used this code with this mobile.'],
+    coupon_first_order: ['هالكود لأول طلب فقط.', 'This code is for first orders only.'],
   };
   const key = Object.keys(M).find((k) => msg === k);
   return key ? M[key][en ? 1 : 0] : null;

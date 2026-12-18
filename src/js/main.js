@@ -8,6 +8,7 @@ import '@fontsource-variable/archivo/wdth.css';
 
 import '../styles/base.css';
 import '../styles/components.css';
+import '../styles/extras.css';
 
 import { initUI } from './core/ui.js';
 import {

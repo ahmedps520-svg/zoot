@@ -76,3 +76,15 @@ into Supabase / GitHub / Resend settings pages themselves.
     "Pay now" on the tracking page. Apple Pay on the web also needs Moyasar's domain-association file at
     `public/.well-known/apple-developer-merchantid-domain-association` (from Moyasar → Settings → Apple Pay).
     No bank transfer (the owner has no business bank account).
+- Shop extras (`20261217000000_shop_extras.sql`, live 2026-12-18; applied in four pieces through the connector):
+  - Reviews: `review_start(order no, mobile)` → 2-hour token (delivered orders only); photos go to the public `reviews`
+    bucket as `<token>/<uuid>.jpg` (storage policy `review_token_ok`); `submit_review` saves as `pending`; owners
+    approve in `#/reviews`; `product_reviews` / `shop_extras` serve only approved ones.
+  - `stock_alerts` (notify me when it's back, `#/alerts`), `orders.gift` (wrap line priced from
+    `settings.public.gift_wrap_fee`, `gift_on`), coupons `first_order_only` + `welcome` (one at a time; `subscribe`
+    returns it to the popup). The live welcome code exists only in the database.
+  - New `settings.public` keys (dashboard → Settings → Store page): `announcement {on, items:[{ar,en,link}]}`,
+    `cr_number`, `freelance_number`, `vat_number`, `contact_email`, `sbc_url`, `return_days`, `delivery_days`,
+    `low_stock_at`, `gift_on`, `gift_wrap_fee`, `whatsapp_button`. `help.html` renders the policies from them.
+  - `subscribe` edge function redeployed 2026-12-18 (returns `welcome`, SITE_URL default zooot.shop). `place-order`
+    is still the older deployed copy: its owner email lacks the gift box until it's redeployed from the repo.

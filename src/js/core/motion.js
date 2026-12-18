@@ -32,6 +32,8 @@ export function initSmoothScroll() {
 }
 
 export const lockScroll = (on) => {
+  // Layers stack (quick-add over the bag, search from the menu…): stay locked while any is still open.
+  if (!on && (document.querySelector('dialog[open]') || document.querySelector('[data-cart-drawer]:not([hidden])') || document.body.classList.contains('menu-open'))) return;
   if (lenis) on ? lenis.stop() : lenis.start();
   document.documentElement.style.overflow = on ? 'hidden' : '';
 };

@@ -43,6 +43,8 @@ export default {
     const methods = pub.payment_methods || ['cod'];
     const pk = String(pub.moyasar_pk || '');
     const pkMode = /^pk_live_/.test(pk) ? 'live' : /^pk_test_/.test(pk) ? 'test' : '';
+    const ann = pub.announcement || {};
+    const annItems = Array.isArray(ann.items) ? ann.items : [];
     const demo = store.mode === 'demo';
     const notif = 'Notification' in window ? Notification.permission : 'unsupported';
     const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
@@ -84,6 +86,45 @@ export default {
               <label class="f"><span>TikTok</span><input name="tiktok" dir="ltr" type="url" placeholder="https://tiktok.com/@…" value="${esc(pub.tiktok || '')}"></label>
             </div>
             <div class="row"><button class="b b-primary" type="submit">${icon('check')}${esc(L('حفظ', 'Save'))}</button></div>
+          </form>
+
+          <form class="card" data-form="shop" style="display:grid;gap:12px">
+            <div class="card-h" style="margin:0"><h2>${esc(L('واجهة المتجر', 'Shop front'))}</h2><small>${esc(L('شريط الإعلان، بيانات المتجر، الهدايا والسياسات', 'Announcement bar, store details, gifts and policies'))}</small></div>
+            <fieldset class="f" style="border:1.5px dashed var(--line);border-radius:14px;padding:12px;display:grid;gap:10px">
+              <legend style="padding:0 6px;font-weight:800">${esc(L('شريط الإعلان أعلى الموقع', 'Announcement bar'))}</legend>
+              <label class="switch"><input type="checkbox" name="ann_on" ${ann.on !== false && annItems.length ? 'checked' : ''}>${esc(L('أظهر الشريط', 'Show the bar'))}</label>
+              <p class="muted" style="font-size:13px;margin:0">${esc(L('لين ٣ رسائل تتبدّل كل ٤ ثواني. الرابط اختياري (مثل shop.html أو رابط https).', 'Up to 3 messages that rotate every 4 seconds. The link is optional (e.g. shop.html or an https link).'))}</p>
+              ${[0, 1, 2]
+                .map(
+                  (i) => `<div class="grid-3" style="align-items:end">
+                <label class="f"><span>${esc(L(`رسالة ${i + 1} — عربي`, `Message ${i + 1} — Arabic`))}</span><input name="ann_ar_${i}" maxlength="90" value="${esc(annItems[i]?.ar || '')}" placeholder="${i === 0 ? 'دروب رمضان نزل ✦' : ''}"></label>
+                <label class="f"><span>${esc(L('بالإنجليزي', 'English'))}</span><input name="ann_en_${i}" dir="ltr" maxlength="90" value="${esc(annItems[i]?.en || '')}" placeholder="${i === 0 ? 'The Ramadan drop is live ✦' : ''}"></label>
+                <label class="f"><span>${esc(L('رابط (اختياري)', 'Link (optional)'))}</span><input name="ann_link_${i}" dir="ltr" maxlength="200" value="${esc(annItems[i]?.link || '')}" placeholder="shop.html"></label>
+              </div>`,
+                )
+                .join('')}
+            </fieldset>
+            <fieldset class="f" style="border:1.5px dashed var(--line);border-radius:14px;padding:12px;display:grid;gap:10px">
+              <legend style="padding:0 6px;font-weight:800">${esc(L('بيانات المتجر الرسمية (تظهر أسفل الموقع)', 'Official store details (shown in the footer)'))}</legend>
+              <div class="grid-2">
+                <label class="f"><span>${esc(L('رقم السجل التجاري', 'Commercial Registration no.'))}</span><input name="cr_number" dir="ltr" inputmode="numeric" maxlength="20" value="${esc(pub.cr_number || '')}"></label>
+                <label class="f"><span>${esc(L('أو رقم وثيقة العمل الحر', 'or Freelance Certificate no.'))}</span><input name="freelance_number" dir="ltr" maxlength="24" value="${esc(pub.freelance_number || '')}"></label>
+                <label class="f"><span>${esc(L('الرقم الضريبي (إذا مسجّل)', 'VAT number (if registered)'))}</span><input name="vat_number" dir="ltr" inputmode="numeric" maxlength="15" value="${esc(pub.vat_number || '')}"></label>
+                <label class="f"><span>${esc(L('بريد التواصل للعملاء', 'Customer contact email'))}</span><input name="contact_email" type="email" dir="ltr" value="${esc(pub.contact_email || '')}" placeholder="hello@zooot.shop"></label>
+              </div>
+              <label class="f"><span>${esc(L('رابط توثيق المركز السعودي للأعمال (اختياري)', 'Saudi Business Center verification link (optional)'))}</span><input name="sbc_url" type="url" dir="ltr" value="${esc(pub.sbc_url || '')}" placeholder="https://…"></label>
+            </fieldset>
+            <div class="grid-3">
+              <label class="f"><span>${esc(L('أيام الاستبدال والاسترجاع', 'Exchange / return days'))}</span><input name="return_days" type="number" min="1" max="60" step="1" value="${esc(pub.return_days ?? 7)}"></label>
+              <label class="f"><span>${esc(L('مدة التوصيل (أيام عمل)', 'Delivery time (working days)'))}</span><input name="delivery_days" maxlength="12" value="${esc(pub.delivery_days || '')}" placeholder="2–5"></label>
+              <label class="f"><span>${esc(L('«باقي قليل» لما يوصل المخزون', '“Only a few left” at'))}</span><input name="low_stock_at" type="number" min="0" max="20" step="1" value="${esc(pub.low_stock_at ?? 3)}"></label>
+            </div>
+            <div class="grid-2" style="align-items:end">
+              <label class="switch"><input type="checkbox" name="gift_on" ${pub.gift_on === false || String(pub.gift_on) === 'false' ? '' : 'checked'}>${esc(L('خيار «هذا الطلب هدية» في الدفع', '“This order is a gift” at checkout'))}</label>
+              <label class="f"><span>${esc(L('سعر تغليف الهدية (ر.س، 0 = مجاني)', 'Gift wrap price (SAR, 0 = free)'))}</span><input name="gift_wrap_fee" type="number" min="0" step="1" value="${esc(pub.gift_wrap_fee ?? 0)}"></label>
+            </div>
+            <label class="switch"><input type="checkbox" name="whatsapp_button" ${pub.whatsapp_button === false ? '' : 'checked'}>${esc(L('زر واتساب العائم في كل الصفحات (يحتاج رقم واتساب المتجر)', 'Floating WhatsApp button on every page (needs the store WhatsApp number)'))}</label>
+            <div class="row"><button class="b b-primary" type="submit">${icon('check')}${esc(L('حفظ', 'Save'))}</button><a class="b b-ghost" href="../help.html" target="_blank" rel="noopener">${icon('out')}${esc(L('شوف صفحة السياسات', 'View the policies page'))}</a></div>
           </form>
 
           <form class="card" data-form="notifications" style="display:grid;gap:12px">
@@ -214,10 +255,32 @@ export default {
         if (value.payment_methods.includes('online') && !value.moyasar_pk)
           return bad(new Error(L('أضف مفتاح ميسّر العام أول عشان يشتغل الدفع الإلكتروني', 'Add your Moyasar publishable key first to switch on online payments')));
         if (value.google_maps_key && !/^AIza[0-9A-Za-z_-]{35}$/.test(value.google_maps_key)) return bad(new Error(L('مفتاح Google يبدأ بـ AIza', 'A Google key starts with AIza')));
+      } else if (key === 'shop') {
+        const items = [0, 1, 2]
+          .map((i) => ({ ar: (d[`ann_ar_${i}`] || '').trim(), en: (d[`ann_en_${i}`] || '').trim(), link: (d[`ann_link_${i}`] || '').trim() }))
+          .filter((x) => x.ar || x.en);
+        const badLink = items.find((x) => x.link && !/^https:\/\//i.test(x.link) && !/^[\w-]+\.html([?#].*)?$/.test(x.link));
+        if (badLink) return bad(new Error(L('الرابط لازم يكون صفحة من المتجر (مثل shop.html) أو يبدأ بـ https://', 'A link must be a shop page (like shop.html) or start with https://')));
+        value = {
+          announcement: { on: Boolean(d.ann_on) && items.length > 0, items },
+          cr_number: (d.cr_number || '').trim(),
+          freelance_number: (d.freelance_number || '').trim(),
+          vat_number: (d.vat_number || '').replace(/\s/g, ''),
+          contact_email: (d.contact_email || '').trim().toLowerCase(),
+          sbc_url: (d.sbc_url || '').trim(),
+          return_days: Math.min(60, Math.max(1, Math.round(Number(d.return_days) || 7))),
+          delivery_days: (d.delivery_days || '').trim(),
+          low_stock_at: Math.min(20, Math.max(0, Math.round(Number(d.low_stock_at) || 0))),
+          gift_on: Boolean(d.gift_on),
+          gift_wrap_fee: Math.max(0, Math.round((Number(d.gift_wrap_fee) || 0) * 100) / 100),
+          whatsapp_button: Boolean(d.whatsapp_button),
+        };
+        if (value.sbc_url && !/^https:\/\//i.test(value.sbc_url)) return bad(new Error(L('رابط التوثيق لازم يبدأ بـ https://', 'The verification link must start with https://')));
       } else {
         value = { owner_email: d.owner_email.trim().toLowerCase(), owner_new_order: Boolean(d.owner_new_order), status_emails: Boolean(d.status_emails) };
       }
-      const out = await busy(form.querySelector('[type=submit]'), () => store.api.settings.save(key, value), L('انحفظت الإعدادات', 'Settings saved'));
+      const target = key === 'shop' ? 'public' : key;
+      const out = await busy(form.querySelector('[type=submit]'), () => store.api.settings.save(target, value), L('انحفظت الإعدادات', 'Settings saved'));
       if (out) store.settings = out;
     });
 

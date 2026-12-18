@@ -304,7 +304,15 @@ export const emails = {
 };
 
 /** Coupons & discounts — always priced on the server by create_order (coupons migration). */
-const COUPON_FIELDS = ['code', 'label', 'kind', 'value', 'min_subtotal', 'starts_at', 'ends_at', 'max_uses', 'once_per_customer', 'active', 'reveal_key'];
+const COUPON_FIELDS = ['code', 'label', 'kind', 'value', 'min_subtotal', 'starts_at', 'ends_at', 'max_uses', 'once_per_customer', 'active', 'reveal_key', 'first_order_only', 'welcome'];
+/** Only one welcome code at a time (a unique index enforces it): free the slot before taking it. */
+async function freeWelcome(c, id = null) {
+  if (!c.welcome) return;
+  let q = sb.from('coupons').update({ welcome: false }).eq('welcome', true);
+  if (id) q = q.neq('id', id);
+  const { error } = await q;
+  fail(error);
+}
 const couponRow = (c) => Object.fromEntries(Object.entries(c).filter(([k]) => COUPON_FIELDS.includes(k)));
 const couponFail = (error) => fail(error?.code === '23505' ? { message: 'duplicate_code' } : error);
 
@@ -318,17 +326,68 @@ export const coupons = {
     });
   },
   async create(c) {
+    await freeWelcome(c);
     const { data, error } = await sb.from('coupons').insert(couponRow(c)).select().single();
     couponFail(error);
     return data;
   },
   async save(id, patch) {
+    await freeWelcome(patch, id);
     const { data, error } = await sb.from('coupons').update(couponRow(patch)).eq('id', id).select().single();
     couponFail(error);
     return data;
   },
   async remove(id) {
     const { error } = await sb.from('coupons').delete().eq('id', id);
+    fail(error);
+  },
+};
+
+/** Customer reviews (approve / hide / reply) — public only once approved (shop_extras migration). */
+export const reviews = {
+  async list() {
+    const { data, error } = await sb.from('reviews').select('*, order:orders(order_no, customer_name, customer_phone)').order('created_at', { ascending: false }).limit(500);
+    fail(error);
+    return data;
+  },
+  async save(id, patch) {
+    const row = {};
+    if ('status' in patch) {
+      row.status = patch.status;
+      if (patch.status === 'approved') row.approved_at = new Date().toISOString();
+    }
+    if ('reply' in patch) row.reply = String(patch.reply || '').trim().slice(0, 600) || null;
+    const { data, error } = await sb.from('reviews').update(row).eq('id', id).select().single();
+    fail(error);
+    return data;
+  },
+  async remove(id) {
+    const { data: r } = await sb.from('reviews').select('photos').eq('id', id).maybeSingle();
+    const { error } = await sb.from('reviews').delete().eq('id', id);
+    fail(error);
+    if (r?.photos?.length) await sb.storage.from('reviews').remove(r.photos).catch(() => {});
+  },
+};
+
+/** "Tell me when it's back" requests from the product pages. */
+export const stockAlerts = {
+  async list() {
+    const { data, error } = await sb.from('stock_alerts').select('*').order('created_at', { ascending: false }).limit(1000);
+    fail(error);
+    return data;
+  },
+  async save(id, patch) {
+    const { data, error } = await sb
+      .from('stock_alerts')
+      .update({ status: patch.status, notified_at: patch.status === 'notified' ? new Date().toISOString() : null })
+      .eq('id', id)
+      .select()
+      .single();
+    fail(error);
+    return data;
+  },
+  async remove(id) {
+    const { error } = await sb.from('stock_alerts').delete().eq('id', id);
     fail(error);
   },
 };
@@ -357,7 +416,7 @@ export const couriers = {
 /** Realtime: owners get every order, payment and stock change as it happens. */
 export function live(cb) {
   const ch = sb.channel('owner-live');
-  for (const table of ['orders', 'order_items', 'payments', 'order_events', 'products', 'courier_locations']) {
+  for (const table of ['orders', 'order_items', 'payments', 'order_events', 'products', 'courier_locations', 'reviews', 'stock_alerts']) {
     ch.on('postgres_changes', { event: '*', schema: 'public', table }, (payload) =>
       cb({ table, type: payload.eventType, record: payload.new && Object.keys(payload.new).length ? payload.new : payload.old }),
     );

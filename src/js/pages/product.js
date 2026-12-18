@@ -7,7 +7,10 @@ import { byId, COLORWAYS, CONFIG, FABRICS, LOOKS, PRODUCTS, productById, STATEME
 import { createOutfit, HOODIE_COLORS } from '../components/outfit.js';
 import { productCard, bindQuickAdd, productCode, TYPE_LABEL } from '../components/productCard.js';
 import { renderAnatomy } from '../components/hotspots.js';
-import { soldOut } from '../core/store.js';
+import { soldOut, storeSettings } from '../core/store.js';
+import { favs } from '../core/favs.js';
+import { publicApi } from '../backend/public.js';
+import { ratingLine, renderProductReviews } from '../components/reviews.js';
 
 const params = new URLSearchParams(location.search);
 let product = productById(params.get('id')) || productById('hoodie-01');
@@ -163,6 +166,50 @@ const statementButtons = (current, navigate) =>
       </button>`,
   ).join('')}</div>`;
 
+/** "Only 2 left" — from the live stock the owner keeps in the dashboard. */
+function stockNote() {
+  const p = product;
+  if (!p.stock || soldOut(p)) return '';
+  const limit = Number(storeSettings.low_stock_at) || 3;
+  const low = (n) => n > 0 && n <= limit;
+  let text = '';
+  if (p.type === 'set') {
+    const n = Number(p.stock.ONE);
+    if (low(n)) text = L(`باقي ${n} بس من هذا الطقم`, `Only ${n} left of this set`);
+  } else if (state.size && state.size in p.stock) {
+    const n = Number(p.stock[state.size]);
+    if (low(n)) text = L(`باقي ${n} بس من مقاس ${state.size} — لا تفوّتها`, `Only ${n} left in ${state.size} — don’t miss it`);
+  } else if (!state.size) {
+    const few = CONFIG.sizes.filter((s) => s in p.stock && low(Number(p.stock[s])));
+    if (few.length) text = L(`كمية قليلة باقية من مقاس ${few.join(' و ')}`, `Low stock in ${few.join(', ')}`);
+  }
+  return text ? `<p class="pdp-low"><i aria-hidden="true"></i>${esc(text)}</p>` : '';
+}
+
+let notifyPhone = '';
+try {
+  notifyPhone = localStorage.getItem('zooot-notify-phone') || '';
+} catch {
+  /* ignore */
+}
+
+/** "Tell me when it's back" — for a sold-out product or the sold-out size the shopper tapped. */
+function notifyBox() {
+  const p = product;
+  const size = soldOut(p) ? null : p.type !== 'set' && state.notifySize && soldOut(p, state.notifySize) ? state.notifySize : undefined;
+  if (size === undefined) return '';
+  return `<form class="notify" data-notify data-size="${esc(size || '')}" novalidate>
+    <p class="notify-h"><svg aria-hidden="true"><use href="#i-bell"/></svg><span>${esc(size ? L(`مقاس ${size} خلص — نبّهني لما يرجع`, `${size} is sold out — tell me when it’s back`) : L('نبّهني لما ترجع', 'Tell me when it’s back'))}</span></p>
+    <p class="notify-sub">${esc(L('نرسل لك رسالة واتساب أول ما يتوفر — بدون أي رسائل ثانية.', 'We’ll WhatsApp you the moment it’s back — nothing else.'))}</p>
+    <div class="notify-row">
+      <label class="sr-only" for="notify-phone">${esc(L('رقم الجوال', 'Mobile'))}</label>
+      <input id="notify-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" required placeholder="05X XXX XXXX" value="${esc(notifyPhone)}">
+      <button class="btn btn--sm" type="submit"><span>${esc(L('نبّهني', 'Notify me'))}</span></button>
+    </div>
+    <p class="form-msg" data-notify-msg role="status" aria-live="polite"></p>
+  </form>`;
+}
+
 function details() {
   const p = product;
   const hoodie = [
@@ -279,12 +326,18 @@ function renderInfo() {
       </div>`;
   }
 
+  const fav = favs.has(p.id);
   host.innerHTML = `
     <p class="kicker">${esc(kicker)}</p>
-    <h1 class="pdp-title">${esc(name)}</h1>
+    <div class="pdp-title-row">
+      <h1 class="pdp-title">${esc(name)}</h1>
+      <button class="fav-btn fav-btn--lg" type="button" data-fav="${p.id}" aria-pressed="${fav}" aria-label="${esc(L('أضف للمفضلة', 'Save to favourites'))}"><svg aria-hidden="true"><use href="#i-heart${fav ? '-fill' : ''}"/></svg></button>
+    </div>
     <p class="pdp-price num">${p.compareAt && p.compareAt > p.price ? `<s class="p-was">${formatPrice(p.compareAt)}</s> ` : ''}${formatPrice(p.price)}${soldOut(p) ? ` <span class="tag" style="--tag-bg:var(--magenta);vertical-align:middle">${esc(ui('soldOut'))}</span>` : ''}</p>
+    ${p.rating?.count ? `<a class="pdp-rating" href="#reviews">${ratingLine(p.rating)}</a>` : ''}
     <p class="pdp-blurb">${esc(blurb)}</p>
     <div class="pdp-options">${options}</div>
+    ${stockNote()}
     <div class="pdp-actions">
       ${
         soldOut(p)
@@ -292,6 +345,7 @@ function renderInfo() {
           : `<button class="btn btn--block" type="button" data-add data-magnetic="0.15"><svg aria-hidden="true"><use href="#i-bag"/></svg><span>${esc(ui('addToBag'))} — ${formatPrice(p.price)}</span></button>`
       }
     </div>
+    ${notifyBox()}
     <p class="pdp-perk"><svg aria-hidden="true"><use href="#i-crown"/></svg><span>${esc(L('تجيك في صندوق التوقيع — مع مفاجأة داخل العلبة.', 'Ships in the signature box — with a surprise inside.'))}</span></p>
     <div class="pdp-acc">${details()}</div>`;
 
@@ -361,6 +415,7 @@ function renderAll() {
   renderWear();
   renderAnatomySection();
   renderRelated();
+  renderProductReviews($('[data-reviews]'), product.id);
 }
 
 /* ---------------------------------------------------------------- actions */
@@ -382,12 +437,19 @@ function bindInfo() {
     }
     const set = e.target.closest('[data-set]');
     if (set?.getAttribute('aria-disabled') === 'true') {
-      toast(ui('sizeSoldOut'));
+      // A sold-out size: offer to tell them when it's back.
+      state.notifySize = set.dataset.value;
+      const keep = window.scrollY;
+      renderInfo();
+      window.scrollTo(0, keep);
+      $('[data-notify] input')?.focus({ preventScroll: true });
+      $('[data-notify]')?.scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' });
       return;
     }
     if (set) {
       const key = set.dataset.set;
       state[key] = set.dataset.value;
+      if (key === 'size') state.notifySize = null;
       if (key === 'hoodie') {
         // jump to the live render when the colour can't be photographed
         renderGallery();
@@ -408,6 +470,39 @@ function bindInfo() {
       return;
     }
     if (e.target.closest('[data-add]')) add();
+  });
+  info.addEventListener('submit', async (e) => {
+    const form = e.target.closest('[data-notify]');
+    if (!form) return;
+    e.preventDefault();
+    const msg = $('[data-notify-msg]', form);
+    const phone = form.phone.value.trim();
+    msg.classList.remove('is-error');
+    if (phone.replace(/\D/g, '').length < 9) {
+      msg.textContent = L('اكتب رقم جوال صحيح، مثل 0551234567', 'Enter a valid mobile, e.g. 0551234567');
+      msg.classList.add('is-error');
+      form.phone.focus();
+      return;
+    }
+    const btn = $('[type=submit]', form);
+    btn.classList.add('is-busy');
+    try {
+      const api = await publicApi();
+      await api.stockAlert({ pid: product.id, size: form.dataset.size || null, phone, lang: getLang() });
+      notifyPhone = phone;
+      try {
+        localStorage.setItem('zooot-notify-phone', phone);
+      } catch {
+        /* ignore */
+      }
+      form.innerHTML = `<p class="notify-h notify-done"><svg aria-hidden="true"><use href="#i-check"/></svg><span>${esc(L('تم! بنرسل لك واتساب أول ما يرجع ✦', 'Done! We’ll WhatsApp you as soon as it’s back ✦'))}</span></p>`;
+    } catch (err) {
+      btn.classList.remove('is-busy');
+      msg.textContent = String(err?.message).includes('invalid_phone')
+        ? L('اكتب رقم جوال صحيح، مثل 0551234567', 'Enter a valid mobile, e.g. 0551234567')
+        : L('ما قدرنا نسجّل طلبك — جرّب مرة ثانية.', 'We couldn’t save that — try again.');
+      msg.classList.add('is-error');
+    }
   });
 }
 
