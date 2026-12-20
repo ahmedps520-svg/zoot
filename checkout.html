@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>إتمام الطلب — زوووط ZOOOT</title>
+  <meta name="description" content="إتمام طلبك من زوووط بأمان.">
+  <meta name="robots" content="noindex">
+  <meta property="og:title" content="إتمام الطلب — زوووط ZOOOT">
+  <!-- @include head.html -->
+</head>
+<body data-page="checkout" data-title-en="Checkout — ZOOOT" class="cx-body">
+  <!-- @include sprite-logo.html -->
+  <!-- @include sprite-icons.html -->
+
+  <header class="cx-top">
+    <div class="cx-top-in">
+      <a class="cx-logo" href="index.html" aria-label="زوووط — الرئيسية" data-en-aria-label="ZOOOT — Home"><svg aria-hidden="true"><use href="#zooot-logo"/></svg></a>
+      <p class="cx-secure"><svg aria-hidden="true"><use href="#i-lock"/></svg><span data-en="Secure checkout">إتمام طلب آمن</span></p>
+      <div class="cx-top-actions">
+        <button class="cx-icon lang-btn" type="button" data-lang-toggle aria-label="Switch to English" data-en-aria-label="التبديل إلى العربية"><span class="lang-ar">EN</span><span class="lang-en">ع</span></button>
+        <a class="cx-icon cx-bag" href="shop.html#bag" aria-label="الرجوع للسلة" data-en-aria-label="Back to your bag"><svg aria-hidden="true"><use href="#i-bag"/></svg><span class="cx-bag-n num" data-cart-count>0</span></a>
+      </div>
+    </div>
+  </header>
+
+  <button class="cx-sumbar" type="button" data-sum-toggle aria-expanded="false" aria-controls="cx-side" hidden>
+    <span class="cx-sumbar-l"><svg aria-hidden="true"><use href="#i-bag"/></svg><span data-sum-label>إظهار ملخص الطلب</span><svg class="cx-chev" aria-hidden="true"><use href="#i-chev"/></svg></span>
+    <strong class="num" data-sum-total></strong>
+  </button>
+
+  <div class="cx-wrap">
+    <main id="main" class="cx-main">
+      <!-- ============================================================ form -->
+      <div class="cx-step" data-cx-step="form" hidden>
+        <form class="cx-form" data-cx-form novalidate>
+          <section class="cx-sec" aria-labelledby="cx-h-contact">
+            <div class="cx-sec-head">
+              <h2 id="cx-h-contact" data-en="Contact">التواصل</h2>
+              <a class="cx-link" href="track.html" data-en="My orders">طلباتي</a>
+            </div>
+            <div class="field fl">
+              <input id="co-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required pattern="^\+?[0-9\s]{9,15}$" placeholder=" " dir="ltr">
+              <label for="co-phone" data-en="Mobile number">رقم الجوال</label>
+              <small class="field-err" data-en="Enter a valid mobile, e.g. 0551234567">اكتب رقم جوال صحيح، مثل 0551234567</small>
+            </div>
+            <p class="cx-hint" data-en="The courier calls this number, and it’s how you track your order.">على هذا الرقم يتواصل معك المندوب، وفيه تتابع طلبك.</p>
+            <div class="field fl">
+              <input id="co-email" name="email" type="email" autocomplete="email" placeholder=" " dir="ltr">
+              <label for="co-email" data-en="Email (optional)">البريد الإلكتروني (اختياري)</label>
+              <small class="field-err" data-en="Enter a valid email — or leave it empty">اكتب بريد صحيح — أو خلّه فاضي</small>
+            </div>
+            <label class="cx-check"><input type="checkbox" name="news" data-news><span data-en="Email me about new drops and offers">أرسلوا لي عن الدروبات والعروض الجديدة</span></label>
+          </section>
+
+          <section class="cx-sec" aria-labelledby="cx-h-delivery">
+            <div class="cx-sec-head"><h2 id="cx-h-delivery" data-en="Delivery">التوصيل</h2></div>
+            <div class="cx-country" aria-label="الدولة" data-en-aria-label="Country">
+              <small data-en="Country / region">الدولة</small>
+              <b data-en="Saudi Arabia">المملكة العربية السعودية</b>
+              <span class="cx-flag" aria-hidden="true">🇸🇦</span>
+            </div>
+            <div class="field fl">
+              <input id="co-name" name="name" autocomplete="name" required minlength="2" placeholder=" ">
+              <label for="co-name" data-en="Full name">الاسم الكامل</label>
+              <small class="field-err" data-en="Enter your full name">اكتب اسمك الكامل</small>
+            </div>
+            <div class="field fl co-short" data-short-field>
+              <input id="co-short" name="short_address" dir="ltr" required maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" pattern="[A-Za-z]{4}[0-9]{4}" placeholder=" " data-short-input>
+              <label for="co-short" data-en="Short national address (e.g. RRRD2929)">العنوان الوطني المختصر (مثل RRRD2929)</label>
+              <small class="field-err" data-en="4 letters then 4 numbers, e.g. RRRD2929">٤ حروف بعدها ٤ أرقام، مثل RRRD2929</small>
+            </div>
+            <p class="cx-hint" data-en="Find it in the Tawakkalna or SPL (Saudi Post) app.">تلقاه في تطبيق «توكلنا» أو «سبل».</p>
+            <label class="cx-check"><input type="checkbox" name="no_short" data-no-short><span data-en="I don’t know my short address">ما أعرف عنواني المختصر</span></label>
+            <div class="field co-map" data-map-field>
+              <div class="co-map-label">
+                <b data-map-title data-en="Your location on the map">موقعك على الخريطة</b>
+                <button class="co-map-locate" type="button" data-locate><svg aria-hidden="true"><use href="#i-pin"/></svg><span data-en="Use my location">موقعي الحالي</span></button>
+              </div>
+              <div class="co-map-search" role="search">
+                <label class="sr-only" for="co-map-q" data-en="Search for a place">ابحث عن مكان</label>
+                <input id="co-map-q" type="search" data-map-q autocomplete="off" enterkeyhint="search" placeholder="ابحث عن حيّك أو شارعك أو معلم قريب" data-en-placeholder="Search your district, street or a landmark">
+                <button class="cx-btn2" type="button" data-map-go><span data-en="Search">ابحث</span></button>
+              </div>
+              <ul class="co-map-results" data-map-results hidden></ul>
+              <div class="co-map-canvas" data-map-canvas dir="ltr"><p class="co-map-loading" data-en="Loading the map…">نحمّل الخريطة…</p></div>
+              <p class="co-map-status" data-map-status role="status" aria-live="polite"></p>
+              <small class="field-err" data-en="Drop the pin on your home so the courier can find you">حدّد بيتك على الخريطة عشان يلقاك المندوب</small>
+              <input type="hidden" name="pin_lat" data-pin-lat>
+              <input type="hidden" name="pin_lng" data-pin-lng>
+            </div>
+            <div class="field-row">
+              <div class="field fl">
+                <input id="co-city" name="city" autocomplete="address-level2" required placeholder=" ">
+                <label for="co-city" data-en="City">المدينة</label>
+                <small class="field-err" data-en="Enter your city">اكتب مدينتك</small>
+              </div>
+              <div class="field fl">
+                <input id="co-district" name="district" autocomplete="address-level3" placeholder=" ">
+                <label for="co-district" data-en="District (optional)">الحي (اختياري)</label>
+              </div>
+            </div>
+            <div class="field fl">
+              <input id="co-address" name="address" autocomplete="address-line2" placeholder=" ">
+              <label for="co-address" data-en="Building, apartment, landmark (optional)">رقم المبنى، الشقة، أقرب معلم (اختياري)</label>
+            </div>
+            <label class="cx-check"><input type="checkbox" name="save_info" data-save-info><span data-en="Save my details on this device for next time">احفظ بياناتي على هذا الجهاز للمرة الجاية</span></label>
+          </section>
+
+          <section class="cx-sec" aria-labelledby="cx-h-ship">
+            <div class="cx-sec-head"><h2 id="cx-h-ship" data-en="Shipping method">طريقة الشحن</h2></div>
+            <div class="cx-box">
+              <label class="cx-opt is-on">
+                <input type="radio" name="ship" value="standard" checked>
+                <span class="cx-opt-main"><b data-en="Home delivery by ZOOOT courier">توصيل لباب البيت مع مندوب زوووط</b><small data-ship-days></small></span>
+                <b class="cx-opt-price num" data-ship-price></b>
+              </label>
+            </div>
+            <p class="cx-hint cx-freeship" data-ship-note hidden></p>
+          </section>
+
+          <section class="cx-sec" data-gift hidden aria-labelledby="cx-h-gift">
+            <div class="cx-sec-head"><h2 id="cx-h-gift" data-en="Gift">هدية</h2></div>
+            <div class="cx-box">
+              <label class="cx-opt cx-opt--check">
+                <input type="checkbox" name="gift_on" data-gift-toggle>
+                <span class="cx-opt-main"><b data-en="This order is a gift">هذا الطلب هدية</b><small data-en="Gift wrap, a card with your message, no prices in the box">تغليف هدية، بطاقة برسالتك، وبدون أسعار في الصندوق</small></span>
+                <svg class="cx-opt-ico" aria-hidden="true"><use href="#i-gift"/></svg>
+              </label>
+              <div class="cx-opt-body" data-gift-body hidden>
+                <label class="cx-check"><input type="checkbox" name="gift_wrap" checked data-gift-wrap><span><span data-en="Gift wrap">تغليف هدية</span> <em class="num" data-gift-fee></em></span></label>
+                <div class="field fl fl--area">
+                  <textarea id="co-gift-note" name="gift_note" rows="3" maxlength="300" placeholder=" " data-gift-note></textarea>
+                  <label for="co-gift-note" data-en="Message on the gift card (optional)">رسالة على بطاقة الإهداء (اختياري)</label>
+                  <small class="field-hint cx-count" dir="ltr"><span class="num" data-gift-count>0</span>/300</small>
+                </div>
+                <label class="cx-check"><input type="checkbox" name="gift_hide" checked><span data-en="No prices or invoice in the box">بدون أسعار أو فاتورة في الصندوق</span></label>
+                <p class="cx-hint" data-en="Put the recipient’s address under Delivery above. Your mobile stays as the contact.">اكتب عنوان المستلم في «التوصيل» فوق. رقم جوالك يبقى للتواصل.</p>
+                <p class="cx-note" data-gift-cod hidden><svg aria-hidden="true"><use href="#i-cash"/></svg><span data-en="Cash on delivery: the courier collects the amount from whoever receives it. Pay online to keep it a full surprise.">الدفع عند الاستلام: المندوب يستلم المبلغ من اللي يستلم الطلب. ادفع أونلاين لو تبيها مفاجأة كاملة.</span></p>
+              </div>
+            </div>
+          </section>
+
+          <section class="cx-sec" aria-labelledby="cx-h-pay">
+            <div class="cx-sec-head"><h2 id="cx-h-pay" data-en="Payment">الدفع</h2></div>
+            <p class="cx-sub" data-en="All transactions are secure and encrypted.">كل العمليات آمنة ومشفّرة.</p>
+            <div class="cx-box" data-pay-opts role="radiogroup" aria-labelledby="cx-h-pay"></div>
+          </section>
+
+          <div class="cx-mtotals" data-cx-mtotals></div>
+          <p class="form-msg" data-form-msg role="status" aria-live="polite"></p>
+          <button class="cx-pay" type="submit" data-pay-btn>
+            <span class="cx-pay-idle" data-pay-label>إتمام الطلب</span>
+            <span class="cx-pay-busy" aria-hidden="true"><i class="cx-spin"></i></span>
+          </button>
+          <p class="cx-fine"><svg aria-hidden="true"><use href="#i-lock"/></svg><span data-en="We only use your details to deliver this order and contact you about it.">نستخدم بياناتك فقط لتوصيل طلبك والتواصل معك بخصوصه.</span></p>
+          <a class="cx-back" href="shop.html#bag"><svg aria-hidden="true"><use href="#i-arrow"/></svg><span data-en="Return to bag">الرجوع للسلة</span></a>
+        </form>
+      </div>
+
+      <!-- ============================================================ online payment -->
+      <div class="cx-step cx-paystep" data-cx-step="pay" hidden>
+        <p class="cx-ordno"><span data-en="Order">طلب</span> <b class="num" data-pay-no></b></p>
+        <h1 class="cx-h1" data-en="Pay to confirm your order">ادفع عشان نأكد طلبك</h1>
+        <p class="cx-sub"><svg aria-hidden="true"><use href="#i-check"/></svg><span data-en="Your order is saved. Pay now and we start preparing it.">طلبك انحفظ. ادفع الحين ونبدأ نجهّزه.</span></p>
+        <div class="cx-box cx-paybox">
+          <p class="cx-pay-amount"><span data-en="Amount due">المبلغ المطلوب</span><strong class="num" data-pay-amount></strong></p>
+          <div class="co-pay-form" data-pay-form><p class="co-map-loading" data-en="Loading secure payment…">نحمّل الدفع الآمن…</p></div>
+        </div>
+        <p class="cx-fine"><svg aria-hidden="true"><use href="#i-lock"/></svg><span data-en="Payments are processed by Moyasar, licensed by the Saudi Central Bank (SAMA). We never see or store your card.">الدفع عن طريق «ميسّر» المرخّصة من البنك المركزي السعودي (ساما). ما نشوف بيانات بطاقتك ولا نحفظها.</span></p>
+        <button class="cx-link-btn" type="button" data-pay-later data-en="Pay later from the tracking page">أدفع لاحقًا من صفحة التتبّع</button>
+      </div>
+
+      <!-- ============================================================ thank you -->
+      <div class="cx-step cx-done" data-cx-step="done" hidden>
+        <div class="cx-done-head">
+          <span class="cx-done-ico" aria-hidden="true"><svg><use href="#i-check"/></svg></span>
+          <div>
+            <p class="cx-ordno"><span data-en="Order">طلب</span> <b class="num" data-order-no></b></p>
+            <h1 class="cx-h1" data-done-title></h1>
+          </div>
+        </div>
+        <div class="cx-box cx-card">
+          <h2 data-done-status></h2>
+          <p data-done-next></p>
+          <div class="cx-done-actions">
+            <a class="cx-btn" data-track-link href="track.html"><span data-en="Follow your order live">تابع طلبك مباشر</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            <a class="cx-btn2 cx-wa" data-whatsapp-link href="#" target="_blank" rel="noopener" hidden><svg aria-hidden="true"><use href="#i-whatsapp"/></svg><span data-en="Confirm on WhatsApp">أكّد عبر واتساب</span></a>
+          </div>
+        </div>
+        <div class="cx-box cx-card">
+          <h2 data-en="Order details">تفاصيل الطلب</h2>
+          <dl class="cx-details" data-done-details></dl>
+        </div>
+        <button class="flip-card flip-card--sm cx-flip" type="button" data-flip aria-pressed="false" aria-label="اقلب البطاقة" data-en-aria-label="Flip the card">
+          <span class="flip-inner">
+            <span class="flip-face flip-front">
+              <svg class="flip-crown" aria-hidden="true"><use href="#i-crown"/></svg>
+              <span class="flip-q" data-en="Who's behind<br>the ZOOOTA?">تدري مين<br>وراء الزوووطة؟</span>
+              <span class="flip-hint">THE SECRET BEHIND ZOOOT</span>
+            </span>
+            <span class="flip-face flip-back">
+              <img src="img/brand/founders.webp" alt="شذى وسارة — وراء الزوووطة" data-en-alt="Shatha &amp; Sarah — behind the ZOOOTA" width="1200" height="716" loading="lazy">
+              <span class="flip-names" data-en="Shatha &amp; Sarah Alghamdi">شذى وسارة الغامدي</span>
+              <span class="flip-drop">DROP 001</span>
+            </span>
+          </span>
+        </button>
+        <div class="cx-done-foot">
+          <p><span data-en="Need help?">تحتاج مساعدة؟</span> <a href="help.html#contact" data-en="Contact us">تواصل معنا</a></p>
+          <a class="cx-btn" href="shop.html"><span data-en="Continue shopping">كمّل تسوّق</span></a>
+        </div>
+      </div>
+
+      <!-- ============================================================ empty bag -->
+      <div class="cx-step cx-empty" data-cx-step="empty" hidden>
+        <svg class="cx-empty-logo" aria-hidden="true"><use href="#zooot-logo"/></svg>
+        <h1 class="cx-h1" data-en="Your bag is empty">سلتك فاضية</h1>
+        <p class="cx-sub" data-en="Add a piece or two from DROP 001, then come back here to check out.">أضف قطعة أو اثنتين من DROP 001 وارجع هنا تكمّل طلبك.</p>
+        <a class="cx-btn" href="shop.html"><span data-en="Shop DROP 001">تسوّق DROP 001</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </div>
+
+      <footer class="cx-foot">
+        <nav aria-label="سياسات المتجر" data-en-aria-label="Store policies">
+          <a href="help.html#returns" target="_blank" data-en="Exchange &amp; returns">الاستبدال والاسترجاع</a>
+          <a href="help.html#delivery" target="_blank" data-en="Delivery">التوصيل</a>
+          <a href="help.html#privacy" target="_blank" data-en="Privacy">الخصوصية</a>
+          <a href="help.html#terms" target="_blank" data-en="Terms">الشروط والأحكام</a>
+          <a href="help.html#contact" target="_blank" data-en="Contact">تواصل معنا</a>
+        </nav>
+        <div class="cx-foot-ids" data-store-info hidden></div>
+      </footer>
+    </main>
+
+    <aside id="cx-side" class="cx-side" data-cx-side aria-label="ملخص الطلب" data-en-aria-label="Order summary">
+      <div class="cx-side-in">
+        <ul class="cx-lines" data-cx-lines></ul>
+        <div class="cx-code" data-coupon>
+          <div class="cx-code-row" data-coupon-form>
+            <div class="field fl">
+              <input id="co-coupon" data-coupon-input dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" placeholder=" ">
+              <label for="co-coupon" data-en="Discount code">كود الخصم</label>
+            </div>
+            <button class="cx-btn2" type="button" data-coupon-apply disabled><span data-en="Apply">طبّق</span></button>
+          </div>
+          <p class="cx-code-msg" data-coupon-msg role="status" aria-live="polite"></p>
+          <div class="cx-chip" data-coupon-on hidden>
+            <svg aria-hidden="true"><use href="#i-tag"/></svg><b dir="ltr" data-coupon-code></b>
+            <button type="button" data-coupon-remove aria-label="إزالة الكود" data-en-aria-label="Remove code"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+          </div>
+        </div>
+        <div class="cx-totals" data-cx-totals></div>
+        <p class="cx-perk"><svg aria-hidden="true"><use href="#i-crown"/></svg><span data-en="Every order ships in the black signature box — with a little surprise inside.">كل طلب يوصلك في صندوق التوقيع الأسود — ومعه مفاجأة صغيرة داخل العلبة.</span></p>
+        <div class="pay-marks cx-marks" data-pay-marks></div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="toasts" data-toasts aria-live="polite" aria-atomic="false"></div>
+  <div class="page-wipe" data-wipe aria-hidden="true"><svg><use href="#zooot-logo"/></svg></div>
+  <script type="module" src="/src/js/pages/checkout.js"></script>
+</body>
+</html>

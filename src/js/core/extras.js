@@ -93,7 +93,7 @@ function waText() {
 function paintWhatsApp() {
   const page = document.body.dataset.page;
   let fab = $('[data-wa-fab]');
-  const show = Boolean(CONFIG.whatsapp) && storeSettings.whatsapp_button !== false && !['ramadan', '404'].includes(page);
+  const show = Boolean(CONFIG.whatsapp) && storeSettings.whatsapp_button !== false && !['ramadan', '404', 'checkout'].includes(page);
   if (!show) return fab?.remove();
   if (!fab) {
     fab = document.createElement('a');
@@ -237,7 +237,7 @@ function initWelcome() {
 }
 
 /* ------------------------------------------------------------ trust strip */
-const PAY_MARKS = {
+export const PAY_MARKS = {
   mada: '<span class="pm pm--mada" title="mada"><i></i><i></i><b>mada</b></span>',
   applepay: '<span class="pm pm--apple" title="Apple Pay"><b>Apple&nbsp;Pay</b></span>',
   visa: '<span class="pm pm--visa" title="Visa"><b>VISA</b></span>',

@@ -17,6 +17,7 @@ Brand design by **Shatha & Sarah Alghamdi** · Website developed by **Mamar**.
 | `shop.html` | All 20 pieces (8 look sets, 6 statement hoodies, 6 sirwal colourways), animated filter & sort (GSAP Flip), hover quick-add by size on desktop, a bag button on every card that opens a quick size sheet on phones (and for look sets everywhere). Header and menu category links switch the filter in place. |
 | `product.html?id=…` | Follows the magazine's e-store concept (p.62): starts from the **back**, then look → statement → size. Hover zoom on the print, live recoloured preview for any hoodie colour, sirwal anatomy hotspots, "how to wear it", fit guide, sticky mobile buy bar. |
 | `story.html` | The brand system as an editorial: signature rules, logo variants, colourways, click-to-copy colour system, souq fabrics, anatomy, hoodie & print spec, print methods, founders' signature collection. |
+| `checkout.html` | **Checkout**, one page like a Shopify checkout: contact, delivery (short national address or map pin), shipping, gift, payment (cash on delivery, or Moyasar once connected) on one side; the order summary with the discount code box on the other (a "Show order summary" bar on phones). Then the online payment step or a thank-you / order details view. "Save my details on this device" and "Email me about drops" are opt-in. Refreshing after ordering opens the live tracking page. |
 | `ramadan.html` | **Ramadan envelope page** (opened from the QR in the envelopes, `?k=` secret key): live countdown to 1 Ramadan, then reveals the discount code and saves it so checkout applies it automatically. |
 | `help.html` | **Help & policies**: exchange & returns, delivery, FAQ, privacy, terms and contact, each linked from the footer. The numbers in them (exchange days, delivery time, fees, payment methods, WhatsApp, store registration) come from dashboard → Settings → Store page. |
 | `track.html` | **Order tracking** for customers: order number + the mobile used at checkout → live status timeline, courier and tracking number, items. Orders placed or tracked on a device are remembered there ("My orders"), so refreshing never asks again; the page updates by itself within a second or two. Also handles newsletter unsubscribe links. |
@@ -153,9 +154,9 @@ Database rules, prices, stock and totals are enforced on the server (`create_ord
 ## Code map
 
 ```
-partials/            header, footer, cart & checkout, loader, logo + icon sprites (inlined at build)
+partials/            header, footer, bag drawer, loader, logo + icon sprites (inlined at build)
 src/js/data.js       catalogue: looks, statements, colourways, fabrics, palette, products, CONFIG
-src/js/core/         i18n (data-en attributes), cart store, live catalogue sync (store.js), UI (header/menu/cart/checkout/toasts), motion
+src/js/core/         i18n (data-en attributes), cart store, live catalogue sync (store.js), UI (header/menu/bag/toasts), motion
 src/js/backend/      order/payment model, demo backend (localStorage), Supabase adapters (dashboard + light public client)
 src/admin/           ZOOOT HQ dashboard: shell/router (main.js), charts, UI kit, one module per screen in views/
 supabase/            schema + RLS + RPCs (migrations/), catalogue seed, SQL tests, edge functions + bilingual email templates

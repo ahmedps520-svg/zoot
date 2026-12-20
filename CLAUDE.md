@@ -7,7 +7,8 @@ step ships the CNAME with every publish; the old `ahmedps520-svg.github.io/zoot/
 the envelope QR use `SITE_URL` from `src/js/backend/config.js`. HTTPS: Let's Encrypt cert issued 2026-10-24; "Enforce
 HTTPS" is a repo setting (Settings → Pages) only the owner can tick — until then github.io redirects to http://. Arabic-first (RTL) with English via `data-en` / `L(ar, en)`.
 
-- Storefront: `*.html` + `src/js/` (checkout, newsletter, live catalogue in `core/store.js`, tracking in `pages/track.js`)
+- Storefront: `*.html` + `src/js/` (checkout is its own page: `checkout.html` + `pages/checkout.js` + `styles/checkout.css`,
+  no Lenis/loader there; newsletter, live catalogue in `core/store.js`, tracking in `pages/track.js`)
 - Owner dashboard (PWA): `admin/` + `src/admin/`
 - Courier app (PWA): `courier/` + `src/courier/`
 - Backend switch: `src/js/backend/config.js` — **live**: defaults to the ZOOOT Supabase project (public URL +
