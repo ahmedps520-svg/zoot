@@ -31,12 +31,13 @@
   })();
 </script>
 
-  <script type="module" crossorigin src="./assets/ramadan-DVD6Pxsh.js"></script>
-  <link rel="modulepreload" crossorigin href="./assets/model-Czm9VWaQ.js">
+  <script type="module" crossorigin src="./assets/ramadan-MzupUf-c.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/config-Cj7qAl_V.js">
   <link rel="modulepreload" crossorigin href="./assets/data-DzIjeNT0.js">
-  <link rel="modulepreload" crossorigin href="./assets/main-BlUAvhox.js">
-  <link rel="stylesheet" crossorigin href="./assets/model-CpcRajZ3.css">
-  <link rel="stylesheet" crossorigin href="./assets/main-BmhAK9hj.css">
+  <link rel="modulepreload" crossorigin href="./assets/ui-DNEy2cHV.js">
+  <link rel="modulepreload" crossorigin href="./assets/main-Bz9s7RAW.js">
+  <link rel="stylesheet" crossorigin href="./assets/config-CpcRajZ3.css">
+  <link rel="stylesheet" crossorigin href="./assets/ui-Byk5dwmA.css">
   <link rel="stylesheet" crossorigin href="./assets/ramadan-MDjTtqFc.css">
   <link rel="stylesheet" crossorigin href="./assets/700-BRrkD_gw.css">
 </head>
@@ -48,6 +49,7 @@
   <symbol id="i-plus" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-minus" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M5 12h14"/></symbol>
   <symbol id="i-arrow" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M19 12H5m6-6-6 6 6 6"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></symbol>
   <symbol id="i-arrow-out" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M7 17 17 7M8 7h9v9"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M9 7V4.8h6V7m-8.5 0 .9 12.2a1 1 0 0 0 1 .8h7.2a1 1 0 0 0 1-.8L17.5 7"/></symbol>
@@ -265,171 +267,10 @@
       </div>
       <p class="drawer-fine" data-en="Shipping is calculated at checkout.">الشحن يُحسب عند إتمام الطلب.</p>
       <p class="drawer-coupon" data-drawer-coupon hidden><svg aria-hidden="true"><use href="#i-tag"/></svg><span></span></p>
-      <button class="btn btn--block" type="button" data-checkout-open data-magnetic><span data-en="Checkout">أكمل الطلب</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+      <a class="btn btn--block" href="checkout.html" data-checkout-open data-magnetic><svg aria-hidden="true"><use href="#i-lock"/></svg><span data-en="Checkout">إتمام الطلب</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
     </footer>
   </aside>
 </div>
-
-<dialog class="modal checkout" data-checkout aria-labelledby="checkout-title">
-  <button class="icon-btn modal-close" type="button" data-checkout-close aria-label="إغلاق" data-en-aria-label="Close"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
-  <div class="checkout-step" data-step="form">
-    <header class="co-head">
-      <p class="kicker">CHECKOUT · DROP 001</p>
-      <h2 id="checkout-title" class="h2" data-en="Almost ZOOOT.">باقي خطوة<br>وتصير زوووط.</h2>
-      <p class="co-secure"><svg aria-hidden="true"><use href="#i-lock"/></svg><span data-en="Secure checkout · your details are sent encrypted">طلب آمن · بياناتك تنتقل مشفّرة</span></p>
-    </header>
-    <ul class="co-trust">
-      <li data-trust-cod><svg aria-hidden="true"><use href="#i-cash"/></svg><span data-en="Pay when it arrives">ادفع لما يوصلك</span></li>
-      <li><svg aria-hidden="true"><use href="#i-truck"/></svg><span data-en="Delivered to your door">توصيل لباب بيتك</span></li>
-      <li><svg aria-hidden="true"><use href="#i-live"/></svg><span data-en="Live order tracking">تتبّع طلبك مباشر</span></li>
-    </ul>
-    <div class="co-review" data-checkout-summary></div>
-    <form class="checkout-form" data-checkout-form novalidate>
-      <section class="co-sec">
-        <h3 class="co-sec-title"><b>1</b><span data-en="Your details">بياناتك</span></h3>
-        <div class="field">
-          <label for="co-name" data-en="Full name">الاسم الكامل</label>
-          <input id="co-name" name="name" autocomplete="name" required minlength="2">
-          <small class="field-err" data-en="Enter your full name">اكتب اسمك الكامل</small>
-        </div>
-        <div class="field">
-          <label for="co-phone" data-en="Mobile">رقم الجوال</label>
-          <input id="co-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required pattern="^\+?[0-9\s]{9,15}$" placeholder="05X XXX XXXX" dir="ltr">
-          <small class="field-hint" data-en="Your courier calls this number, and it’s how you track the order.">على هذا الرقم يتواصل معك المندوب، وفيه تتابع طلبك.</small>
-          <small class="field-err" data-en="Enter a valid mobile, e.g. 0551234567">اكتب رقم جوال صحيح، مثل 0551234567</small>
-        </div>
-        <div class="field">
-          <label for="co-email" data-en="Email (optional)">البريد (اختياري)</label>
-          <input id="co-email" name="email" type="email" autocomplete="email" dir="ltr">
-          <small class="field-hint" data-en="For your order confirmation.">عشان يوصلك تأكيد الطلب.</small>
-          <small class="field-err" data-en="Enter a valid email — or leave it empty">اكتب بريد صحيح — أو خلّه فاضي</small>
-        </div>
-      </section>
-      <section class="co-sec co-where">
-        <h3 class="co-sec-title"><b>2</b><span data-en="Where do we deliver?">وين نوصّل طلبك؟</span></h3>
-        <div class="field co-short" data-short-field>
-          <label for="co-short" data-en="Short national address">العنوان الوطني المختصر</label>
-          <input id="co-short" name="short_address" dir="ltr" required maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" pattern="[A-Za-z]{4}[0-9]{4}" placeholder="ABCD1234" data-short-input>
-          <small class="field-hint" data-en="4 letters + 4 numbers — find it in the Tawakkalna or SPL (Saudi Post) app.">٤ حروف و٤ أرقام — تلقاه في تطبيق «توكلنا» أو «سبل».</small>
-          <small class="field-err" data-en="4 letters then 4 numbers, e.g. RRRD2929">٤ حروف بعدها ٤ أرقام، مثل RRRD2929</small>
-        </div>
-        <label class="co-check"><input type="checkbox" name="no_short" data-no-short><span data-en="I don’t know my short address">ما أعرف عنواني المختصر</span></label>
-        <div class="field co-map" data-map-field>
-          <div class="co-map-label">
-            <b data-map-title data-en="Your location on the map">موقعك على الخريطة</b>
-            <button class="co-map-locate" type="button" data-locate><svg aria-hidden="true"><use href="#i-pin"/></svg><span data-en="Use my location">موقعي الحالي</span></button>
-          </div>
-          <div class="co-map-search" role="search">
-            <label class="sr-only" for="co-map-q" data-en="Search for a place">ابحث عن مكان</label>
-            <input id="co-map-q" type="search" data-map-q autocomplete="off" enterkeyhint="search" placeholder="ابحث عن حيّك أو شارعك أو معلم قريب" data-en-placeholder="Search your district, street or a landmark">
-            <button class="btn btn--sm" type="button" data-map-go><span data-en="Search">ابحث</span></button>
-          </div>
-          <ul class="co-map-results" data-map-results hidden></ul>
-          <div class="co-map-canvas" data-map-canvas dir="ltr"><p class="co-map-loading" data-en="Loading the map…">نحمّل الخريطة…</p></div>
-          <p class="co-map-status" data-map-status role="status" aria-live="polite"></p>
-          <small class="field-err" data-en="Drop the pin on your home so the courier can find you">حدّد بيتك على الخريطة عشان يلقاك المندوب</small>
-          <input type="hidden" name="pin_lat" data-pin-lat>
-          <input type="hidden" name="pin_lng" data-pin-lng>
-        </div>
-        <div class="field-row">
-          <div class="field">
-            <label for="co-city" data-en="City">المدينة</label>
-            <input id="co-city" name="city" autocomplete="address-level2" required>
-            <small class="field-err" data-en="Enter your city">اكتب مدينتك</small>
-          </div>
-          <div class="field">
-            <label for="co-district" data-en="District">الحي</label>
-            <input id="co-district" name="district" autocomplete="address-level3">
-          </div>
-        </div>
-        <div class="field">
-          <label for="co-address" data-en="Building, apartment &amp; landmark (optional)">رقم المبنى والشقة وأقرب معلم (اختياري)</label>
-          <textarea id="co-address" name="address" rows="2" placeholder="مثال: فيلا 12، الدور الثاني، بجانب المسجد" data-en-placeholder="e.g. villa 12, 2nd floor, next to the mosque"></textarea>
-        </div>
-      </section>
-      <fieldset class="co-sec pay-methods" data-pay-methods>
-        <legend class="co-sec-title"><b>3</b><span data-en="Payment">طريقة الدفع</span></legend>
-        <div class="pay-opts" data-pay-opts></div>
-      </fieldset>
-      <div class="co-gift" data-gift hidden>
-        <label class="co-gift-toggle"><input type="checkbox" name="gift_on" data-gift-toggle><span><svg aria-hidden="true"><use href="#i-gift"/></svg><b data-en="This order is a gift">هذا الطلب هدية</b><small data-en="Gift wrap, a card with your message, no prices in the box">تغليف هدية، بطاقة برسالتك، وبدون أسعار في الصندوق</small></span></label>
-        <div class="co-gift-body" data-gift-body hidden>
-          <label class="co-check"><input type="checkbox" name="gift_wrap" checked data-gift-wrap><span><span data-en="Gift wrap">تغليف هدية</span> <em class="num" data-gift-fee></em></span></label>
-          <div class="field">
-            <label for="co-gift-note" data-en="Message on the gift card (optional)">رسالة على بطاقة الإهداء (اختياري)</label>
-            <textarea id="co-gift-note" name="gift_note" rows="3" maxlength="300" placeholder="كل عام وأنت زوووط ✦" data-en-placeholder="Happy Eid — stay ZOOOT ✦" data-gift-note></textarea>
-            <small class="field-hint" dir="ltr"><span class="num" data-gift-count>0</span>/300</small>
-          </div>
-          <label class="co-check"><input type="checkbox" name="gift_hide" checked><span data-en="No prices or invoice in the box">بدون أسعار أو فاتورة في الصندوق</span></label>
-          <p class="co-gift-note-tip" data-en="Put the recipient’s address in “Where do we deliver?” above. Your mobile stays as the contact.">اكتب عنوان المستلم في «وين نوصّل طلبك؟» فوق. رقم جوالك يبقى للتواصل.</p>
-          <p class="co-gift-cod" data-gift-cod hidden><svg aria-hidden="true"><use href="#i-cash"/></svg><span data-en="Cash on delivery: the courier collects the amount from whoever receives it. Pay online to keep it a full surprise.">الدفع عند الاستلام: المندوب يستلم المبلغ من اللي يستلم الطلب. ادفع أونلاين لو تبيها مفاجأة كاملة.</span></p>
-        </div>
-      </div>
-      <div class="co-coupon" data-coupon>
-        <button class="co-coupon-toggle" type="button" data-coupon-toggle aria-expanded="false"><svg aria-hidden="true"><use href="#i-tag"/></svg><span data-en="Have a discount code?">عندك كود خصم؟</span></button>
-        <div class="co-coupon-form" data-coupon-form hidden>
-          <label class="sr-only" for="co-coupon" data-en="Discount code">كود الخصم</label>
-          <input id="co-coupon" data-coupon-input dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="اكتب الكود" data-en-placeholder="Enter code" maxlength="24">
-          <button class="btn btn--sm" type="button" data-coupon-apply><span data-en="Apply">طبّق</span></button>
-        </div>
-        <div class="co-coupon-on" data-coupon-on hidden>
-          <svg aria-hidden="true"><use href="#i-tag"/></svg>
-          <span><b dir="ltr" data-coupon-code></b> <small data-coupon-label></small></span>
-          <button class="co-coupon-x" type="button" data-coupon-remove aria-label="إزالة الكود" data-en-aria-label="Remove code"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
-        </div>
-        <p class="co-coupon-msg" data-coupon-msg role="status" aria-live="polite"></p>
-      </div>
-      <div class="co-totals" data-checkout-totals></div>
-      <p class="form-msg" data-form-msg role="status" aria-live="polite"></p>
-      <button class="btn btn--block co-submit" type="submit">
-        <span class="co-idle"><span data-en="Place order">ثبّت الطلب</span><span class="co-price num" data-co-total></span></span>
-        <span class="co-sending" data-en="Placing your order…">جاري تثبيت طلبك…</span>
-        <svg aria-hidden="true"><use href="#i-check"/></svg>
-      </button>
-      <p class="co-fine"><svg aria-hidden="true"><use href="#i-lock"/></svg><span data-en="We only use your details to deliver this order and contact you about it.">نستخدم بياناتك فقط لتوصيل طلبك والتواصل معك بخصوصه.</span></p>
-      <div class="pay-marks co-marks" data-pay-marks></div>
-      <p class="co-policy"><a href="help.html#returns" target="_blank" data-en="Exchange &amp; returns">الاستبدال والاسترجاع</a> · <a href="help.html#delivery" target="_blank" data-en="Delivery">التوصيل</a> · <a href="help.html#privacy" target="_blank" data-en="Privacy">الخصوصية</a></p>
-    </form>
-  </div>
-
-  <div class="checkout-step checkout-pay" data-step="pay" hidden>
-    <header class="co-head">
-      <p class="kicker">SECURE PAYMENT · <span data-pay-no></span></p>
-      <h2 class="h2" data-en="Pay securely">ادفع بأمان</h2>
-      <p class="co-secure"><svg aria-hidden="true"><use href="#i-lock"/></svg><span data-en="Order saved ✓ Pay now to confirm it">طلبك انحفظ ✓ ادفع الحين عشان نأكده</span></p>
-    </header>
-    <p class="co-pay-amount"><span data-en="Amount">المبلغ</span><strong class="num" data-pay-amount></strong></p>
-    <div class="co-pay-form" data-pay-form><p class="co-map-loading" data-en="Loading secure payment…">نحمّل الدفع الآمن…</p></div>
-    <p class="co-fine"><svg aria-hidden="true"><use href="#i-lock"/></svg><span data-en="Payments are processed by Moyasar, licensed by the Saudi Central Bank (SAMA). We never see or store your card.">الدفع عن طريق «ميسّر» المرخّصة من البنك المركزي السعودي (ساما). ما نشوف بيانات بطاقتك ولا نحفظها.</span></p>
-    <button class="btn btn--ghost btn--block" type="button" data-pay-later><span data-en="Pay later from the tracking page">أدفع لاحقًا من صفحة التتبّع</span></button>
-  </div>
-
-  <div class="checkout-step checkout-done" data-step="done" hidden>
-    <p class="kicker">THANK YOU · DROP 001</p>
-    <h2 class="h2" data-en="Thanks for choosing ZOOOT">شكرًا لأنك اخترت زوووط</h2>
-    <p class="lead"><span data-en="Order N°">رقم الطلب</span> <strong class="order-no" data-order-no></strong></p>
-    <button class="flip-card flip-card--sm" type="button" data-flip aria-pressed="false" aria-label="اقلب البطاقة" data-en-aria-label="Flip the card">
-      <span class="flip-inner">
-        <span class="flip-face flip-front">
-          <svg class="flip-crown" aria-hidden="true"><use href="#i-crown"/></svg>
-          <span class="flip-q" data-en="Who's behind<br>the ZOOOTA?">تدري مين<br>وراء الزوووطة؟</span>
-          <span class="flip-hint">THE SECRET BEHIND ZOOOT</span>
-        </span>
-        <span class="flip-face flip-back">
-          <img src="img/brand/founders.webp" alt="شذى وسارة — وراء الزوووطة" data-en-alt="Shatha &amp; Sarah — behind the ZOOOTA" width="1200" height="716" loading="lazy">
-          <span class="flip-names" data-en="Shatha &amp; Sarah Alghamdi">شذى وسارة الغامدي</span>
-          <span class="flip-drop">DROP 001</span>
-        </span>
-      </span>
-    </button>
-    <p class="checkout-next" data-checkout-next></p>
-    <div class="checkout-done-actions">
-      <a class="btn" data-track-link href="track.html"><svg aria-hidden="true"><use href="#i-arrow"/></svg><span data-en="Follow it live">تابع طلبك مباشر</span></a>
-      <a class="btn btn--whatsapp" data-whatsapp-link href="#" target="_blank" rel="noopener" hidden><svg aria-hidden="true"><use href="#i-whatsapp"/></svg><span data-en="Confirm on WhatsApp">أكّد عبر واتساب</span></a>
-      <button class="btn btn--ghost" type="button" data-checkout-close><span data-en="Keep browsing">كمّل تصفّح</span></button>
-    </div>
-  </div>
-</dialog>
 
 <div class="toasts" data-toasts aria-live="polite" aria-atomic="false"></div>
 <div class="page-wipe" data-wipe aria-hidden="true"><svg><use href="#zooot-logo"/></svg></div>
