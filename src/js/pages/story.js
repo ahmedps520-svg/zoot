@@ -8,21 +8,11 @@ import { renderAnatomy } from '../components/hotspots.js';
 
 const L = (ar, en) => t({ ar, en });
 
-const SIGNATURE = [
-  { img: 'neck-label', ar: 'ملصق داخلي للهودي', en: 'Hoodie neck label', note: L('منسوج أسود · داخل الرقبة', 'Black woven · inside the neck') },
-  { img: 'hang-tag', ar: 'بطاقة Hang Tag', en: 'Hang tag', note: L('سوداء بحلقة معدنية · بأسماء المؤسِّستين', 'Black with a metal eyelet · the founders’ names') },
-  { img: 'belt-label', ar: 'ملصق حزام الشروال', en: 'Sirwal waistband label', note: L('منسوج داخل الحزام', 'Woven inside the waistband') },
-  { img: 'drop-card', ar: 'بطاقة DROP 001 المرقّمة', en: 'Numbered DROP 001 card', note: 'N° 000 / [—]' },
-  { img: 'box', ar: 'صندوق التغليف', en: 'The box', note: L('أسود بشريط أصفر وختم التوقيع', 'Black with a yellow band and the signature seal') },
-  { img: 'thank-you', ar: 'بطاقة الشكر', en: 'Thank-you card', note: L('داخل التغليف', 'Inside the packaging') },
-  { img: 'sticker', ar: 'ستيكر الإصدار الأول', en: 'First-drop sticker', note: L('مقصوص بحافة بيضاء', 'Die-cut with a white edge') },
-];
-
 function render() {
   $('[data-cw-grid]').innerHTML = COLORWAYS.map(
     (c) => `
     <a class="cw-card" href="product.html?id=sirwal-${c.id}" data-cursor="شوفه" data-cursor-en="VIEW">
-      <span class="cw-media"><img src="${c.img}" alt="${esc(L(`شروال ${c.ar} من الخلف`, `${c.en} sirwal from behind`))}" loading="lazy"></span>
+      <span class="cw-media"><img src="${c.detail}" alt="${esc(L(`رسم شروال ${c.ar} من الخلف`, `Drawing of the ${c.en} sirwal from behind`))}" loading="lazy"></span>
       <span class="cw-info"><strong>${esc(L(c.ar, c.en))}</strong><small>${esc(t(c.note))}</small></span>
       <span class="sw-row" aria-hidden="true"><i class="sw" style="--c:${c.fill}"></i><i class="sw" style="--c:${c.edge}"></i><i class="sw" style="--c:${c.shadow}"></i></span>
     </a>`,
@@ -63,14 +53,6 @@ function render() {
         <small>${esc(t(s.spec))}</small>
       </span>
     </a>`,
-  ).join('');
-
-  $('[data-sig-grid]').innerHTML = SIGNATURE.map(
-    (s, i) => `
-    <figure class="sig-item${i === 4 ? ' sig-item--wide' : ''}">
-      <span class="sig-media"><img src="img/signature/${s.img}${i === 4 ? '' : '-800'}.webp" alt="${esc(L(s.ar, s.en))}" loading="lazy"></span>
-      <figcaption><b class="num">0${i + 1}</b> <strong>${esc(L(s.ar, s.en))}</strong> <small>${esc(s.note)}</small></figcaption>
-    </figure>`,
   ).join('');
 }
 

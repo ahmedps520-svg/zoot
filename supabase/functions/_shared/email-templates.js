@@ -238,8 +238,7 @@ export function orderConfirmationEmail(opts) {
       </td>
     </tr></table>
     ${bank}
-    ${button(trackLink(siteUrl, order), L('تتبّع طلبك', 'Track your order'), font)}
-    ${box(`<div style="font-family:${font};font-size:15px;line-height:1.8;color:${C.cream};"><strong style="color:${C.yellow}">${L('تدري مين وراء الزوووطة؟', 'Who’s behind the ZOOOTA?')}</strong><br>${L('الجواب داخل العلبة. افتحها وصوّر اللحظة 👀', 'The answer is inside the box. Open it — and film the moment 👀')}</div>`, { bg: C.ink, dashed: false, border: C.ink })}`;
+    ${button(trackLink(siteUrl, order), L('تتبّع طلبك', 'Track your order'), font)}`;
   return {
     subject,
     html: layout({ lang, title: subject, preheader: L(`الإجمالي ${money(order.total, lang)} — تتبّع طلبك في أي وقت.`, `Total ${money(order.total, lang)} — track it any time.`), body, siteUrl, socials }),
@@ -262,7 +261,7 @@ const STATUS_COPY = {
   },
   preparing: {
     h: { ar: 'طلبك قيد التجهيز', en: 'Your order is being made' },
-    p: { ar: 'نطبع العبارة، نثبّت «زوووط» على الظهر، ونجهّز صندوق التوقيع.', en: 'Printing the statement, fixing «ZOOOT» on the back and packing the signature box.' },
+    p: { ar: 'نطبع العبارة، نثبّت «زوووط» على الظهر، ونجهّز صندوق زوووط.', en: 'Printing the statement, fixing «ZOOOT» on the back and packing the ZOOOT box.' },
   },
   shipped: {
     h: { ar: 'طلبك في الطريق 🚚', en: 'Your order is on its way 🚚' },

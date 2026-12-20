@@ -24,40 +24,12 @@
   width: min(100%, 340px);
   container-type: inline-size;
   margin-inline: auto;
-  --zl-fill: #ffd21f;
-  --zl-edge: #1f4bff;
-  --zl-shadow: #e5197f;
 }
-.anatomy-figure > img {
+.anatomy-figure > svg {
+  display: block;
   width: 100%;
-  filter: drop-shadow(0 30px 40px rgb(13 13 13 / 0.18));
-}
-.anatomy-logo {
-  position: absolute;
-  left: 13%;
-  top: 8.6%;
-  width: 74%;
   height: auto;
-  aspect-ratio: 386 / 178;
-}
-.anatomy-tongue {
-  position: absolute;
-  left: 41%;
-  top: 0.4%;
-  width: 18%;
-  aspect-ratio: 2 / 1;
-  display: grid;
-  place-items: center;
-  background: #111;
-  border: 1.5px solid #b08a2e;
-  border-radius: 3px;
-  --zl-fill: #ffd21f;
-  --zl-edge: #111;
-  --zl-shadow: #111;
-}
-.anatomy-tongue svg {
-  width: 82%;
-  height: 80%;
+  filter: drop-shadow(10px 12px 0 rgb(13 13 13 / 0.9));
 }
 .hs {
   position: absolute;

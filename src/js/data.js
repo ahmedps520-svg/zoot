@@ -28,24 +28,24 @@ export const PALETTE = [
 
 /** Iconic-back colourways of the big «زوووط» on the sirwal (p.51). */
 export const COLORWAYS = [
-  { id: 'souq-pop', ar: 'سوق بوب', en: 'Souq Pop', fill: '#FFD21F', edge: '#1F4BFF', shadow: '#E5197F', note: { ar: 'أصفر · حد أزرق · ظل ماجنتا', en: 'Yellow · blue edge · magenta shadow' }, img: 'img/colorways/souq-pop.webp' },
-  { id: 'late-night', ar: 'آخر الليل', en: 'Late Night', fill: '#8FC3FF', edge: '#1F4BFF', shadow: '#0F1B4D', note: { ar: 'أزرق فاتح · حد أزرق', en: 'Light blue · blue edge' }, img: 'img/colorways/late-night.webp' },
-  { id: 'neon-heritage', ar: 'تراث نيون', en: 'Neon Heritage', fill: '#FFD21F', edge: '#4B1E8C', shadow: '#E5197F', note: { ar: 'أصفر · حد بنفسجي · ظل ماجنتا', en: 'Yellow · purple edge · magenta shadow' }, img: 'img/colorways/neon-heritage.webp' },
-  { id: 'desert-cloud', ar: 'سحابة الصحراء', en: 'Desert Cloud', fill: '#B9582B', edge: '#2A1810', shadow: '#4A2E1E', note: { ar: 'بني محمر · ظل بني داكن', en: 'Rust brown · dark brown shadow' }, img: 'img/colorways/desert-cloud.webp' },
-  { id: 'full-stop', ar: 'زوووط.', en: 'Full Stop', fill: '#E02B2B', edge: '#FFFFFF', shadow: '#151515', note: { ar: 'أحمر على قاعدة بيضاء', en: 'Red on a white base' }, img: 'img/colorways/full-stop.webp' },
-  { id: 'earth-black', ar: 'أسود ترابي', en: 'Earth Black', fill: '#FFFFFF', edge: '#151515', shadow: '#8A8A8A', note: { ar: 'أبيض · ظل رمادي', en: 'White · grey shadow' }, img: 'img/colorways/earth-black.webp' },
+  { id: 'souq-pop', ar: 'سوق بوب', en: 'Souq Pop', fill: '#FFD21F', edge: '#1F4BFF', shadow: '#E5197F', note: { ar: 'أصفر · حد أزرق · ظل ماجنتا', en: 'Yellow · blue edge · magenta shadow' }, fabric: 'souq-woven', img: 'img/products/sirwal-souq-pop.webp', detail: 'img/products/sirwal-souq-pop-b.webp' },
+  { id: 'late-night', ar: 'آخر الليل', en: 'Late Night', fill: '#8FC3FF', edge: '#1F4BFF', shadow: '#0F1B4D', note: { ar: 'أزرق فاتح · حد أزرق', en: 'Light blue · blue edge' }, fabric: 'kilim-black-blue', img: 'img/products/sirwal-late-night.webp', detail: 'img/products/sirwal-late-night-b.webp' },
+  { id: 'neon-heritage', ar: 'تراث نيون', en: 'Neon Heritage', fill: '#FFD21F', edge: '#4B1E8C', shadow: '#E5197F', note: { ar: 'أصفر · حد بنفسجي · ظل ماجنتا', en: 'Yellow · purple edge · magenta shadow' }, fabric: 'multi-stripe', img: 'img/products/sirwal-neon-heritage.webp', detail: 'img/products/sirwal-neon-heritage-b.webp' },
+  { id: 'desert-cloud', ar: 'سحابة الصحراء', en: 'Desert Cloud', fill: '#B9582B', edge: '#2A1810', shadow: '#4A2E1E', note: { ar: 'بني محمر · ظل بني داكن', en: 'Rust brown · dark brown shadow' }, fabric: 'bezli', img: 'img/products/sirwal-desert-cloud.webp', detail: 'img/products/sirwal-desert-cloud-b.webp' },
+  { id: 'full-stop', ar: 'زوووط.', en: 'Full Stop', fill: '#E02B2B', edge: '#FFFFFF', shadow: '#151515', note: { ar: 'أحمر على قاعدة بيضاء', en: 'Red on a white base' }, fabric: 'tartan', img: 'img/products/sirwal-full-stop.webp', detail: 'img/products/sirwal-full-stop-b.webp' },
+  { id: 'earth-black', ar: 'أسود ترابي', en: 'Earth Black', fill: '#FFFFFF', edge: '#151515', shadow: '#8A8A8A', note: { ar: 'أبيض · ظل رمادي', en: 'White · grey shadow' }, fabric: 'kilim-kahli', img: 'img/products/sirwal-earth-black.webp', detail: 'img/products/sirwal-earth-black-b.webp' },
 ];
 
 /** Souq fabric families (p.54). */
 export const FABRICS = [
-  { id: 'souq-woven', ar: 'كليم السوق', en: 'Souq Kilim', img: 'img/fabrics/souq-onbody.webp', size: 120, note: { ar: 'على الجسم · منسوج', en: 'On body · woven' } },
-  { id: 'kilim-ref', ar: 'كليم الماس', en: 'Diamond Kilim', img: 'img/fabrics/kilim-ref.webp', size: 64, note: { ar: 'مرجع النقشة · رسم فني', en: 'Pattern reference · artwork' } },
-  { id: 'kilim-kahli', ar: 'كليم كحلي', en: 'Navy Kilim', img: 'img/fabrics/kilim-kahli.webp', size: 90 },
-  { id: 'multi-stripe', ar: 'مخطط متعدد الألوان', en: 'Multi Stripe', img: 'img/fabrics/multi-stripe.webp', size: 90 },
-  { id: 'bezli', ar: 'بيزلي', en: 'Paisley Dot', img: 'img/fabrics/bezli.webp', size: 80 },
-  { id: 'kilim-black-blue', ar: 'كليم أسود/أزرق', en: 'Black/Blue Kilim', img: 'img/fabrics/kilim-black-blue.webp', size: 90 },
-  { id: 'kilim-turquoise', ar: 'كليم تركوازي', en: 'Turquoise Kilim', img: 'img/fabrics/kilim-turquoise.webp', size: 90 },
-  { id: 'tartan', ar: 'كاروهات', en: 'Tartan', img: 'img/fabrics/tartan.webp', size: 90 },
+  { id: 'souq-woven', ar: 'كليم السوق', en: 'Souq Kilim', img: 'img/fabrics/souq-woven.webp', colors: ['#E8DCC4', '#C9A04A', '#8B1A2B', '#1E2A4A'], size: 120, note: { ar: 'منسوج · ألوان السوق', en: 'Woven · souq colours' } },
+  { id: 'kilim-ref', ar: 'كليم الماس', en: 'Diamond Kilim', img: 'img/fabrics/kilim-ref.webp', colors: ['#F2EBDF', '#C9A04A', '#C9302C', '#1E2A4A'], size: 64, note: { ar: 'مرجع النقشة · رسم فني', en: 'Pattern reference · artwork' } },
+  { id: 'kilim-kahli', ar: 'كليم كحلي', en: 'Navy Kilim', img: 'img/fabrics/kilim-kahli.webp', colors: ['#E8DCC4', '#D9A42A', '#C9302C', '#16213D'], size: 90 },
+  { id: 'multi-stripe', ar: 'مخطط متعدد الألوان', en: 'Multi Stripe', img: 'img/fabrics/multi-stripe.webp', colors: ['#FFD21F', '#2FB5A6', '#E5197F', '#2A1438'], size: 90 },
+  { id: 'bezli', ar: 'بيزلي', en: 'Paisley Dot', img: 'img/fabrics/bezli.webp', colors: ['#F2EBDF', '#C9A04A', '#C9302C', '#3D5A80'], size: 80 },
+  { id: 'kilim-black-blue', ar: 'كليم أسود/أزرق', en: 'Black/Blue Kilim', img: 'img/fabrics/kilim-black-blue.webp', colors: ['#D9DCE3', '#5E6B8F', '#3366FF', '#151A2E'], size: 90 },
+  { id: 'kilim-turquoise', ar: 'كليم تركوازي', en: 'Turquoise Kilim', img: 'img/fabrics/kilim-turquoise.webp', colors: ['#E8DCC4', '#D9A42A', '#B5472A', '#155E63'], size: 90 },
+  { id: 'tartan', ar: 'كاروهات', en: 'Tartan', img: 'img/fabrics/tartan.webp', colors: ['#F2EBDF', '#D9A42A', '#C9302C', '#1E1A16'], size: 90 },
 ];
 
 /** Statement collection S01–S06 (pp.45–47). */
@@ -98,21 +98,20 @@ export const STATEMENTS = [
     ...s,
     art: `img/statements/art-${k}.webp`,
     cut: `img/statements/cut-${k}.webp`,
-    back: `img/statements/back-${k}.webp`,
-    full: `img/statements/full-${k}.webp`,
+    back: `img/products/hoodie-${s.n}.webp`,
   };
 });
 
 /** The 8 looks of DROP 001 (p.60) with their colour recipe (p.47). */
 export const LOOKS = [
-  { id: 'L01', n: '01', ar: 'سوق بوب', en: 'Souq Pop', hoodie: '#151515', print: ['#E5197F', '#1F4BFF', '#FFD21F'], sirwal: ['#E8DCC4', '#C9A04A', '#8B1A2B', '#1E2A4A'], fabric: 'souq-woven', colorway: 'souq-pop', imgs: ['img/looks/look-01.webp', 'img/statements/back-s01.webp'] },
-  { id: 'L02', n: '02', ar: 'آخر الليل', en: 'Late Night', hoodie: '#0E0E10', print: ['#0F1B4D', '#1F4BFF', '#A3C4FF'], sirwal: ['#D9DCE3', '#5E6B8F', '#3366FF', '#151A2E'], fabric: 'kilim-black-blue', colorway: 'late-night', imgs: ['img/looks/look-02.webp', 'img/looks/look-02b.webp'] },
-  { id: 'L03', n: '03', ar: 'تراث نيون', en: 'Neon Heritage', hoodie: '#3E1F5C', print: ['#E5197F', '#4B1E8C', '#FFD21F'], sirwal: ['#FFD21F', '#2FB5A6', '#E5197F', '#2A1438'], fabric: 'multi-stripe', colorway: 'neon-heritage', imgs: ['img/looks/look-03.webp'] },
-  { id: 'L04', n: '04', ar: 'غروب أحمر', en: 'Sunset Red', hoodie: '#7D1424', print: ['#2A1215', '#7D1424', '#FFD21F'], sirwal: ['#E8DCC4', '#D9A42A', '#C9302C', '#2A1215'], fabric: 'tartan', colorway: 'full-stop', imgs: ['img/looks/look-04.webp'] },
-  { id: 'L05', n: '05', ar: 'نسمة البحر', en: 'Ocean Breeze', hoodie: '#A6CBF2', print: ['#13294B', '#1F4BFF', '#C5E0FF'], sirwal: ['#F2EBDF', '#E8DCC4', '#3389DD', '#163A66'], fabric: 'kilim-black-blue', colorway: 'late-night', imgs: ['img/looks/look-05.webp'] },
-  { id: 'L06', n: '06', ar: 'زيتوني حضري', en: 'Urban Olive', hoodie: '#4D5A2A', print: ['#B5472A', '#2E2A1E', '#FFD21F'], sirwal: ['#E8DCC4', '#D9A42A', '#B5472A', '#2E2A1E'], fabric: 'kilim-turquoise', colorway: 'souq-pop', imgs: ['img/looks/look-06.webp', 'img/looks/look-06b.webp'] },
-  { id: 'L07', n: '07', ar: 'سحابة الصحراء', en: 'Desert Sage', hoodie: '#E8DCC4', print: ['#3D2A1E', '#8B5A3C', '#B85C2A'], sirwal: ['#3D2A1E', '#8B5A3C', '#3D2A1E', '#E8DCC4'], fabric: 'bezli', colorway: 'desert-cloud', imgs: ['img/looks/look-07.webp'] },
-  { id: 'L08', n: '08', ar: 'زوووط.', en: 'Full Stop', hoodie: '#EDE4D3', print: ['#111111', '#FFFFFF', '#E02B2B'], sirwal: ['#C9302C', '#111111', '#C9302C', '#F2EBDF'], fabric: 'tartan', colorway: 'full-stop', imgs: ['img/looks/look-08.webp'] },
+  { id: 'L01', n: '01', ar: 'سوق بوب', en: 'Souq Pop', hoodie: '#151515', print: ['#E5197F', '#1F4BFF', '#FFD21F'], sirwal: ['#E8DCC4', '#C9A04A', '#8B1A2B', '#1E2A4A'], fabric: 'souq-woven', colorway: 'souq-pop', statement: 'S01', fab: ['#E8DCC4', '#C9A04A', '#8B1A2B', '#1E2A4A'], imgs: ['img/products/set-01.webp', 'img/products/set-01-b.webp'] },
+  { id: 'L02', n: '02', ar: 'آخر الليل', en: 'Late Night', hoodie: '#0E0E10', print: ['#0F1B4D', '#1F4BFF', '#A3C4FF'], sirwal: ['#D9DCE3', '#5E6B8F', '#3366FF', '#151A2E'], fabric: 'kilim-black-blue', colorway: 'late-night', statement: 'S05', fab: ['#D9DCE3', '#5E6B8F', '#3366FF', '#151A2E'], imgs: ['img/products/set-02.webp', 'img/products/set-02-b.webp'] },
+  { id: 'L03', n: '03', ar: 'تراث نيون', en: 'Neon Heritage', hoodie: '#3E1F5C', print: ['#E5197F', '#4B1E8C', '#FFD21F'], sirwal: ['#FFD21F', '#2FB5A6', '#E5197F', '#2A1438'], fabric: 'multi-stripe', colorway: 'neon-heritage', statement: 'S04', fab: ['#FFD21F', '#2FB5A6', '#E5197F', '#2A1438'], imgs: ['img/products/set-03.webp', 'img/products/set-03-b.webp'] },
+  { id: 'L04', n: '04', ar: 'غروب أحمر', en: 'Sunset Red', hoodie: '#7D1424', print: ['#2A1215', '#7D1424', '#FFD21F'], sirwal: ['#E8DCC4', '#D9A42A', '#C9302C', '#2A1215'], fabric: 'tartan', colorway: 'full-stop', statement: 'S06', fab: ['#E8DCC4', '#D9A42A', '#C9302C', '#2A1215'], imgs: ['img/products/set-04.webp', 'img/products/set-04-b.webp'] },
+  { id: 'L05', n: '05', ar: 'نسمة البحر', en: 'Ocean Breeze', hoodie: '#A6CBF2', print: ['#13294B', '#1F4BFF', '#C5E0FF'], sirwal: ['#F2EBDF', '#E8DCC4', '#3389DD', '#163A66'], fabric: 'kilim-black-blue', colorway: 'late-night', statement: 'S03', fab: ['#F2EBDF', '#E8DCC4', '#3389DD', '#163A66'], imgs: ['img/products/set-05.webp', 'img/products/set-05-b.webp'] },
+  { id: 'L06', n: '06', ar: 'زيتوني حضري', en: 'Urban Olive', hoodie: '#4D5A2A', print: ['#B5472A', '#2E2A1E', '#FFD21F'], sirwal: ['#E8DCC4', '#D9A42A', '#B5472A', '#2E2A1E'], fabric: 'kilim-turquoise', colorway: 'souq-pop', statement: 'S02', fab: ['#E8DCC4', '#D9A42A', '#B5472A', '#155E63'], imgs: ['img/products/set-06.webp', 'img/products/set-06-b.webp'] },
+  { id: 'L07', n: '07', ar: 'سحابة الصحراء', en: 'Desert Sage', hoodie: '#E8DCC4', print: ['#3D2A1E', '#8B5A3C', '#B85C2A'], sirwal: ['#3D2A1E', '#8B5A3C', '#3D2A1E', '#E8DCC4'], fabric: 'bezli', colorway: 'desert-cloud', statement: 'S06', fab: ['#E8DCC4', '#8B5A3C', '#B85C2A', '#3D2A1E'], imgs: ['img/products/set-07.webp', 'img/products/set-07-b.webp'] },
+  { id: 'L08', n: '08', ar: 'زوووط.', en: 'Full Stop', hoodie: '#EDE4D3', print: ['#111111', '#FFFFFF', '#E02B2B'], sirwal: ['#C9302C', '#111111', '#C9302C', '#F2EBDF'], fabric: 'tartan', colorway: 'full-stop', statement: 'S02', fab: ['#F2EBDF', '#111111', '#C9302C', '#111111'], imgs: ['img/products/set-08.webp', 'img/products/set-08-b.webp'] },
 ];
 
 export const byId = (list, id) => list.find((x) => x.id === id);
@@ -136,17 +135,17 @@ export const PRODUCTS = [
     name: { ar: `هودي «${s.quote.ar}»`, en: `“${s.quote.en}” Hoodie` },
     sub: { ar: `العبارة S${s.n} · ${s.ar}`, en: `Statement S${s.n} · ${s.en}` },
     price: CONFIG.prices.hoodie,
-    imgs: [s.back, s.full],
+    imgs: [s.back, s.art],
     swatches: s.colors,
   })),
-  ...COLORWAYS.map((c, i) => ({
+  ...COLORWAYS.map((c) => ({
     id: `sirwal-${c.id}`,
     type: 'sirwal',
     ref: c.id,
     name: { ar: `شروال زوووط · ${c.ar}`, en: `ZOOOT Sirwal · ${c.en}` },
     sub: { ar: c.note.ar, en: c.note.en },
     price: CONFIG.prices.sirwal,
-    imgs: [c.img, i % 2 ? 'img/details/embroidery-2.webp' : 'img/details/embroidery-1.webp'],
+    imgs: [c.img, c.detail],
     swatches: [c.fill, c.edge, c.shadow],
   })),
 ];

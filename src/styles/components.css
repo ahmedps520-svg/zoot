@@ -792,11 +792,6 @@ html[lang='en'] .tape {
     display: none;
   }
 }
-/* Sirwal colourway shots are landscape: letterbox them on souq kilim. */
-.p-card[data-type='sirwal'] .p-media img:first-child {
-  object-fit: contain;
-  background: linear-gradient(rgb(13 13 13 / 0.55), rgb(13 13 13 / 0.55)), url('/img/fabrics/souq-onbody.webp') center / cover;
-}
 /* Phones: a round "add to bag" button on every card opens the quick-add sheet. */
 .p-plus {
   display: none;
@@ -1540,94 +1535,6 @@ html[lang='ar'] .footer-h {
 }
 
 /* ------------------------------------------------------------- flip card */
-.flip-card {
-  --w: clamp(240px, 26vw, 360px);
-  width: var(--w);
-  aspect-ratio: 5 / 7;
-  perspective: 1400px;
-  text-align: center;
-}
-.flip-card--sm {
-  --w: 230px;
-}
-.flip-inner {
-  position: relative;
-  display: block;
-  width: 100%;
-  height: 100%;
-  transform-style: preserve-3d;
-  transition: transform 1s var(--ease);
-}
-.flip-card[aria-pressed='true'] .flip-inner {
-  transform: rotateY(180deg);
-}
-.flip-card:hover .flip-inner {
-  transform: rotateY(-8deg) rotateX(4deg);
-}
-.flip-card[aria-pressed='true']:hover .flip-inner {
-  transform: rotateY(172deg) rotateX(4deg);
-}
-.flip-face {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  padding: 26px 18px;
-  border-radius: 22px;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-  background:
-    radial-gradient(120% 60% at 50% -10%, transparent 62%, var(--magenta) 62.5%, var(--magenta) 65%, transparent 65.5%),
-    radial-gradient(120% 60% at 50% 115%, transparent 62%, var(--blue) 62.5%, var(--blue) 65%, transparent 65.5%),
-    linear-gradient(160deg, #1d1d1d, #080808);
-  color: var(--cream);
-  box-shadow:
-    0 30px 60px -25px rgb(0 0 0 / 0.7),
-    inset 0 0 0 1px rgb(255 255 255 / 0.06);
-}
-.flip-back {
-  transform: rotateY(180deg);
-}
-.flip-crown {
-  width: 56px;
-  height: 42px;
-  color: var(--yellow);
-}
-.flip-q {
-  font-family: var(--f-display);
-  font-size: calc(var(--w) * 0.13);
-  line-height: 1.15;
-  color: var(--yellow);
-  text-shadow:
-    2px 2px 0 var(--magenta),
-    4px 4px 0 var(--blue);
-}
-html[lang='en'] .flip-q {
-  font-size: calc(var(--w) * 0.1);
-}
-.flip-hint,
-.flip-drop {
-  font-family: var(--f-latin);
-  font-weight: 800;
-  font-size: 9.5px;
-  letter-spacing: 0.24em;
-  color: rgb(242 235 223 / 0.6);
-  direction: ltr;
-}
-.flip-drop {
-  font-size: 13px;
-  color: var(--cream);
-}
-.flip-back img {
-  width: 92%;
-}
-.flip-names {
-  font-weight: 700;
-  font-size: 15px;
-}
 
 /* ---------------------------------------------------------------- toasts */
 .toasts {
@@ -1954,66 +1861,6 @@ html.js.motion .reveal-up {
 
 /* ======== shared editorial blocks (surprise card, closing) ======== */
 /* -------------------------------------------------------------- surprise */
-.surprise {
-  overflow: hidden;
-  background:
-    radial-gradient(50% 60% at 25% 50%, rgb(229 25 127 / 0.16), transparent 70%),
-    radial-gradient(40% 50% at 80% 30%, rgb(31 75 255 / 0.14), transparent 70%),
-    var(--ink);
-}
-.surprise-grid {
-  display: grid;
-  grid-template-columns: 0.9fr 1.1fr;
-  gap: clamp(40px, 7vw, 120px);
-  align-items: center;
-}
-.surprise-card {
-  display: grid;
-  justify-items: center;
-  gap: 18px;
-}
-.surprise-card .flip-card {
-  --w: clamp(250px, 28vw, 380px);
-}
-.surprise-tap {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--muted);
-}
-.surprise-copy {
-  display: grid;
-  gap: 24px;
-  justify-items: start;
-}
-.pack-strip {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
-  width: 100%;
-}
-.pack-strip li {
-  display: grid;
-  gap: 8px;
-  font-size: 12.5px;
-  color: var(--muted);
-}
-.pack-strip img {
-  aspect-ratio: 1;
-  object-fit: cover;
-  border-radius: 14px;
-  transition: transform 0.5s var(--spring);
-}
-.pack-strip li:hover img {
-  transform: rotate(-3deg) scale(1.04);
-}
-@media (max-width: 900px) {
-  .surprise-grid {
-    grid-template-columns: 1fr;
-  }
-  .pack-strip {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
 
 /* --------------------------------------------------------------- closing */
 .closing {
@@ -2031,10 +1878,7 @@ html.js.motion .reveal-up {
   font-weight: 900;
   font-size: clamp(28px, 3.4vw, 54px);
 }
-.closing-logo {
-  width: min(86vw, 760px);
-  filter: drop-shadow(0 0 60px rgb(255 210 31 / 0.25));
-}
+
 .closing-kicker {
   letter-spacing: 0.5em;
   text-align: center !important;

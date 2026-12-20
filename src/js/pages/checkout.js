@@ -489,7 +489,6 @@ function initCheckoutPage() {
     paintDone(order, { unpaid });
     show('done');
     if (!reduceMotion) gsap.from($$('[data-cx-step="done"] > *'), { y: 24, opacity: 0, stagger: 0.07, duration: 0.6, ease: 'power3.out' });
-    setTimeout(() => $('[data-flip]')?.setAttribute('aria-pressed', 'true'), 1600);
   };
   const paintDone = (order, { unpaid }) => {
     const c = order.customer;
@@ -524,11 +523,6 @@ function initCheckoutPage() {
       .map(([k, vals]) => `<div><dt>${esc(k)}</dt>${vals.map((v) => `<dd${/^[+\d\s]+$|@/.test(v) ? ' dir="ltr"' : ''}>${esc(v)}</dd>`).join('')}</div>`)
       .join('');
   };
-  document.addEventListener('click', (e) => {
-    const flip = e.target.closest('[data-flip]');
-    if (flip) flip.setAttribute('aria-pressed', String(flip.getAttribute('aria-pressed') !== 'true'));
-  });
-
   /* ------------------------------------------------------------ live state */
   const refresh = () => {
     if (placed) return renderSummary(); // the order exists; the bag was just emptied

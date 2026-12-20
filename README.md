@@ -13,10 +13,10 @@ Brand design by **Shatha & Sarah Alghamdi** · Website developed by **Mamar**.
 
 | Page | What it does |
 | --- | --- |
-| `index.html` | Campaign hero, scroll-lit manifesto, the iconic back, **statement explorer** (S01–S06, autoplay), draggable **mood meter** that picks your statement, **shop the drop** block right under the hero (Sets / Hoodies / Sirwals tiles with live counts and prices, plus picks you can add straight to the bag), pinned horizontal **collection** of the 8 looks, draggable street polaroids, the flip-card "surprise inside the box". |
+| `index.html` | Campaign hero, scroll-lit manifesto, the iconic back, **statement explorer** (S01–S06, autoplay), draggable **mood meter** that picks your statement, **shop the drop** block right under the hero (Sets / Hoodies / Sirwals tiles with live counts and prices, plus picks you can add straight to the bag), pinned horizontal **collection** of the 8 looks, draggable street stickers. |
 | `shop.html` | All 20 pieces (8 look sets, 6 statement hoodies, 6 sirwal colourways), animated filter & sort (GSAP Flip), hover quick-add by size on desktop, a bag button on every card that opens a quick size sheet on phones (and for look sets everywhere). Header and menu category links switch the filter in place. |
 | `product.html?id=…` | Follows the magazine's e-store concept (p.62): starts from the **back**, then look → statement → size. Hover zoom on the print, live recoloured preview for any hoodie colour, sirwal anatomy hotspots, "how to wear it", fit guide, sticky mobile buy bar. |
-| `story.html` | The brand system as an editorial: signature rules, logo variants, colourways, click-to-copy colour system, souq fabrics, anatomy, hoodie & print spec, print methods, founders' signature collection. |
+| `story.html` | The brand system as an editorial: signature rules, logo variants, colourways, click-to-copy colour system, souq fabrics, anatomy, hoodie & print spec, print methods. |
 | `checkout.html` | **Checkout**, one page like a Shopify checkout: contact, delivery (short national address or map pin), shipping, gift, payment (cash on delivery, or Moyasar once connected) on one side; the order summary with the discount code box on the other (a "Show order summary" bar on phones). Then the online payment step or a thank-you / order details view. "Save my details on this device" and "Email me about drops" are opt-in. Refreshing after ordering opens the live tracking page. |
 | `ramadan.html` | **Ramadan envelope page** (opened from the QR in the envelopes, `?k=` secret key): live countdown to 1 Ramadan, then reveals the discount code and saves it so checkout applies it automatically. |
 | `help.html` | **Help & policies**: exchange & returns, delivery, FAQ, privacy, terms and contact, each linked from the footer. The numbers in them (exchange days, delivery time, fees, payment methods, WhatsApp, store registration) come from dashboard → Settings → Store page. |
@@ -160,7 +160,7 @@ src/js/core/         i18n (data-en attributes), cart store, live catalogue sync 
 src/js/backend/      order/payment model, demo backend (localStorage), Supabase adapters (dashboard + light public client)
 src/admin/           ZOOOT HQ dashboard: shell/router (main.js), charts, UI kit, one module per screen in views/
 supabase/            schema + RLS + RPCs (migrations/), catalogue seed, SQL tests, edge functions + bilingual email templates
-src/js/components/   outfit renderer, mood gauge, anatomy hotspots, product card
+src/js/components/   art.js (all garment / print / fabric drawings), outfit renderer, mood gauge, anatomy hotspots, product card
 src/js/pages/        one entry per page
 src/styles/          base tokens, components, one stylesheet per page
 public/img/          optimised WebP assets extracted from the magazine
@@ -172,7 +172,7 @@ public/img/          optimised WebP assets extracted from the magazine
 
 ## Imagery
 
-All photos and artwork come from the magazine PDF. Low-resolution shots were upscaled locally with Real-ESRGAN. The statement artworks were cut out from their black backgrounds so they can sit on any hoodie colour. The product page's live preview (hoodie colours that weren't photographed) renders the magazine's flat illustrations with live recolouring and fabric masks (`public/img/preview/`); it is labelled on-site as a digital preview.
+There are no photos and no AI-generated images on the site. Every garment, print and fabric is drawn in code in a comic pop style by `src/js/components/art.js`: the oversized hoodie and the sirwal (back view), the six statement prints (S01–S06, set in Lalezar), the souq fabric patterns and the burst "posters" behind them. The product page's live preview draws them in the browser; the product pictures in `public/img/products/`, `statements/`, `fabrics/` and `campaign/` are rendered from the same code with `node scripts/make-art.mjs` (add a word such as `set-01` to redo only matching files). Change a drawing in `art.js`, rerun the script, and commit the new pictures. The logo files in `public/img/brand/` are the brand's own.
 
 ## Banana Claude (AI image skill)
 

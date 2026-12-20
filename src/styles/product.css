@@ -75,14 +75,10 @@
   transition: transform 0.35s var(--ease);
 }
 .g-slide--art {
-  background: #070707;
+  background: #121212;
 }
 .g-slide--art img {
   object-fit: contain;
-}
-.g-slide--contain img {
-  object-fit: contain;
-  background: linear-gradient(rgb(13 13 13 / 0.6), rgb(13 13 13 / 0.6)), url('/img/fabrics/souq-onbody.webp') center / cover;
 }
 .g-slide.is-zoom img {
   transform: scale(2);
@@ -102,7 +98,7 @@
 }
 .g-outfit--sirwal {
   height: 170%;
-  translate: 0 -17%;
+  translate: 0 -21%; /* centre the sirwal half of the drawing */
 }
 .g-note {
   position: absolute;
@@ -479,10 +475,6 @@ html[lang='en'] .pdp-title {
   .related-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-}
-.related-grid .p-card[data-type='sirwal'] .p-media img:first-child {
-  object-fit: contain;
-  background: linear-gradient(rgb(13 13 13 / 0.55), rgb(13 13 13 / 0.55)), url('/img/fabrics/souq-onbody.webp') center / cover;
 }
 
 /* -------------------------------------------------------------- buy bar */

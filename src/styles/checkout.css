@@ -1051,10 +1051,6 @@ html[dir='rtl'] .cx-body .fl input[dir='ltr'] {
 html[dir='rtl'] .cx-details dd[dir='ltr'] {
   text-align: right;
 }
-.cx-flip {
-  justify-self: center;
-  margin: 6px 0;
-}
 .cx-done-foot {
   display: flex;
   flex-wrap: wrap;

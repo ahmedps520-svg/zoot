@@ -85,7 +85,7 @@ html[lang='en'] .story-title {
   aspect-ratio: 2.6;
   border-radius: 28px;
   overflow: hidden;
-  background: url('/img/preview/fab-kilim-kahli.webp') center / 52% repeat;
+  background: url('/img/fabrics/kilim-kahli.webp') center / 52% repeat;
 }
 .logo-banner-logo {
   width: 62%;
@@ -178,6 +178,7 @@ html[lang='en'] .story-title {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: 50% 25%; /* the big «زوووط» on the drawn close-up */
   transition: transform 1.1s var(--ease);
 }
 .cw-card:hover .cw-media img {
@@ -378,12 +379,7 @@ html[lang='en'] .story-title {
   width: 100%;
   filter: drop-shadow(0 30px 40px rgb(13 13 13 / 0.2));
 }
-.hoodie-print {
-  position: absolute;
-  left: 34%;
-  top: 25%;
-  width: 32%;
-}
+
 .spec-table {
   display: grid;
 }
@@ -513,116 +509,9 @@ html[lang='en'] .story-title {
 }
 
 /* -------------------------------------------------------------- signature */
-.sig-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 24px;
-  margin-bottom: clamp(32px, 4vw, 56px);
-}
-.sig-head .kicker {
-  margin-bottom: 16px;
-}
-.sig-logo {
-  width: clamp(160px, 18vw, 260px);
-}
-.sig-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 22px 16px;
-}
-.sig-item {
-  display: grid;
-  gap: 10px;
-}
-.sig-item--wide {
-  grid-column: span 2;
-  grid-row: span 2;
-}
-.sig-media {
-  display: block;
-  aspect-ratio: 4 / 3;
-  border-radius: 18px;
-  overflow: hidden;
-  background: #161616;
-}
-.sig-item--wide .sig-media {
-  aspect-ratio: auto;
-  height: calc(100% - 40px);
-}
-.sig-media img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 1s var(--ease);
-}
-.sig-item:hover .sig-media img {
-  transform: scale(1.05);
-}
-.sig-item figcaption {
-  font-size: 14px;
-}
-.sig-item figcaption .num {
-  color: var(--yellow);
-  margin-inline-end: 6px;
-}
-.sig-item figcaption small {
-  color: var(--muted);
-  margin-inline-start: 6px;
-}
-.sig-rule {
-  display: flex;
-  align-items: center;
-  gap: clamp(16px, 3vw, 36px);
-  margin-top: clamp(40px, 5vw, 72px);
-  padding: clamp(20px, 3vw, 32px);
-  border-radius: 22px;
-  background: var(--yellow);
-  color: var(--ink);
-}
-.sig-rule svg {
-  flex-shrink: 0;
-  width: clamp(110px, 12vw, 170px);
-  height: auto;
-  aspect-ratio: 386 / 178;
-  --zl-fill: var(--ink);
-  --zl-edge: var(--yellow);
-  --zl-shadow: var(--yellow);
-}
-.sig-rule p {
-  font-size: clamp(15px, 1.2vw, 18px);
-  line-height: 1.7;
-}
-@media (max-width: 900px) {
-  .sig-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  .sig-item--wide {
-    grid-row: auto;
-  }
-  .sig-item--wide .sig-media {
-    aspect-ratio: 4 / 3;
-    height: auto;
-  }
-  .sig-head,
-  .sig-rule {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-}
 
 /* --------------------------------------------------------------- surprise */
-.story-surprise .surprise-copy .flip-card {
-  --w: clamp(220px, 20vw, 300px);
-  margin-top: 8px;
-}
-.surprise-photo {
-  border-radius: 24px;
-  overflow: hidden;
-}
-.surprise-photo img {
-  width: 100%;
-}
+
 .closing .btn {
   margin-top: 12px;
 }

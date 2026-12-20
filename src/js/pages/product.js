@@ -29,10 +29,10 @@ function initState() {
     Object.assign(s, { statement: st.id, hoodie: state.hoodie || '#151515', fabric: 'souq-woven', colorway: 'souq-pop', size: state.size || null });
   } else if (product.type === 'set') {
     const look = byId(LOOKS, product.ref);
-    Object.assign(s, { statement: state.statement || 'S01', hoodie: look.hoodie, fabric: look.fabric, colorway: look.colorway, sizeH: state.sizeH || null, sizeS: state.sizeS || null });
+    Object.assign(s, { statement: state.statement || look.statement, hoodie: look.hoodie, fabric: look.fabric, colors: look.fab, colorway: look.colorway, sizeH: state.sizeH || null, sizeS: state.sizeS || null });
   } else {
     const cw = byId(COLORWAYS, product.ref);
-    Object.assign(s, { statement: 'S01', hoodie: '#151515', fabric: state.fabric || 'souq-woven', colorway: cw.id, size: state.size || null });
+    Object.assign(s, { statement: 'S01', hoodie: '#151515', fabric: state.fabric || cw.fabric, colorway: cw.id, size: state.size || null });
   }
   state = s;
 }
@@ -44,8 +44,7 @@ function galleryItems() {
     const st = byId(STATEMENTS, p.ref);
     const black = state.hoodie === '#151515';
     const items = [
-      { kind: 'img', src: st.back, alt: L(`ظهر هودي «${st.quote.ar}»`, `Back of the “${st.quote.en}” hoodie`), label: L('الظهر', 'Back') },
-      { kind: 'img', src: st.full, alt: L('الإطلالة كاملة', 'Full look'), label: L('الإطلالة', 'Full look') },
+      { kind: 'img', src: st.back, alt: L(`رسم ظهر هودي «${st.quote.ar}»`, `Drawing of the back of the “${st.quote.en}” hoodie`), label: L('الظهر', 'Back') },
       { kind: 'art', src: st.art, alt: L('الطباعة من قريب', 'Print close-up'), label: L('الطباعة', 'Print') },
       { kind: 'outfit', label: L('معاينة حيّة', 'Live preview') },
     ];
@@ -56,17 +55,15 @@ function galleryItems() {
   if (p.type === 'set') {
     const look = byId(LOOKS, p.ref);
     return [
-      ...look.imgs.map((src, i) => ({ kind: 'img', src, alt: L(`إطلالة ${look.ar}`, `${look.en} look`), label: i ? L('لقطة ثانية', 'Alt shot') : L('الإطلالة', 'The look') })),
+      ...look.imgs.map((src, i) => ({ kind: 'img', src, alt: L(`رسم طقم ${look.ar}`, `Drawing of the ${look.en} set`), label: i ? L('القطعتين', 'Both pieces') : L('الإطلالة', 'The look') })),
       { kind: 'outfit', label: L('معاينة حيّة', 'Live preview') },
-      { kind: 'img', src: 'img/details/embroidery-1.webp', alt: L('تطريز «زوووط» من قريب', '«ZOOOT» embroidery close-up'), label: L('من قريب', 'Close-up') },
     ];
   }
   const cw = byId(COLORWAYS, p.ref);
   return [
-    { kind: 'img', src: cw.img, alt: L(`ظهر شروال ${cw.ar}`, `${cw.en} sirwal, back`), label: L('الظهر', 'Back'), contain: true },
+    { kind: 'img', src: cw.img, alt: L(`رسم ظهر شروال ${cw.ar}`, `Drawing of the ${cw.en} sirwal, back`), label: L('الظهر', 'Back') },
+    { kind: 'img', src: cw.detail, alt: L('«زوووط» الكبيرة من قريب', 'The big «ZOOOT» up close'), label: L('من قريب', 'Close-up') },
     { kind: 'outfit', label: L('معاينة حيّة', 'Live preview'), zoom: 'sirwal' },
-    { kind: 'img', src: 'img/details/embroidery-2.webp', alt: L('التطريز من قريب', 'Embroidery close-up'), label: L('من قريب', 'Close-up') },
-    { kind: 'img', src: 'img/details/fabric-onbody.webp', alt: L('كليم السوق على الجسم', 'Souq kilim on body'), label: L('القماش', 'Fabric') },
   ];
 }
 
@@ -79,7 +76,7 @@ function renderGallery() {
       ${items
         .map(
           (it, i) => `
-        <div class="g-slide g-slide--${it.kind}${it.contain ? ' g-slide--contain' : ''}${i === galleryIndex ? ' is-active' : ''}" data-g-slide="${i}" ${it.kind !== 'outfit' && finePointer ? 'data-zoom data-cursor="كبّر" data-cursor-en="ZOOM"' : ''}>
+        <div class="g-slide g-slide--${it.kind}${i === galleryIndex ? ' is-active' : ''}" data-g-slide="${i}" ${it.kind !== 'outfit' && finePointer ? 'data-zoom data-cursor="كبّر" data-cursor-en="ZOOM"' : ''}>
           ${it.kind === 'outfit' ? `<div class="g-outfit${it.zoom ? ` g-outfit--${it.zoom}` : ''}" data-g-outfit></div><span class="g-note">${esc(L('معاينة رقمية — الألوان تقريبية', 'Digital preview — colours are approximate'))}</span>` : `<img src="${it.src}" alt="${esc(it.alt)}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} decoding="async" draggable="false">`}
         </div>`,
         )
@@ -240,8 +237,8 @@ function details() {
         : ''
     }
     <details class="acc">
-      <summary>${esc(L('التغليف والمفاجأة', 'Packaging & the surprise'))}<svg aria-hidden="true"><use href="#i-plus"/></svg></summary>
-      <p>${esc(L('صندوق أسود بشريط أصفر وختم التوقيع، بطاقة شكر، ستيكر الإصدار الأول — وبطاقة «تدري مين وراء الزوووطة؟» فوق القطعة.', 'A black box with a yellow band and the signature seal, a thank-you card, the first-drop sticker — and the “Who’s behind the ZOOOTA?” card on top.'))}</p>
+      <summary>${esc(L('التغليف', 'Packaging'))}<svg aria-hidden="true"><use href="#i-plus"/></svg></summary>
+      <p>${esc(L('صندوق أسود بشريط أصفر، بطاقة شكر وستيكر الإصدار الأول.', 'A black box with a yellow band, a thank-you card and the first-drop sticker.'))}</p>
     </details>
     <p class="pdp-fine">${esc(L('الخامات والمقاسات النهائية تُعتمد بعيّنات المورّد.', 'Final materials and sizing are confirmed with supplier samples.'))}</p>`;
 }
@@ -346,7 +343,7 @@ function renderInfo() {
       }
     </div>
     ${notifyBox()}
-    <p class="pdp-perk"><svg aria-hidden="true"><use href="#i-crown"/></svg><span>${esc(L('تجيك في صندوق التوقيع — مع مفاجأة داخل العلبة.', 'Ships in the signature box — with a surprise inside.'))}</span></p>
+    <p class="pdp-perk"><svg aria-hidden="true"><use href="#i-crown"/></svg><span>${esc(L('تجيك في صندوق زوووط الأسود مع ستيكر الإصدار الأول.', 'Ships in the black ZOOOT box with a first-drop sticker.'))}</span></p>
     <div class="pdp-acc">${details()}</div>`;
 
   $('[data-buy-name]').textContent = name;
@@ -394,7 +391,7 @@ function renderAnatomySection() {
       </div>
       <div data-anatomy-figure></div>
     </div>`;
-  renderAnatomy($('[data-anatomy-figure]', sec), { colorway: byId(COLORWAYS, state.colorway) });
+  renderAnatomy($('[data-anatomy-figure]', sec), { colorway: byId(COLORWAYS, state.colorway), fabric: state.fabric, colors: state.colors });
 }
 
 function renderRelated() {
@@ -456,6 +453,7 @@ function bindInfo() {
         if (state.hoodie !== '#151515') showSlide(0);
       } else if (outfit && ['statement', 'fabric'].includes(key)) {
         outfit.update(state);
+        if (key === 'fabric') renderAnatomySection();
         const liveIdx = $$('[data-g-slide]').findIndex((s) => s.classList.contains('g-slide--outfit'));
         if (liveIdx > -1) showSlide(liveIdx);
       }

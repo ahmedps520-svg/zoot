@@ -3,6 +3,8 @@
  * options so the same hoodie in two sizes is two lines.
  * Line: { key, pid, name:{ar,en}, img, price, qty, options:[{label:{ar,en}, value:{ar,en}|string, swatch?}], meta? }
  */
+import { productById } from '../data.js';
+
 const KEY = 'zooot-cart-v1';
 
 const read = () => {
@@ -16,9 +18,14 @@ const read = () => {
 
 // The old made-to-order "custom-set" is no longer sold: drop any left in an old bag.
 const sellable = (l) => l && l.pid !== 'custom-set';
+// Product pictures are redrawn from time to time: older bags keep the current one.
+const fresh = (l) => {
+  const img = productById(l.pid)?.imgs?.[0];
+  return img && l.img !== img ? { ...l, img } : l;
+};
 let lines = read();
-if (!lines.every(sellable)) {
-  lines = lines.filter(sellable);
+if (!lines.every((l) => sellable(l) && fresh(l) === l)) {
+  lines = lines.filter(sellable).map(fresh);
   try {
     localStorage.setItem(KEY, JSON.stringify(lines));
   } catch {

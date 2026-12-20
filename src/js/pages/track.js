@@ -20,7 +20,7 @@ const when = (iso) =>
 const COPY = {
   new: ['استلمنا طلبك ✦ بنأكده معك قريب.', 'We’ve got your order ✦ we’ll confirm it shortly.'],
   confirmed: ['طلبك مؤكد — وصار في الدور.', 'Confirmed — your order is in the queue.'],
-  preparing: ['نجهّز قطعك ونرتّب صندوق التوقيع.', 'We’re preparing your pieces and the signature box.'],
+  preparing: ['نجهّز قطعك ونرتّب صندوق زوووط.', 'We’re preparing your pieces and the ZOOOT box.'],
   shipped: ['طلبك طلع — في الطريق لك.', 'It’s out — on its way to you.'],
   delivered: ['وصل! البسه بصوت عالي.', 'Delivered! Wear it loud.'],
   cancelled: ['هذا الطلب انلغى. لو عندك سؤال كلمنا.', 'This order was cancelled. Questions? Talk to us.'],

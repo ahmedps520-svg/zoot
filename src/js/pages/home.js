@@ -5,7 +5,7 @@ import { InertiaPlugin } from 'gsap/InertiaPlugin';
 import { finePointer, gsap, reduceMotion, ScrollTrigger } from '../core/motion.js';
 import { $, $$, esc } from '../core/ui.js';
 import { formatPrice, t, ui } from '../core/i18n.js';
-import { byId, LOOKS, PRODUCTS, STATEMENTS } from '../data.js';
+import { byId, COLORWAYS, LOOKS, PRODUCTS, STATEMENTS } from '../data.js';
 import { createGauge } from '../components/gauge.js';
 import { bindQuickAdd, productCard } from '../components/productCard.js';
 
@@ -263,7 +263,7 @@ function setupLooks() {
 const CATS = [
   { type: 'set', name: { ar: 'الأطقم', en: 'Look sets' }, sub: { ar: 'هودي + شروال', en: 'Hoodie + sirwal' }, img: () => LOOKS[0].imgs[0] },
   { type: 'hoodie', name: { ar: 'الهوديز', en: 'Hoodies' }, sub: { ar: 'عبارة على الظهر', en: 'A statement on the back' }, img: () => STATEMENTS[0].back },
-  { type: 'sirwal', name: { ar: 'الشراويل', en: 'Sirwals' }, sub: { ar: 'أقمشة السوق', en: 'Souq fabrics' }, img: () => 'img/details/iconic-back.webp' },
+  { type: 'sirwal', name: { ar: 'الشراويل', en: 'Sirwals' }, sub: { ar: 'أقمشة السوق', en: 'Souq fabrics' }, img: () => COLORWAYS[0].img },
 ];
 const PICKS = ['hoodie-01', 'set-01', 'sirwal-souq-pop', 'hoodie-03', 'set-02', 'hoodie-05', 'sirwal-late-night', 'set-06'];
 
