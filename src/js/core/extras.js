@@ -272,7 +272,7 @@ function paintTrust() {
     el.hidden = !el.innerHTML;
   });
   $$('[data-contact-email]').forEach((a) => {
-    const v = String(storeSettings.contact_email || '').trim();
+    const v = String(storeSettings.contact_email || CONFIG.emails.support).trim();
     a.hidden = !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v);
     if (!a.hidden) {
       a.href = `mailto:${v}`;

@@ -12,7 +12,7 @@ import { lenis, reduceMotion } from '../core/motion.js';
  * (exchange days, delivery time, fees, contact details) come from dashboard Settings.
  */
 const L = (ar, en) => (getLang() === 'en' ? en : ar);
-const UPDATED = '2026-12-17';
+const UPDATED = '2026-12-20';
 
 const rules = () => {
   const s = storeSettings;
@@ -27,7 +27,7 @@ const rules = () => {
     online: onlineReady(s),
     cod: (s.payment_methods || ['cod']).includes('cod'),
     wa: CONFIG.whatsapp,
-    email: /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(s.contact_email || '').trim()) ? String(s.contact_email).trim() : '',
+    email: /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(s.contact_email || '').trim()) ? String(s.contact_email).trim() : CONFIG.emails.support,
     gift: !(s.gift_on === false || String(s.gift_on) === 'false'),
     wrapFee: Math.max(0, Number(s.gift_wrap_fee) || 0),
   };
@@ -150,6 +150,8 @@ function sections() {
         [L('القطعة اللي أبيها خلصت', 'The piece I want sold out'), L('افتح صفحة القطعة واضغط على المقاس اللي خلص، واكتب رقم جوالك في «علّمني إذا رجع» — نرسل لك أول ما يتوفر.', 'Open the piece, tap the sold-out size and leave your mobile under “Tell me when it’s back” — we’ll message you as soon as it is.')],
         [L('كيف أستخدم كود الخصم؟', 'How do I use a discount code?'), L('اكتب الكود في «عندك كود خصم؟» بصفحة الدفع. كود واحد لكل طلب، وبعض الأكواد لأول طلب فقط أو لها حد أدنى.', 'Enter it under “Have a discount code?” at checkout. One code per order; some codes are for first orders only or need a minimum spend.')],
         [L('كيف أقيّم طلبي؟', 'How do I review my order?'), L('بعد ما يوصلك الطلب، افتح صفحة تتبّعه واضغط «قيّم طلبك». التقييمات من مشترين حقيقيين بس، ونراجعها قبل ما تنشر.', 'Once it’s delivered, open its tracking page and tap “Rate your order”. Reviews come only from real buyers and we check them before they’re published.')],
+        [L('أبي أتعاون معكم أو أرعى فعالية', 'I want to collab or sponsor an event'), L(`راسلنا على ${CONFIG.emails.sponsor} وعرّفنا بنفسك وبالفكرة.`, `Email ${CONFIG.emails.sponsor} and tell us who you are and what you have in mind.`)],
+        [L('عندكم وظائف؟', 'Are you hiring?'), L(`أرسل نبذة عنك وأعمالك على ${CONFIG.emails.hr}، ونتواصل معك إذا فيه فرصة تناسبك.`, `Send a few lines about you and your work to ${CONFIG.emails.hr} and we’ll get in touch when there’s a fit.`)],
         [L('ما وصلتني رسالة تأكيد', 'I didn’t get a confirmation message'), L('طلبك محفوظ في «طلباتي» على نفس الجهاز اللي طلبت منه، وتقدر تتبّعه من أي جهاز برقم الطلب ورقم الجوال.', 'Your order is saved under “My orders” on the device you ordered from, and you can track it anywhere with the order number and mobile.')],
       ],
     },
@@ -247,12 +249,20 @@ function contactHTML() {
   ].filter(Boolean);
   const cards = [
     r.wa && `<a class="help-contact help-contact--wa" href="https://wa.me/${esc(r.wa)}?text=${encodeURIComponent(L('السلام عليكم، عندي سؤال 👋', 'Hi ZOOOT, I have a question 👋'))}" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-whatsapp"/></svg><b>${esc(L('واتساب', 'WhatsApp'))}</b><small dir="ltr">+${esc(r.wa)}</small></a>`,
-    r.email && `<a class="help-contact" href="mailto:${esc(r.email)}"><svg aria-hidden="true"><use href="#i-mail"/></svg><b>${esc(L('البريد', 'Email'))}</b><small dir="ltr">${esc(r.email)}</small></a>`,
+    r.email && `<a class="help-contact" href="mailto:${esc(r.email)}"><svg aria-hidden="true"><use href="#i-mail"/></svg><b>${esc(L('الطلبات والمساعدة', 'Orders & help'))}</b><small dir="ltr">${esc(r.email)}</small></a>`,
     `<a class="help-contact" href="${esc(CONFIG.socials.instagram)}" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-instagram"/></svg><b>Instagram</b><small>${esc(L('رسالة خاصة', 'Direct message'))}</small></a>`,
     `<a class="help-contact" href="${esc(CONFIG.socials.tiktok)}" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-tiktok"/></svg><b>TikTok</b><small>${esc(L('رسالة خاصة', 'Direct message'))}</small></a>`,
     `<a class="help-contact" href="track.html"><svg aria-hidden="true"><use href="#i-live"/></svg><b>${esc(L('تتبّع طلبك', 'Track your order'))}</b><small>${esc(L('رقم الطلب + الجوال', 'Order no. + mobile'))}</small></a>`,
   ].filter(Boolean);
-  return `<div class="help-contacts">${cards.join('')}</div>${
+  const inboxes = [
+    ['i-megaphone', L('الرعايات والتعاون', 'Sponsorships & collabs'), L('رعاية فعالية، تعاون، أو صحافة', 'Events, collabs or press'), CONFIG.emails.sponsor],
+    ['i-briefcase', L('الوظائف', 'Jobs'), L('تبي تنضم لفريق زوووط؟', 'Want to join the ZOOOT team?'), CONFIG.emails.hr],
+  ];
+  return `<div class="help-contacts">${cards.join('')}</div>
+    <h3 class="help-sub">${esc(L('غير الطلبات', 'Not about an order?'))}</h3>
+    <div class="help-contacts">${inboxes
+      .map(([icon, title, note, mail]) => `<a class="help-contact" href="mailto:${esc(mail)}"><svg aria-hidden="true"><use href="#${icon}"/></svg><b>${esc(title)}</b><small>${esc(note)}</small><small dir="ltr">${esc(mail)}</small></a>`)
+      .join('')}</div>${
     ids.length ? `<dl class="help-ids">${ids.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd class="num" dir="ltr">${esc(v)}</dd></div>`).join('')}</dl>` : ''
   }`;
 }

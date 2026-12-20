@@ -12,7 +12,7 @@ type Mail = {
 
 const RESEND = 'https://api.resend.com';
 const from = () => Deno.env.get('MAIL_FROM') ?? 'ZOOOT <onboarding@resend.dev>';
-const replyTo = () => Deno.env.get('MAIL_REPLY_TO') || undefined;
+const replyTo = () => Deno.env.get('MAIL_REPLY_TO') || 'support@zooot.shop';
 export const resendConfigured = () => Boolean(Deno.env.get('RESEND_API_KEY'));
 
 function payload(m: Mail) {

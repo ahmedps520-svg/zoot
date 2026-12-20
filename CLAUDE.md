@@ -28,6 +28,11 @@ Commands: `npm run dev`, `npm run build`, `npm run seed:sql`, `PGHOST=… PGUSER
 Explain things in chat in plain steps. Never ask for passwords, API keys or tokens in chat: the owner types those
 into Supabase / GitHub / Resend settings pages themselves.
 
+Shop inboxes (owner, 2026-12-20): `support@zooot.shop` (orders, help, privacy requests; reply-to of every shop email;
+fallback for `settings.public.contact_email`), `sponsor@zooot.shop` (sponsorships, collabs, press), `hr@zooot.shop`
+(jobs). They live in `CONFIG.emails` (`src/js/data.js`) and are shown in the footer, help page (#contact + FAQ),
+checkout and the email footer (`SUPPORT_EMAIL` in `supabase/functions/_shared/email-templates.js`).
+
 ## Supabase (project ref `ffwjxvrporoittxrllru`) — live since 2026-10-23
 
 - Schema = `supabase/migrations/*.sql` + `supabase/seed.sql` (20 products). On the live project they were applied in
@@ -41,7 +46,7 @@ into Supabase / GitHub / Resend settings pages themselves.
   owner/courier accounts (Supabase → Authentication → Users → Add user, then `public.admins` /
   `public.admin_add_courier`).
 - Emails are logged as `skipped` until the owner adds the edge-function secrets `RESEND_API_KEY`, `MAIL_FROM`
-  (e.g. `ZOOOT <orders@zooot.shop>`), `SITE_URL` (`https://zooot.shop`), `OWNER_EMAIL` in Supabase (Edge Functions →
+  (e.g. `ZOOOT <support@zooot.shop>`), `SITE_URL` (`https://zooot.shop`), `OWNER_EMAIL` in Supabase (Edge Functions →
   Secrets) — needs zooot.shop verified in Resend first. Never handle those values in chat. The deployed functions
   still default SITE_URL to the old github.io address until the secret is set (or they're redeployed from the repo).
 - Live updates for customers/couriers (who can't read `orders` under RLS): triggers broadcast an empty `changed` ping

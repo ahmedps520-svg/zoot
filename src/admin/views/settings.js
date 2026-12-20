@@ -110,7 +110,7 @@ export default {
                 <label class="f"><span>${esc(L('رقم السجل التجاري', 'Commercial Registration no.'))}</span><input name="cr_number" dir="ltr" inputmode="numeric" maxlength="20" value="${esc(pub.cr_number || '')}"></label>
                 <label class="f"><span>${esc(L('أو رقم وثيقة العمل الحر', 'or Freelance Certificate no.'))}</span><input name="freelance_number" dir="ltr" maxlength="24" value="${esc(pub.freelance_number || '')}"></label>
                 <label class="f"><span>${esc(L('الرقم الضريبي (إذا مسجّل)', 'VAT number (if registered)'))}</span><input name="vat_number" dir="ltr" inputmode="numeric" maxlength="15" value="${esc(pub.vat_number || '')}"></label>
-                <label class="f"><span>${esc(L('بريد التواصل للعملاء', 'Customer contact email'))}</span><input name="contact_email" type="email" dir="ltr" value="${esc(pub.contact_email || '')}" placeholder="hello@zooot.shop"></label>
+                <label class="f"><span>${esc(L('بريد التواصل للعملاء', 'Customer contact email'))}</span><input name="contact_email" type="email" dir="ltr" value="${esc(pub.contact_email || '')}" placeholder="support@zooot.shop"></label>
               </div>
               <label class="f"><span>${esc(L('رابط توثيق المركز السعودي للأعمال (اختياري)', 'Saudi Business Center verification link (optional)'))}</span><input name="sbc_url" type="url" dir="ltr" value="${esc(pub.sbc_url || '')}" placeholder="https://…"></label>
             </fieldset>

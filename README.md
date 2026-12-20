@@ -139,13 +139,13 @@ Live accounts: owner `admindemo@zooot.sa`, courier `courier1demo@zooot.sa` (the 
    1. Create an account at [resend.com](https://resend.com) and **verify your domain**. Until it's verified, Resend only delivers to your own address.
    2. Then, with the [Supabase CLI](https://supabase.com/docs/guides/cli):
       ```bash
-      supabase secrets set RESEND_API_KEY=re_… MAIL_FROM="ZOOOT <orders@your-domain>" SITE_URL=https://zooot.shop OWNER_EMAIL=you@example.com
+      supabase secrets set RESEND_API_KEY=re_… MAIL_FROM="ZOOOT <support@zooot.shop>" SITE_URL=https://zooot.shop OWNER_EMAIL=you@example.com
       supabase functions deploy place-order subscribe admin-email
       ```
    3. Check **Dashboard → Settings → Connections**: it should show Resend as connected.
 6. **Phone notifications (optional)**:
    1. Run `npx web-push generate-vapid-keys`.
-   2. Set the Supabase secrets `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT=mailto:you@example.com`.
+   2. Set the Supabase secrets `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT=mailto:support@zooot.shop`.
    3. Add the repository variable `VAPID_PUBLIC_KEY`.
    4. Tap **Turn on** under *This device* in the dashboard settings.
 

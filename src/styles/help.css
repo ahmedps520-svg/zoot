@@ -232,6 +232,12 @@ html[lang='en'] .help-title {
 .help-contact--wa small {
   color: var(--ink);
 }
+.help-sub {
+  margin: 26px 0 12px;
+  font-family: var(--f-head);
+  font-size: 18px;
+  font-weight: 800;
+}
 [dir='rtl'] .help-contact small[dir='ltr'] {
   text-align: right;
 }

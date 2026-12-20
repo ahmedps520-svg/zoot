@@ -10,6 +10,12 @@ export const CONFIG = {
   sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'],
   // Fallback only — the owner dashboard (Settings) overrides it once set.
   whatsapp: '', // international format without "+", e.g. '9665XXXXXXXX'
+  // Shop inboxes. "support" is also the fallback when dashboard Settings has no customer contact email.
+  emails: {
+    support: 'support@zooot.shop', // orders, exchanges, privacy requests
+    sponsor: 'sponsor@zooot.shop', // sponsorships, collabs, press
+    hr: 'hr@zooot.shop', // jobs
+  },
   socials: {
     instagram: 'https://www.instagram.com/',
     tiktok: 'https://www.tiktok.com/',

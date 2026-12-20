@@ -42,6 +42,9 @@ const abs = (siteUrl, path) => (!path ? '' : /^https?:|^data:/.test(path) ? path
 /** Product photos are WebP on the site; emails use the JPG thumbnails in /email/p/ when one exists. */
 const emailThumb = (siteUrl, item) => (item.product_id && !String(item.image || '').startsWith('http') ? abs(siteUrl, `email/p/${item.product_id}.jpg`) : abs(siteUrl, item.image));
 
+/** Customers' inbox for questions about orders (replies to shop emails land here too). */
+const SUPPORT_EMAIL = 'support@zooot.shop';
+
 /* ------------------------------------------------------------------ building blocks */
 function layout({ lang = 'ar', title, preheader = '', body, siteUrl, unsubscribeUrl, socials = {} }) {
   const rtl = lang !== 'en';
@@ -92,7 +95,8 @@ function layout({ lang = 'ar', title, preheader = '', body, siteUrl, unsubscribe
     </td></tr>
     <tr><td align="center" style="background:${C.ink};padding:26px 24px;font-family:${font};font-size:13px;line-height:1.9;color:#9A9387;">
       ${link(siteUrl + '/shop.html', L('المتجر', 'Shop'))} &nbsp;·&nbsp; ${link(siteUrl + '/track.html', L('تتبّع طلبك', 'Track an order'))}${socials.instagram ? ` &nbsp;·&nbsp; ${link(socials.instagram, 'Instagram')}` : ''}${socials.tiktok ? ` &nbsp;·&nbsp; ${link(socials.tiktok, 'TikTok')}` : ''}
-      <div style="margin-top:10px;">© ZOOOT — زوووط · DROP 001</div>
+      <div style="margin-top:10px;">${L('عندك سؤال؟', 'Questions?')} <a href="mailto:${SUPPORT_EMAIL}" style="color:${C.yellow};text-decoration:none;font-weight:700;direction:ltr;unicode-bidi:isolate">${SUPPORT_EMAIL}</a></div>
+      <div style="margin-top:6px;">© ZOOOT — زوووط · DROP 001</div>
       ${unsubscribeUrl ? `<div style="margin-top:6px;"><a href="${esc(unsubscribeUrl)}" style="color:#9A9387;text-decoration:underline">${L('إلغاء الاشتراك', 'Unsubscribe')}</a></div>` : ''}
     </td></tr>
   </table>

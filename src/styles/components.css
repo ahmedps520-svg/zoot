@@ -1242,13 +1242,34 @@ html[lang='ar'] .footer-h {
   letter-spacing: 0;
   font-size: 14px;
 }
-.footer-col a {
+.footer-col > a {
   width: fit-content;
   color: rgb(242 235 223 / 0.82);
   transition: color 0.2s;
 }
-.footer-col a:hover {
+.footer-col > a:hover {
   color: var(--yellow);
+}
+.footer-col > a.footer-mail {
+  display: grid;
+  gap: 1px;
+  max-width: 100%;
+}
+.footer-mail small {
+  font-size: 12.5px;
+  color: var(--muted-dark);
+}
+.footer-mail span {
+  font-family: var(--f-latin);
+  font-weight: 700;
+  font-size: 14.5px;
+  overflow-wrap: anywhere;
+}
+[dir='rtl'] .footer-mail span {
+  text-align: right;
+}
+.footer-h--next {
+  margin-top: 16px;
 }
 .footer-small {
   font-size: 13px;
