@@ -51,6 +51,11 @@ checkout and the email footer (`SUPPORT_EMAIL` in `supabase/functions/_shared/em
   `RESEND_API_KEY` is set). They are logged as `skipped` until the owner adds the edge-function secrets `BREVO_API_KEY`, `MAIL_FROM`
   (e.g. `ZOOOT <support@zooot.shop>`), `SITE_URL` (`https://zooot.shop`), `OWNER_EMAIL` in Supabase (Edge Functions →
   Secrets) — needs zooot.shop authenticated in Brevo (Senders, Domains → Domains) first. Never handle those values in chat.
+  Live since 2026-12-21: Brevo account hr@zooot.shop, domain authenticated via GoDaddy (3 Brevo records added; the
+  site, iCloud mail and `_dmarc` records untouched), sender `ZOOOT <support@zooot.shop>` verified, API key `zooot-shop`
+  (transactional email only) expires **2027-12-21** or after 90 days unused — replace it in Supabase secrets before
+  then. Don't turn on Brevo's "authorised IPs" for API keys (edge functions have no fixed IP). First real send: the
+  welcome email to support@zooot.shop (status `sent`), which also put support@ on the newsletter list.
 - Live updates for customers/couriers (who can't read `orders` under RLS): triggers broadcast an empty `changed` ping
   on public Realtime topics `order:<id>`, `courier:<user id>` and `couriers` (pool) — see
   `20261023000000_live_tracking.sql`. Clients refetch through `track_order` / `courier_orders`. The storefront loads
