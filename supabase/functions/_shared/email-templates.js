@@ -39,8 +39,10 @@ export const money = (n, lang) => {
   return lang === 'en' ? `SAR ${num}` : `${num} ر.س`;
 };
 const abs = (siteUrl, path) => (!path ? '' : /^https?:|^data:/.test(path) ? path : `${siteUrl.replace(/\/$/, '')}/${path.replace(/^\.?\//, '')}`);
-/** Product photos are WebP on the site; emails use the JPG thumbnails in /email/p/ when one exists. */
-const emailThumb = (siteUrl, item) => (item.product_id && !String(item.image || '').startsWith('http') ? abs(siteUrl, `email/p/${item.product_id}.jpg`) : abs(siteUrl, item.image));
+/** Bump when the email pictures are redrawn (scripts/make-art.mjs) so inbox image caches fetch the new ones. */
+const IMG_V = 'v=2';
+/** Product pictures are WebP on the site; emails use the JPG thumbnails in /email/p/ when one exists. */
+const emailThumb = (siteUrl, item) => (item.product_id && !String(item.image || '').startsWith('http') ? abs(siteUrl, `email/p/${item.product_id}.jpg?${IMG_V}`) : abs(siteUrl, item.image));
 
 /** Customers' inbox for questions about orders (replies to shop emails land here too). */
 const SUPPORT_EMAIL = 'support@zooot.shop';
@@ -200,7 +202,7 @@ export function welcomeEmail(opts = {}) {
   ];
   const subject = L('أهلًا بك في الزوووطة ✦', 'Welcome to the ZOOOTA ✦');
   const body = `
-    <a href="${esc(siteUrl)}"><img src="${esc(abs(siteUrl, 'og-image.jpg'))}" width="520" alt="${esc(L('امسك شروالك مزبوووط', 'Hold your sirwal just right'))}" style="display:block;width:100%;max-width:520px;height:auto;border-radius:16px;border:2px solid ${C.ink};margin:0 0 28px;"></a>
+    <a href="${esc(siteUrl)}"><img src="${esc(abs(siteUrl, `og-image.jpg?${IMG_V}`))}" width="520" alt="${esc(L('امسك شروالك مزبوووط', 'Hold your sirwal just right'))}" style="display:block;width:100%;max-width:520px;height:auto;border-radius:16px;border:2px solid ${C.ink};margin:0 0 28px;"></a>
     ${kicker('JOIN THE ZOOOTA')}
     ${h1(L('أهلًا بك في <span style="color:' + C.magenta + '">الزوووطة</span>', 'Welcome to <span style="color:' + C.magenta + '">the ZOOOTA</span>'), font)}
     ${p(L('صرت من أوّل الناس اللي يدرون. زوووط: هودي أوفرسايز، شروال من أقمشة السوق، وكلمة وحدة على الظهر — يقرأها الشارع قبل ما يشوف وجهك.', 'You’re now one of the first to know. ZOOOT: an oversized hoodie, a sirwal in souq fabric, and one word on the back — the street reads it before it sees your face.'), font)}

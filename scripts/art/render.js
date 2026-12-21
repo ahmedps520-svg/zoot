@@ -3,10 +3,10 @@ import '@fontsource/lalezar/400.css';
 import '@fontsource/archivo-black/400.css';
 import '@fontsource-variable/kufam/wght.css';
 import sprite from '../../partials/sprite-logo.html?raw';
-import { campaignScenes, fabricScenes, productScenes, statementScenes } from '../../src/js/components/art.js';
+import { campaignScenes, emailScenes, fabricScenes, productScenes, statementScenes } from '../../src/js/components/art.js';
 
 document.getElementById('sprite').innerHTML = sprite;
-const jobs = [...productScenes(), ...statementScenes(), ...fabricScenes(), ...campaignScenes()];
+const jobs = [...productScenes(), ...statementScenes(), ...fabricScenes(), ...campaignScenes(), ...emailScenes()];
 
 window.ART = {
   list: () => jobs.map(({ file, w = 800, h = 1000, alpha = false }) => ({ file, w, h, alpha })),
@@ -20,8 +20,8 @@ window.ART = {
     svg.setAttribute('height', outH);
     await document.fonts.ready;
   },
-  // PNG (base64) from the screenshot → WebP data URL.
-  async toWebp(pngB64, quality = 0.86) {
+  // PNG (base64) from the screenshot → WebP (or JPEG, for emails and link previews) data URL.
+  async toWebp(pngB64, quality = 0.86, type = 'image/webp') {
     const img = new Image();
     img.src = `data:image/png;base64,${pngB64}`;
     await img.decode();
@@ -29,7 +29,7 @@ window.ART = {
     c.width = img.naturalWidth;
     c.height = img.naturalHeight;
     c.getContext('2d').drawImage(img, 0, 0);
-    return c.toDataURL('image/webp', quality);
+    return c.toDataURL(type, quality);
   },
 };
 

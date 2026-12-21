@@ -1,5 +1,6 @@
 /**
- * Renders the drawn product pictures (src/js/components/art.js) into public/img/.
+ * Renders the drawn pictures (src/js/components/art.js) into public/: img/, the share picture og-image.jpg
+ * and the email thumbnails email/p/*.jpg.
  *   node scripts/make-art.mjs            → every picture
  *   node scripts/make-art.mjs set-01     → only files whose path contains "set-01"
  * Needs Playwright's Chromium (already on the dev machine / CI image).
@@ -32,7 +33,8 @@ try {
     const h = j.file.startsWith('img/products/') ? Math.round(j.h * SCALE) : j.h;
     await page.evaluate(([f, ww, hh]) => window.ART.show(f, ww, hh), [j.file, w, h]);
     const png = await page.locator('#stage > svg').screenshot({ omitBackground: j.alpha, type: 'png' });
-    const url = await page.evaluate(([b64, q]) => window.ART.toWebp(b64, q), [png.toString('base64'), j.alpha ? 0.9 : 0.86]);
+    const jpeg = j.file.endsWith('.jpg');
+    const url = await page.evaluate(([b64, q, t]) => window.ART.toWebp(b64, q, t), [png.toString('base64'), jpeg ? 0.88 : j.alpha ? 0.9 : 0.86, jpeg ? 'image/jpeg' : 'image/webp']);
     const out = resolve(root, 'public', j.file);
     await mkdir(dirname(out), { recursive: true });
     await writeFile(out, Buffer.from(url.split(',')[1], 'base64'));

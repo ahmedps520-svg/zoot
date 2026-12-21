@@ -469,6 +469,43 @@ function labelArt() {
     <text x="0" y="46" font-family="${LATIN}" font-size="15" text-anchor="middle" fill="#fff" letter-spacing="3">DROP 001</text>`;
 }
 
+/** Share picture (og:image, 1200×630) and the welcome-email banner: two looks on the blue burst. */
+function shareArt() {
+  const L = (n) => lookConfig(LOOKS[n - 1]);
+  const id = uid('og');
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+    <defs>${stickerFilter(`${id}s`, { edge: 6, dx: 10, dy: 12 })}${popFilter(`${id}p`, { dx: 8, dy: 10 })}
+      <pattern id="${id}d" patternUnits="userSpaceOnUse" width="26" height="26"><circle cx="6.5" cy="6.5" r="4.2" fill="${SCENES.blue.dots}"/><circle cx="19.5" cy="19.5" r="4.2" fill="${SCENES.blue.dots}"/></pattern></defs>
+    <rect width="1200" height="630" fill="${POP.blue}"/>
+    <rect width="1200" height="630" fill="url(#${id}d)" opacity=".55"/>
+    ${halftone(300, 330, 260, '#0B2BB8', { step: 16, max: 6, opacity: 0.7 })}
+    ${burst(880, 330, 340, { fill: POP.yellow, points: 18, inner: 0.78, sw: 7 })}
+    <g filter="url(#${id}s)">
+      <g transform="translate(612 58) rotate(-5) scale(.71)">${outfitArt(L(1))}</g>
+      <g transform="translate(872 40) rotate(5) scale(.71)">${outfitArt(L(4))}</g>
+    </g>
+    <g filter="url(#${id}p)" style="--zl-fill:${POP.yellow};--zl-edge:${INK};--zl-shadow:${POP.magenta}"><use href="#zooot-logo" x="58" y="92" width="470" height="217"/></g>
+    ${popText('امسك شروالك مزبوووط', { x: 293, y: 402, size: 58, fill: '#fff' })}
+    <g transform="translate(293 486) rotate(-3)">
+      <rect x="-176" y="-34" width="352" height="64" rx="10" fill="${INK}" transform="translate(7 8)"/>
+      <rect x="-176" y="-34" width="352" height="64" rx="10" fill="${POP.magenta}" stroke="${INK}" stroke-width="5"/>
+      <text x="0" y="12" font-family="${LATIN}" font-size="30" text-anchor="middle" fill="#fff" letter-spacing="1" direction="ltr">WEAR THE MOOD.</text>
+    </g>
+    <text x="293" y="584" font-family="${LATIN}" font-size="22" text-anchor="middle" fill="#fff" letter-spacing="3" direction="ltr">ZOOOT.SHOP · DROP 001</text>
+    ${sparkle(560, 90, 26, POP.yellow)}${sparkle(1150, 560, 22, '#fff')}${sparkle(48, 560, 18, POP.yellow)}${star(560, 560, 20, { fill: POP.magenta })}
+  </svg>`;
+}
+
+/** Pictures for emails (JPEG): the share/welcome banner and the 56×70 product thumbnails (3× size). */
+export function emailScenes() {
+  const out = [{ file: 'og-image.jpg', w: 1200, h: 630, svg: shareArt() }];
+  for (const p of productScenes()) {
+    const m = p.file.match(/^img\/products\/((?:set|hoodie|sirwal)-[a-z0-9-]+?)\.webp$/);
+    if (m && !m[1].endsWith('-b')) out.push({ file: `email/p/${m[1]}.jpg`, w: 168, h: 210, svg: p.svg });
+  }
+  return out;
+}
+
 export function campaignScenes() {
   const L = (n) => lookConfig(LOOKS[n - 1]);
   const souq = colorwayConfig(COLORWAYS[0]);

@@ -10,7 +10,9 @@ HTTPS" is a repo setting (Settings → Pages) only the owner can tick — until 
 - Storefront: `*.html` + `src/js/` (checkout is its own page: `checkout.html` + `pages/checkout.js` + `styles/checkout.css`,
   no Lenis/loader there; newsletter, live catalogue in `core/store.js`, tracking in `pages/track.js`)
 - No photos or AI images (owner's request, 2026-12-20): garments, prints, fabrics are drawn in code in
-  `src/js/components/art.js`; product pictures in `public/img/` are rendered from it with `node scripts/make-art.mjs`.
+  `src/js/components/art.js`; product pictures in `public/img/`, the share/welcome-email picture `public/og-image.jpg` and the email thumbnails
+  `public/email/p/*.jpg` are rendered from it with `node scripts/make-art.mjs` (after redrawing email pictures, bump
+  `IMG_V` in `_shared/email-templates.js` and `?v=` on og:image in `partials/head.html` so inbox/app caches refetch).
   The founders' "who's behind the ZOOOTA" reveal was removed; only the footer credit line names them.
 - Owner dashboard (PWA): `admin/` + `src/admin/`
 - Courier app (PWA): `courier/` + `src/courier/`
