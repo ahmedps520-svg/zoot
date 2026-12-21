@@ -14,6 +14,14 @@ HTTPS" is a repo setting (Settings → Pages) only the owner can tick — until 
   `public/email/p/*.jpg` are rendered from it with `node scripts/make-art.mjs` (after redrawing email pictures, bump
   `IMG_V` in `_shared/email-templates.js` and `?v=` on og:image in `partials/head.html` so inbox/app caches refetch).
   The founders' "who's behind the ZOOOTA" reveal was removed; only the footer credit line names them.
+- Exception (owner, 2026-12-21): the owner's own product photos in `public/img/products/photos/` for hoodie S06 and
+  the full-stop / earth-black sirwals (`PHOTO_HOODIES` and `photo: true` on `COLORWAYS` in `src/js/data.js`); their
+  email thumbnails are rendered from the photos.
+- No sets (owner, 2026-12-21): 12 products, hoodies and sirwals sold separately. `LOOKS` stay only as styling data for
+  the story page and drawings; `set-*` rows are `active = false` in the live DB; an old set link opens that look's
+  hoodie and old set lines are dropped from bags.
+- The store isn't live yet: checkout shows a "demo store" notice (on unless `settings.public.demo_notice === false`,
+  dashboard → Settings → Store page switch).
 - Owner dashboard (PWA): `admin/` + `src/admin/`
 - Courier app (PWA): `courier/` + `src/courier/`
 - Backend switch: `src/js/backend/config.js` — **live**: defaults to the ZOOOT Supabase project (public URL +
@@ -37,7 +45,7 @@ checkout and the email footer (`SUPPORT_EMAIL` in `supabase/functions/_shared/em
 
 ## Supabase (project ref `ffwjxvrporoittxrllru`) — live since 2026-10-23
 
-- Schema = `supabase/migrations/*.sql` + `supabase/seed.sql` (20 products). On the live project they were applied in
+- Schema = `supabase/migrations/*.sql` + `supabase/seed.sql` (12 products). On the live project they were applied in
   pieces through the Supabase connector: statements like `drop ... if exists` and `delete` wait for the owner's
   confirmation and time out after 60 s, so on a fresh object leave them out, and remove data as the owner via the
   REST API (RLS lets admins delete) instead of `delete` through the connector.

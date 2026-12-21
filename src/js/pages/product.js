@@ -13,7 +13,9 @@ import { publicApi } from '../backend/public.js';
 import { ratingLine, renderProductReviews } from '../components/reviews.js';
 
 const params = new URLSearchParams(location.search);
-let product = productById(params.get('id')) || productById('hoodie-01');
+// Sets are no longer sold: an old set link opens that look's hoodie.
+const oldSet = byId(LOOKS, `L${(params.get('id') || '').match(/^set-(\d\d)$/)?.[1]}`);
+let product = productById(params.get('id')) || (oldSet && productById(`hoodie-${oldSet.statement.slice(1)}`)) || productById('hoodie-01');
 let state = {};
 let outfit = null;
 let galleryIndex = 0;
@@ -44,7 +46,7 @@ function galleryItems() {
     const st = byId(STATEMENTS, p.ref);
     const black = state.hoodie === '#151515';
     const items = [
-      { kind: 'img', src: st.back, alt: L(`رسم ظهر هودي «${st.quote.ar}»`, `Drawing of the back of the “${st.quote.en}” hoodie`), label: L('الظهر', 'Back') },
+      { kind: 'img', src: st.back, alt: st.photo ? L(`صورة هودي «${st.quote.ar}»`, `Photo of the “${st.quote.en}” hoodie`) : L(`رسم ظهر هودي «${st.quote.ar}»`, `Drawing of the back of the “${st.quote.en}” hoodie`), label: L('الظهر', 'Back') },
       { kind: 'art', src: st.art, alt: L('الطباعة من قريب', 'Print close-up'), label: L('الطباعة', 'Print') },
       { kind: 'outfit', label: L('معاينة حيّة', 'Live preview') },
     ];
@@ -61,7 +63,7 @@ function galleryItems() {
   }
   const cw = byId(COLORWAYS, p.ref);
   return [
-    { kind: 'img', src: cw.img, alt: L(`رسم ظهر شروال ${cw.ar}`, `Drawing of the ${cw.en} sirwal, back`), label: L('الظهر', 'Back') },
+    { kind: 'img', src: cw.img, alt: cw.photo ? L(`صورة شروال ${cw.ar} من الخلف`, `Photo of the ${cw.en} sirwal, back`) : L(`رسم ظهر شروال ${cw.ar}`, `Drawing of the ${cw.en} sirwal, back`), label: L('الظهر', 'Back') },
     { kind: 'img', src: cw.detail, alt: L('«زوووط» الكبيرة من قريب', 'The big «ZOOOT» up close'), label: L('من قريب', 'Close-up') },
     { kind: 'outfit', label: L('معاينة حيّة', 'Live preview'), zoom: 'sirwal' },
   ];
@@ -396,11 +398,13 @@ function renderAnatomySection() {
 
 function renderRelated() {
   const p = product;
-  let pool;
-  if (p.type === 'hoodie') pool = ['sirwal-souq-pop', 'set-01', 'hoodie-' + String(((Number(p.id.slice(-2)) % 6) + 1)).padStart(2, '0'), 'sirwal-late-night'];
-  else if (p.type === 'sirwal') pool = ['hoodie-01', 'hoodie-03', 'set-01', 'hoodie-05'];
-  else pool = ['hoodie-01', 'hoodie-04', 'sirwal-' + byId(LOOKS, p.ref).colorway, 'set-' + String((Number(p.id.slice(-2)) % 8) + 1).padStart(2, '0')];
-  const items = [...new Set(pool)].filter((id) => id !== p.id).map(productById).filter(Boolean).slice(0, 4);
+  // First the piece designed as its pair (hoodie S0n ↔ sirwal B0n), then a mix of both kinds.
+  const other = p.type === 'hoodie' ? 'sirwal' : 'hoodie';
+  const same = PRODUCTS.filter((x) => x.type === p.type);
+  const partners = PRODUCTS.filter((x) => x.type === other);
+  const i = Math.max(0, same.indexOf(p));
+  const pool = [partners[i], same[(i + 1) % same.length], partners[(i + 2) % partners.length], same[(i + 3) % same.length], partners[(i + 4) % partners.length]];
+  const items = [...new Set(pool)].filter((x) => x && x.id !== p.id && !x.hidden).slice(0, 4);
   const host = $('[data-related]');
   host.innerHTML = items.map((x) => productCard(x)).join('');
 }

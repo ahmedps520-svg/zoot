@@ -8,7 +8,7 @@
  * Every function returns an SVG string. Pages that draw the sirwal or the hoodie
  * mini-label must include the #zooot-logo sprite (partials/sprite-logo.html).
  */
-import { byId, COLORWAYS, FABRICS, LOOKS, STATEMENTS } from '../data.js';
+import { byId, COLORWAYS, FABRICS, LOOKS, PRODUCTS, STATEMENTS } from '../data.js';
 
 export const INK = '#0D0D0D';
 const POP = { yellow: '#FFD21F', blue: '#1F4BFF', magenta: '#E5197F', cyan: '#22D3EE', orange: '#F26B21', purple: '#4B1E8C', lime: '#B8F23A', white: '#FFFFFF', cream: '#F2EBDF', red: '#E02B2B' };
@@ -496,12 +496,19 @@ function shareArt() {
   </svg>`;
 }
 
-/** Pictures for emails (JPEG): the share/welcome banner and the 56×70 product thumbnails (3× size). */
+/**
+ * Pictures for emails (JPEG): the share/welcome banner and the 56×70 product thumbnails (3× size) of the
+ * products on sale — from the owner's photo where the product has one, else from the drawing.
+ */
 export function emailScenes() {
   const out = [{ file: 'og-image.jpg', w: 1200, h: 630, svg: shareArt() }];
-  for (const p of productScenes()) {
-    const m = p.file.match(/^img\/products\/((?:set|hoodie|sirwal)-[a-z0-9-]+?)\.webp$/);
-    if (m && !m[1].endsWith('-b')) out.push({ file: `email/p/${m[1]}.jpg`, w: 168, h: 210, svg: p.svg });
+  const drawn = new Map(productScenes().map((s) => [s.file, s.svg]));
+  for (const p of PRODUCTS) {
+    const src = p.imgs[0];
+    const svg = src.startsWith('img/products/photos/')
+      ? `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 800 1000" width="800" height="1000"><image href="/${src}" width="800" height="1000" preserveAspectRatio="xMidYMid slice"/></svg>`
+      : drawn.get(src);
+    if (svg) out.push({ file: `email/p/${p.id}.jpg`, w: 168, h: 210, svg });
   }
   return out;
 }

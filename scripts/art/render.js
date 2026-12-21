@@ -16,6 +16,14 @@ window.ART = {
     const stage = document.getElementById('stage');
     stage.innerHTML = job.svg;
     const svg = stage.querySelector('svg');
+    // Photos placed in a drawing (email thumbnails) must be loaded before the screenshot.
+    await Promise.all(
+      [...svg.querySelectorAll('image')].map((im) => {
+        const pic = new Image();
+        pic.src = im.getAttribute('href');
+        return pic.decode().catch(() => {});
+      }),
+    );
     svg.setAttribute('width', outW);
     svg.setAttribute('height', outH);
     await document.fonts.ready;

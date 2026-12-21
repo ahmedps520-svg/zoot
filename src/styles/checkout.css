@@ -1145,3 +1145,56 @@ html[dir='rtl'] .cx-details dd[dir='ltr'] {
 .cx-body .co-map-status:empty {
   display: none;
 }
+
+/* ------------------------------------------------------- demo store notes */
+.cx-demo {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  background: #fff4c2;
+  box-shadow: 4px 4px 0 var(--ink);
+  color: var(--ink);
+}
+.cx-demo[hidden],
+.cx-demo-line[hidden] {
+  display: none;
+}
+.cx-demo strong {
+  display: block;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.cx-demo p {
+  margin: 3px 0 0;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: #3a352f;
+}
+.cx-demo-tag {
+  flex: none;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--yellow);
+  font-family: var(--f-latin-black);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  line-height: 1.6;
+  direction: ltr;
+}
+.cx-demo-line {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: -14px 0 -18px;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+}
+.cx-done .cx-demo {
+  margin-bottom: 4px;
+}

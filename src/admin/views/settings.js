@@ -123,6 +123,7 @@ export default {
               <label class="switch"><input type="checkbox" name="gift_on" ${pub.gift_on === false || String(pub.gift_on) === 'false' ? '' : 'checked'}>${esc(L('خيار «هذا الطلب هدية» في الدفع', '“This order is a gift” at checkout'))}</label>
               <label class="f"><span>${esc(L('سعر تغليف الهدية (ر.س، 0 = مجاني)', 'Gift wrap price (SAR, 0 = free)'))}</span><input name="gift_wrap_fee" type="number" min="0" step="1" value="${esc(pub.gift_wrap_fee ?? 0)}"></label>
             </div>
+            <label class="switch"><input type="checkbox" name="demo_notice" ${pub.demo_notice === false ? '' : 'checked'}>${esc(L('تنبيه «متجر تجريبي» في صفحة الدفع (طفّه لما تبدأ البيع فعليًا)', '“Demo store” notice at checkout (switch it off when you really start selling)'))}</label>
             <label class="switch"><input type="checkbox" name="whatsapp_button" ${pub.whatsapp_button === false ? '' : 'checked'}>${esc(L('زر واتساب العائم في كل الصفحات (يحتاج رقم واتساب المتجر)', 'Floating WhatsApp button on every page (needs the store WhatsApp number)'))}</label>
             <div class="row"><button class="b b-primary" type="submit">${icon('check')}${esc(L('حفظ', 'Save'))}</button><a class="b b-ghost" href="../help.html" target="_blank" rel="noopener">${icon('out')}${esc(L('شوف صفحة السياسات', 'View the policies page'))}</a></div>
           </form>
@@ -274,6 +275,7 @@ export default {
           gift_on: Boolean(d.gift_on),
           gift_wrap_fee: Math.max(0, Math.round((Number(d.gift_wrap_fee) || 0) * 100) / 100),
           whatsapp_button: Boolean(d.whatsapp_button),
+          demo_notice: Boolean(d.demo_notice),
         };
         if (value.sbc_url && !/^https:\/\//i.test(value.sbc_url)) return bad(new Error(L('رابط التوثيق لازم يبدأ بـ https://', 'The verification link must start with https://')));
       } else {

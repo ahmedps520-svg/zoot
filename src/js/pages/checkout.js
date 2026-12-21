@@ -495,10 +495,17 @@ function initCheckoutPage() {
     const first = c.name.split(/\s+/)[0];
     $('[data-order-no]').textContent = order.no;
     $('[data-done-title]').textContent = T(`شكرًا يا ${first}!`, `Thank you, ${first}!`);
-    $('[data-done-status]').textContent = unpaid ? T('طلبك محفوظ — باقي الدفع', 'Your order is saved — payment pending') : T('طلبك تأكّد ✦', 'Your order is confirmed ✦');
-    $('[data-done-next]').textContent = unpaid
-      ? T('تقدر تدفع أي وقت من صفحة تتبّع الطلب، ونبدأ نجهّزه أول ما يوصلنا الدفع.', 'Pay any time from the order’s tracking page — we start preparing it as soon as it’s paid.')
-      : T('بدأنا نجهّزه. تابعه مباشر خطوة بخطوة — محفوظ على هذا الجهاز في «طلباتي»، وبنتواصل معك على جوالك قبل التوصيل.', 'We’re getting it ready. Follow it live, step by step — it’s saved on this device under “My orders”, and we’ll call your mobile before delivery.');
+    const demo = storeSettings.demo_notice !== false;
+    $('[data-done-status]').textContent = demo
+      ? T('طلبك التجريبي انحفظ ✦', 'Your demo order is saved ✦')
+      : unpaid
+        ? T('طلبك محفوظ — باقي الدفع', 'Your order is saved — payment pending')
+        : T('طلبك تأكّد ✦', 'Your order is confirmed ✦');
+    $('[data-done-next]').textContent = demo
+      ? T('تقدر تشوف صفحة التتبّع المباشر وكيف بتشتغل — محفوظ على هذا الجهاز في «طلباتي».', 'You can open the live tracking page to see how it works — it’s saved on this device under “My orders”.')
+      : unpaid
+        ? T('تقدر تدفع أي وقت من صفحة تتبّع الطلب، ونبدأ نجهّزه أول ما يوصلنا الدفع.', 'Pay any time from the order’s tracking page — we start preparing it as soon as it’s paid.')
+        : T('بدأنا نجهّزه. تابعه مباشر خطوة بخطوة — محفوظ على هذا الجهاز في «طلباتي»، وبنتواصل معك على جوالك قبل التوصيل.', 'We’re getting it ready. Follow it live, step by step — it’s saved on this device under “My orders”, and we’ll call your mobile before delivery.');
     $('[data-track-link]').href = `track.html?order=${encodeURIComponent(order.no)}`;
     const wa = $('[data-whatsapp-link]');
     wa.hidden = !CONFIG.whatsapp;
@@ -534,9 +541,13 @@ function initCheckoutPage() {
     }
     renderSummary();
   };
+  // "Demo store" notes: on until the owner switches them off (dashboard → Settings → Store page).
+  const paintDemo = () => document.querySelectorAll('[data-demo-note]').forEach((el) => (el.hidden = storeSettings.demo_notice === false));
+  paintDemo();
   window.addEventListener('cart:change', refresh);
   window.addEventListener('catalog:change', () => {
     if (step === 'form') renderPay(), paintGift();
+    paintDemo();
     refresh();
   });
   window.addEventListener('coupon:change', () => {

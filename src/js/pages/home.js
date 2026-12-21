@@ -5,9 +5,9 @@ import { InertiaPlugin } from 'gsap/InertiaPlugin';
 import { finePointer, gsap, reduceMotion, ScrollTrigger } from '../core/motion.js';
 import { $, $$, esc } from '../core/ui.js';
 import { formatPrice, t, ui } from '../core/i18n.js';
-import { byId, COLORWAYS, LOOKS, PRODUCTS, STATEMENTS } from '../data.js';
+import { byId, COLORWAYS, PRODUCTS, STATEMENTS } from '../data.js';
 import { createGauge } from '../components/gauge.js';
-import { bindQuickAdd, productCard } from '../components/productCard.js';
+import { bindQuickAdd, productCard, productCode, TYPE_LABEL } from '../components/productCard.js';
 
 gsap.registerPlugin(Draggable, InertiaPlugin);
 
@@ -211,32 +211,41 @@ function setupLooks() {
   const viewport = $('[data-looks-viewport]', root);
   const bar = $('[data-looks-progress]', root);
 
+  // Hoodie S0n next to sirwal B0n (they were designed as pairs); each one is sold on its own.
+  const pieces = () => {
+    const hoodies = PRODUCTS.filter((p) => p.type === 'hoodie' && !p.hidden);
+    const sirwals = PRODUCTS.filter((p) => p.type === 'sirwal' && !p.hidden);
+    return Array.from({ length: Math.max(hoodies.length, sirwals.length) }, (_, i) => [hoodies[i], sirwals[i]]).flat().filter(Boolean);
+  };
   const render = () => {
+    const list = pieces();
+    const count = (type) => list.filter((p) => p.type === type).length;
     track.innerHTML =
-      LOOKS.map((l) => {
-        const p = PRODUCTS.find((x) => x.ref === l.id);
-        return `
+      list
+        .map(
+          (p) => `
         <article class="look-card">
           <a class="look-media" href="product.html?id=${p.id}" data-cursor="شوفها" data-cursor-en="VIEW">
-            <img src="${l.imgs[0]}" alt="${esc(t({ ar: `إطلالة ${l.ar}`, en: `${l.en} look` }))}" loading="lazy" decoding="async" draggable="false">
-            <span class="look-num">${l.n}</span>
+            <img src="${p.imgs[0]}" alt="${esc(t(p.name))}" loading="lazy" decoding="async" draggable="false">
+            <span class="look-num">${productCode(p)}</span>
           </a>
-          <div class="look-names"><h3 class="look-name">${esc(t({ ar: l.ar, en: l.en }))}</h3><span class="look-en">${esc(l.en.toUpperCase())}</span></div>
+          <div class="look-names"><h3 class="look-name">${esc(t(p.name))}</h3><span class="look-en">${esc(t(TYPE_LABEL[p.type]))}</span></div>
           <div class="look-recipe">
-            <span>${esc(t({ ar: 'الهودي', en: 'Hoodie' }))}</span><span class="sw-strip"><i style="--c:${l.hoodie}"></i></span>
-            <span>${esc(t({ ar: 'الطباعة', en: 'Print' }))}</span><span class="sw-strip">${l.print.map((c) => `<i style="--c:${c}"></i>`).join('')}</span>
-            <span>${esc(t({ ar: 'الشروال', en: 'Sirwal' }))}</span><span class="sw-strip">${l.sirwal.map((c) => `<i style="--c:${c}"></i>`).join('')}</span>
+            <span>${esc(t({ ar: 'الألوان', en: 'Colours' }))}</span><span class="sw-strip">${p.swatches.map((c) => `<i style="--c:${c}"></i>`).join('')}</span>
           </div>
-          <div class="look-foot"><span class="look-price">${formatPrice(p.price)}</span><a class="btn btn--sm" href="product.html?id=${p.id}"><span>${esc(ui('shopLook'))}</span></a></div>
-        </article>`;
-      }).join('') +
-      `<a class="look-cta-card" href="shop.html"><span class="kicker kicker--ink">DROP 001</span><strong>${esc(t({ ar: '8 إطلالات · 6 عبارات · 6 شراويل', en: '8 looks · 6 statements · 6 sirwals' }))}</strong><span class="link-arrow"><span>${esc(t({ ar: 'المتجر كامل', en: 'The full shop' }))}</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></span></a>`;
+          <div class="look-foot"><span class="look-price">${formatPrice(p.price)}</span><a class="btn btn--sm" href="product.html?id=${p.id}"><span>${esc(t({ ar: 'شوف القطعة', en: 'View piece' }))}</span></a></div>
+        </article>`,
+        )
+        .join('') +
+      `<a class="look-cta-card" href="shop.html"><span class="kicker kicker--ink">DROP 001</span><strong>${esc(t({ ar: `${count('hoodie')} هوديز · ${count('sirwal')} شراويل`, en: `${count('hoodie')} hoodies · ${count('sirwal')} sirwals` }))}</strong><span class="link-arrow"><span>${esc(t({ ar: 'المتجر كامل', en: 'The full shop' }))}</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></span></a>`;
   };
   render();
-  window.addEventListener('langchange', () => {
+  const rerender = () => {
     render();
     ScrollTrigger.refresh();
-  });
+  };
+  window.addEventListener('langchange', rerender);
+  window.addEventListener('catalog:change', rerender);
 
   const mm = gsap.matchMedia();
   mm.add('(min-width: 861px) and (prefers-reduced-motion: no-preference)', () => {
@@ -261,11 +270,10 @@ function setupLooks() {
 
 /* ------------------------------------------------------------ shop drop */
 const CATS = [
-  { type: 'set', name: { ar: 'الأطقم', en: 'Look sets' }, sub: { ar: 'هودي + شروال', en: 'Hoodie + sirwal' }, img: () => LOOKS[0].imgs[0] },
   { type: 'hoodie', name: { ar: 'الهوديز', en: 'Hoodies' }, sub: { ar: 'عبارة على الظهر', en: 'A statement on the back' }, img: () => STATEMENTS[0].back },
   { type: 'sirwal', name: { ar: 'الشراويل', en: 'Sirwals' }, sub: { ar: 'أقمشة السوق', en: 'Souq fabrics' }, img: () => COLORWAYS[0].img },
 ];
-const PICKS = ['hoodie-01', 'set-01', 'sirwal-souq-pop', 'hoodie-03', 'set-02', 'hoodie-05', 'sirwal-late-night', 'set-06'];
+const PICKS = ['hoodie-06', 'sirwal-full-stop', 'hoodie-01', 'sirwal-earth-black', 'hoodie-03', 'sirwal-souq-pop', 'hoodie-05', 'sirwal-late-night'];
 
 function setupDrop() {
   const cats = $('[data-drop-cats]');

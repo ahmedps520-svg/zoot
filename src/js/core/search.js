@@ -94,7 +94,6 @@ function renderResults() {
       ${rec.length ? `<p class="srch-h">${esc(L('بحثت عنها قبل', 'Recent searches'))}</p><div class="srch-chips">${rec.map((r) => `<button type="button" class="srch-chip" data-search-try="${esc(r)}">${esc(r)}</button>`).join('')}</div>` : ''}
       <p class="srch-h">${esc(L('الأكثر بحثًا', 'Popular'))}</p>
       <div class="srch-chips">${[
-        [L('أطقم', 'Sets'), 'shop.html?type=set'],
         [L('هوديز', 'Hoodies'), 'shop.html?type=hoodie'],
         [L('شراويل', 'Sirwals'), 'shop.html?type=sirwal'],
       ]

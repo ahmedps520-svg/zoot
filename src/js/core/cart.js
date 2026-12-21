@@ -16,8 +16,8 @@ const read = () => {
   }
 };
 
-// The old made-to-order "custom-set" is no longer sold: drop any left in an old bag.
-const sellable = (l) => l && l.pid !== 'custom-set';
+// Sets (and the old made-to-order "custom-set") are no longer sold: drop any left in an old bag.
+const sellable = (l) => l && l.pid !== 'custom-set' && !/^set-/.test(l.pid);
 // Product pictures are redrawn from time to time: older bags keep the current one.
 const fresh = (l) => {
   const img = productById(l.pid)?.imgs?.[0];
