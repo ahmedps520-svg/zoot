@@ -1,4 +1,4 @@
-import"./config-Cj7qAl_V.js";import{b as c}from"./main-BLeM2inq.js";import{t as p,u as d,r as i,v as o,$ as n,n as s,k as r}from"./ui-M4PrR1-S.js";import{C as m,c as $,L as g,F as h,S as u}from"./data-B28oMJKX.js";import{r as w}from"./hotspots-D608mGxW.js";const e=(a,t)=>r({ar:a,en:t});function l(){n("[data-cw-grid]").innerHTML=m.map(a=>`
+import"./config-Cj7qAl_V.js";import{b as c}from"./main-Dnp0yLCB.js";import{t as p,u as d,r as i,v as o,$ as n,n as s,k as r}from"./ui-DwGQrNo2.js";import{c as m,d as $,L as g,F as h,e as u}from"./data-F06JlnNi.js";import{r as w}from"./hotspots-Di6YyB37.js";const e=(a,t)=>r({ar:a,en:t});function l(){n("[data-cw-grid]").innerHTML=m.map(a=>`
     <a class="cw-card" href="product.html?id=sirwal-${a.id}" data-cursor="شوفه" data-cursor-en="VIEW">
       <span class="cw-media"><img src="${a.detail}" alt="${s(e(`رسم شروال ${a.ar} من الخلف`,`Drawing of the ${a.en} sirwal from behind`))}" loading="lazy"></span>
       <span class="cw-info"><strong>${s(e(a.ar,a.en))}</strong><small>${s(r(a.note))}</small></span>
