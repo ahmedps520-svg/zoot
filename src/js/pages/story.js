@@ -3,7 +3,7 @@ import '../../styles/story.css';
 import { gsap, reduceMotion } from '../core/motion.js';
 import { $, esc, toast } from '../core/ui.js';
 import { t, ui } from '../core/i18n.js';
-import { COLORWAYS, FABRICS, LOOKS, PALETTE, STATEMENTS } from '../data.js';
+import { FABRICS, LOOKS, PALETTE, SHOP_COLORWAYS as COLORWAYS, SHOP_STATEMENTS as STATEMENTS } from '../data.js';
 import { renderAnatomy } from '../components/hotspots.js';
 
 const L = (ar, en) => t({ ar, en });

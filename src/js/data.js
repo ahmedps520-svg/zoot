@@ -37,7 +37,7 @@ export const COLORWAYS = [
   { id: 'souq-pop', ar: 'سوق بوب', en: 'Souq Pop', fill: '#FFD21F', edge: '#1F4BFF', shadow: '#E5197F', note: { ar: 'أصفر · حد أزرق · ظل ماجنتا', en: 'Yellow · blue edge · magenta shadow' }, fabric: 'souq-woven', img: 'img/products/sirwal-souq-pop.webp', detail: 'img/products/sirwal-souq-pop-b.webp' },
   { id: 'late-night', ar: 'آخر الليل', en: 'Late Night', fill: '#8FC3FF', edge: '#1F4BFF', shadow: '#0F1B4D', note: { ar: 'أزرق فاتح · حد أزرق', en: 'Light blue · blue edge' }, fabric: 'kilim-black-blue', img: 'img/products/sirwal-late-night.webp', detail: 'img/products/sirwal-late-night-b.webp' },
   { id: 'neon-heritage', ar: 'تراث نيون', en: 'Neon Heritage', fill: '#FFD21F', edge: '#4B1E8C', shadow: '#E5197F', note: { ar: 'أصفر · حد بنفسجي · ظل ماجنتا', en: 'Yellow · purple edge · magenta shadow' }, fabric: 'multi-stripe', img: 'img/products/sirwal-neon-heritage.webp', detail: 'img/products/sirwal-neon-heritage-b.webp' },
-  { id: 'desert-cloud', ar: 'سحابة الصحراء', en: 'Desert Cloud', fill: '#B9582B', edge: '#2A1810', shadow: '#4A2E1E', note: { ar: 'بني محمر · ظل بني داكن', en: 'Rust brown · dark brown shadow' }, fabric: 'bezli', img: 'img/products/sirwal-desert-cloud.webp', detail: 'img/products/sirwal-desert-cloud-b.webp' },
+  { id: 'desert-cloud', ar: 'سحابة الصحراء', en: 'Desert Cloud', fill: '#B9582B', edge: '#2A1810', shadow: '#4A2E1E', note: { ar: 'بني محمر · ظل بني داكن', en: 'Rust brown · dark brown shadow' }, fabric: 'bezli', img: 'img/products/photos/sirwal-desert-cloud.webp', detail: 'img/products/photos/sirwal-desert-cloud-b.webp', photo: true },
   { id: 'full-stop', ar: 'زوووط.', en: 'Full Stop', fill: '#E02B2B', edge: '#FFFFFF', shadow: '#151515', note: { ar: 'أحمر على قاعدة بيضاء', en: 'Red on a white base' }, fabric: 'tartan', img: 'img/products/photos/sirwal-full-stop.webp', detail: 'img/products/photos/sirwal-full-stop-b.webp', photo: true },
   { id: 'earth-black', ar: 'أسود ترابي', en: 'Earth Black', fill: '#FFFFFF', edge: '#151515', shadow: '#8A8A8A', note: { ar: 'أبيض · ظل رمادي', en: 'White · grey shadow' }, fabric: 'kilim-kahli', img: 'img/products/photos/sirwal-earth-black.webp', detail: 'img/products/photos/sirwal-earth-black-b.webp', photo: true },
 ];
@@ -128,11 +128,16 @@ export const LOOKS = [
 export const byId = (list, id) => list.find((x) => x.id === id);
 
 /**
- * Shop catalogue: 6 statement hoodies + 6 sirwal colourways, each sold on its own (no sets since 2026-12-21;
- * LOOKS stay as styling ideas for the story page and the drawings).
+ * What the shop sells (owner, 2026-12-21): 8 pieces, 4 hoodies + 4 sirwals, each sold on its own. The other
+ * statements/colourways stay as design data for the drawings and LOOKS. Listed in pairs: hoodie i goes with
+ * sirwal i ("complete the look", related pieces, the home scroller).
  */
+export const SHOP_STATEMENTS = ['S01', 'S02', 'S05', 'S06'].map((id) => byId(STATEMENTS, id));
+export const SHOP_COLORWAYS = ['souq-pop', 'full-stop', 'earth-black', 'desert-cloud'].map((id) => byId(COLORWAYS, id));
+
+/** Shop catalogue (no sets since 2026-12-21; LOOKS stay as styling ideas for the story page and the drawings). */
 export const PRODUCTS = [
-  ...STATEMENTS.map((s) => ({
+  ...SHOP_STATEMENTS.map((s) => ({
     id: `hoodie-${s.n}`,
     type: 'hoodie',
     ref: s.id,
@@ -142,7 +147,7 @@ export const PRODUCTS = [
     imgs: [s.back, s.art],
     swatches: s.colors,
   })),
-  ...COLORWAYS.map((c) => ({
+  ...SHOP_COLORWAYS.map((c) => ({
     id: `sirwal-${c.id}`,
     type: 'sirwal',
     ref: c.id,

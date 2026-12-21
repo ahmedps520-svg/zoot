@@ -16,8 +16,8 @@ const read = () => {
   }
 };
 
-// Sets (and the old made-to-order "custom-set") are no longer sold: drop any left in an old bag.
-const sellable = (l) => l && l.pid !== 'custom-set' && !/^set-/.test(l.pid);
+// Only pieces the shop still sells (old sets and retired pieces drop out of saved bags).
+const sellable = (l) => Boolean(l && productById(l.pid));
 // Product pictures are redrawn from time to time: older bags keep the current one.
 const fresh = (l) => {
   const img = productById(l.pid)?.imgs?.[0];

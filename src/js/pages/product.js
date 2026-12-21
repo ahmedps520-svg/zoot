@@ -3,7 +3,7 @@ import '../../styles/product.css';
 import { gsap, reduceMotion, ScrollTrigger, finePointer, lockScroll } from '../core/motion.js';
 import { $, $$, addToCart, esc, toast } from '../core/ui.js';
 import { formatPrice, getLang, t, UI, ui } from '../core/i18n.js';
-import { byId, COLORWAYS, CONFIG, FABRICS, LOOKS, PRODUCTS, productById, STATEMENTS } from '../data.js';
+import { byId, COLORWAYS, CONFIG, FABRICS, LOOKS, PRODUCTS, productById, SHOP_COLORWAYS, SHOP_STATEMENTS, STATEMENTS } from '../data.js';
 import { createOutfit, HOODIE_COLORS } from '../components/outfit.js';
 import { productCard, bindQuickAdd, productCode, TYPE_LABEL } from '../components/productCard.js';
 import { renderAnatomy } from '../components/hotspots.js';
@@ -15,7 +15,9 @@ import { ratingLine, renderProductReviews } from '../components/reviews.js';
 const params = new URLSearchParams(location.search);
 // Sets are no longer sold: an old set link opens that look's hoodie.
 const oldSet = byId(LOOKS, `L${(params.get('id') || '').match(/^set-(\d\d)$/)?.[1]}`);
-let product = productById(params.get('id')) || (oldSet && productById(`hoodie-${oldSet.statement.slice(1)}`)) || productById('hoodie-01');
+const wanted = params.get('id') || '';
+// An old set opens its hoodie; a piece the shop no longer sells opens the first piece of the same kind.
+let product = productById(wanted) || (oldSet && productById(`hoodie-${oldSet.statement.slice(1)}`)) || PRODUCTS.find((p) => wanted.startsWith(`${p.type}-`)) || PRODUCTS[0];
 let state = {};
 let outfit = null;
 let galleryIndex = 0;
@@ -158,7 +160,7 @@ const sizeButtons = (key, current) =>
     .join('')}</div>`;
 
 const statementButtons = (current, navigate) =>
-  `<div class="opt-group opt-group--statements" role="radiogroup" aria-label="${esc(ui('statement'))}">${STATEMENTS.map(
+  `<div class="opt-group opt-group--statements" role="radiogroup" aria-label="${esc(ui('statement'))}">${SHOP_STATEMENTS.map(
     (s) =>
       `<button type="button" class="st-opt" role="radio" aria-checked="${current === s.id}" ${navigate ? `data-nav-product="hoodie-${s.n}"` : `data-set="statement" data-value="${s.id}"`} title="${esc(`«${s.quote.ar}»`)}">
         <img src="${s.cut}" alt="" loading="lazy"><span class="num">S${s.n}</span>
@@ -309,7 +311,7 @@ function renderInfo() {
     options = `
       <div class="opt-block">
         <p class="opt-title"><span>01 · ${esc(ui('backLogo'))}</span><b>${esc(t({ ar: cw.ar, en: cw.en }))}</b></p>
-        <div class="opt-group" role="radiogroup" aria-label="${esc(ui('backLogo'))}">${COLORWAYS.map(
+        <div class="opt-group" role="radiogroup" aria-label="${esc(ui('backLogo'))}">${SHOP_COLORWAYS.map(
           (c) => `<button type="button" class="cw-opt" role="radio" aria-checked="${c.id === cw.id}" data-nav-product="sirwal-${c.id}" aria-label="${esc(t({ ar: c.ar, en: c.en }))}" style="--zl-fill:${c.fill};--zl-edge:${c.edge};--zl-shadow:${c.shadow}"><svg aria-hidden="true"><use href="#zooot-logo"/></svg></button>`,
         ).join('')}</div>
       </div>

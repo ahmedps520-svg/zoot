@@ -98,7 +98,7 @@ function renderResults() {
         [L('شراويل', 'Sirwals'), 'shop.html?type=sirwal'],
       ]
         .map(([label, href]) => `<a class="srch-chip" href="${href}">${esc(label)}</a>`)
-        .join('')}${['زوووط', 'سوق بوب', 'Late Night'].map((r) => `<button type="button" class="srch-chip" data-search-try="${esc(r)}">${esc(r)}</button>`).join('')}</div>`;
+        .join('')}${['زوووط', 'سوق بوب', 'سحابة الصحراء'].map((r) => `<button type="button" class="srch-chip" data-search-try="${esc(r)}">${esc(r)}</button>`).join('')}</div>`;
     return;
   }
   const hits = searchProducts(q);

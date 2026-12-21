@@ -15,9 +15,12 @@ HTTPS" is a repo setting (Settings → Pages) only the owner can tick — until 
   `IMG_V` in `_shared/email-templates.js` and `?v=` on og:image in `partials/head.html` so inbox/app caches refetch).
   The founders' "who's behind the ZOOOTA" reveal was removed; only the footer credit line names them.
 - Exception (owner, 2026-12-21): the owner's own product photos in `public/img/products/photos/` for hoodie S06 and
-  the full-stop / earth-black sirwals (`PHOTO_HOODIES` and `photo: true` on `COLORWAYS` in `src/js/data.js`); their
+  the full-stop / earth-black / desert-cloud sirwals (`PHOTO_HOODIES` and `photo: true` on `COLORWAYS` in `src/js/data.js`); their
   email thumbnails are rendered from the photos.
-- No sets (owner, 2026-12-21): 12 products, hoodies and sirwals sold separately. `LOOKS` stay only as styling data for
+- No sets, 8 products (owner, 2026-12-21): hoodies S01 S02 S05 S06 + sirwals souq-pop, full-stop, earth-black,
+  desert-cloud, sold separately (`SHOP_STATEMENTS` / `SHOP_COLORWAYS` in `data.js`, listed as pairs; the other
+  statements/colourways stay as design data; `hoodie-03`, `hoodie-04`, `sirwal-late-night`, `sirwal-neon-heritage`
+  are `active = false` in the live DB, old links open the first piece of the same kind). `LOOKS` stay only as styling data for
   the story page and drawings; `set-*` rows are `active = false` in the live DB; an old set link opens that look's
   hoodie and old set lines are dropped from bags.
 - The store isn't live yet: checkout shows a "demo store" notice (on unless `settings.public.demo_notice === false`,
@@ -45,7 +48,7 @@ checkout and the email footer (`SUPPORT_EMAIL` in `supabase/functions/_shared/em
 
 ## Supabase (project ref `ffwjxvrporoittxrllru`) — live since 2026-10-23
 
-- Schema = `supabase/migrations/*.sql` + `supabase/seed.sql` (12 products). On the live project they were applied in
+- Schema = `supabase/migrations/*.sql` + `supabase/seed.sql` (8 products). On the live project they were applied in
   pieces through the Supabase connector: statements like `drop ... if exists` and `delete` wait for the owner's
   confirmation and time out after 60 s, so on a fresh object leave them out, and remove data as the owner via the
   REST API (RLS lets admins delete) instead of `delete` through the connector.

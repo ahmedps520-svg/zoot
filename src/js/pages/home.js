@@ -5,7 +5,7 @@ import { InertiaPlugin } from 'gsap/InertiaPlugin';
 import { finePointer, gsap, reduceMotion, ScrollTrigger } from '../core/motion.js';
 import { $, $$, esc } from '../core/ui.js';
 import { formatPrice, t, ui } from '../core/i18n.js';
-import { byId, COLORWAYS, PRODUCTS, STATEMENTS } from '../data.js';
+import { byId, COLORWAYS, PRODUCTS, SHOP_STATEMENTS as STATEMENTS } from '../data.js';
 import { createGauge } from '../components/gauge.js';
 import { bindQuickAdd, productCard, productCode, TYPE_LABEL } from '../components/productCard.js';
 
@@ -165,7 +165,7 @@ function setupStatements() {
 }
 
 /* ------------------------------------------------------------------ mood */
-const MOOD_ORDER = ['S05', 'S04', 'S03', 'S02', 'S06', 'S01'];
+const MOOD_ORDER = ['S05', 'S02', 'S06', 'S01'];
 
 function setupMood() {
   const root = $('[data-mood]');
@@ -273,7 +273,7 @@ const CATS = [
   { type: 'hoodie', name: { ar: 'الهوديز', en: 'Hoodies' }, sub: { ar: 'عبارة على الظهر', en: 'A statement on the back' }, img: () => STATEMENTS[0].back },
   { type: 'sirwal', name: { ar: 'الشراويل', en: 'Sirwals' }, sub: { ar: 'أقمشة السوق', en: 'Souq fabrics' }, img: () => COLORWAYS[0].img },
 ];
-const PICKS = ['hoodie-06', 'sirwal-full-stop', 'hoodie-01', 'sirwal-earth-black', 'hoodie-03', 'sirwal-souq-pop', 'hoodie-05', 'sirwal-late-night'];
+const PICKS = ['hoodie-06', 'sirwal-desert-cloud', 'hoodie-01', 'sirwal-full-stop', 'hoodie-02', 'sirwal-earth-black', 'hoodie-05', 'sirwal-souq-pop'];
 
 function setupDrop() {
   const cats = $('[data-drop-cats]');
