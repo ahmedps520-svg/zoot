@@ -154,7 +154,7 @@ export default {
           <section class="card" style="display:grid;gap:10px">
             <div class="card-h" style="margin:0"><h2>${esc(L('الربط', 'Connections'))}</h2></div>
             <div class="spread"><span>${esc(L('قاعدة البيانات', 'Database'))}</span>${demo ? `<span class="badge" style="--c:var(--warn)"><i></i>${esc(L('تجريبي (هذا المتصفح)', 'Demo (this browser)'))}</span>` : `<span class="badge" style="--c:var(--ok)"><i></i>Supabase · LIVE</span>`}</div>
-            <div class="spread"><span>${esc(L('الإيميلات', 'Emails'))} (Resend)</span><span data-resend class="muted">…</span></div>
+            <div class="spread"><span>${esc(L('الإيميلات', 'Emails'))} (Brevo)</span><span data-resend class="muted">…</span></div>
             <div class="spread"><span>${esc(L('تنبيهات الجوال', 'Phone push'))}</span><span data-pushstate class="muted">…</span></div>
             ${
               demo
@@ -220,7 +220,7 @@ export default {
       resendEl.outerHTML = demo
         ? `<span class="badge" style="--c:var(--blue)"><i></i>${esc(L('معاينة فقط', 'Preview only'))}</span>`
         : p?.resend
-          ? `<span class="badge" style="--c:var(--ok)"><i></i>${esc(p.from || 'Resend')}</span>`
+          ? `<span class="badge" style="--c:var(--ok)"><i></i>${esc(p.from || 'Brevo')}</span>`
           : `<span class="badge" style="--c:var(--bad)"><i></i>${esc(p?.missing ? L('الدالة غير منشورة', 'Function not deployed') : L('المفتاح ناقص', 'API key missing'))}</span>`;
       pushEl.outerHTML =
         !demo && p?.push && VAPID_PUBLIC_KEY

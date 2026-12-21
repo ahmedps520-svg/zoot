@@ -1,7 +1,7 @@
 // Owner-only email actions from the dashboard: status updates, personal
 // messages, newsletter campaigns and a configuration check.
 import { callerClient, corsHeaders, getSettings, json, loadOrder, serviceClient, SITE_URL, socials } from '../_shared/env.ts';
-import { resendConfigured, sendBatch, sendMail } from '../_shared/mail.ts';
+import { mailConfigured, mailFrom, mailProvider, sendBatch, sendMail } from '../_shared/mail.ts';
 import { campaignEmail, customMessageEmail, statusUpdateEmail } from '../_shared/email-templates.js';
 
 Deno.serve(async (req) => {
@@ -31,8 +31,9 @@ Deno.serve(async (req) => {
     case 'ping':
       if (!isAdmin) return json({ error: 'forbidden' }, 403);
       return json({
-        resend: resendConfigured(),
-        from: Deno.env.get('MAIL_FROM') ?? 'ZOOOT <onboarding@resend.dev>',
+        resend: mailConfigured(), // "an email provider is connected" (name kept for older dashboards)
+        provider: mailProvider(),
+        from: mailFrom(),
         push: Boolean(Deno.env.get('VAPID_PRIVATE_KEY')),
       });
 

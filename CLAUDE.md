@@ -26,7 +26,7 @@ Commands: `npm run dev`, `npm run build`, `npm run seed:sql`, `PGHOST=… PGUSER
 ## The owner doesn't use a terminal or read docs
 
 Explain things in chat in plain steps. Never ask for passwords, API keys or tokens in chat: the owner types those
-into Supabase / GitHub / Resend settings pages themselves.
+into Supabase / GitHub / Brevo settings pages themselves.
 
 Shop inboxes (owner, 2026-12-20): `support@zooot.shop` (orders, help, privacy requests; reply-to of every shop email;
 fallback for `settings.public.contact_email`), `sponsor@zooot.shop` (sponsorships, collabs, press), `hr@zooot.shop`
@@ -40,15 +40,17 @@ checkout and the email footer (`SUPPORT_EMAIL` in `supabase/functions/_shared/em
   confirmation and time out after 60 s, so on a fresh object leave them out, and remove data as the owner via the
   REST API (RLS lets admins delete) instead of `delete` through the connector.
 - Edge functions `place-order`, `subscribe`, `admin-email` are deployed with JWT verification off (they check auth
-  themselves). The deployed copies import `./_shared/…` (bundled per function) instead of the repo's `../_shared/…`.
+  themselves). The deployed copies import `./_shared/…` (bundled per function) instead of the repo's `../_shared/…`,
+  and each bundles only the email templates it uses. All three were redeployed from the repo on 2026-12-21 (Brevo
+  sender, support@ footer, gift box in the owner email, SITE_URL default zooot.shop).
 - Accounts: owner `admindemo@zooot.sa`, courier `courier1demo@zooot.sa` (display name «مندوب زوووط»). The owner chose
   these test passwords in chat; suggest changing them (dashboard → Settings → Change password) and adding real
   owner/courier accounts (Supabase → Authentication → Users → Add user, then `public.admins` /
   `public.admin_add_courier`).
-- Emails are logged as `skipped` until the owner adds the edge-function secrets `RESEND_API_KEY`, `MAIL_FROM`
+- Emails go through Brevo (owner's choice, 2026-12-21; `_shared/mail.ts` falls back to Resend if only
+  `RESEND_API_KEY` is set). They are logged as `skipped` until the owner adds the edge-function secrets `BREVO_API_KEY`, `MAIL_FROM`
   (e.g. `ZOOOT <support@zooot.shop>`), `SITE_URL` (`https://zooot.shop`), `OWNER_EMAIL` in Supabase (Edge Functions →
-  Secrets) — needs zooot.shop verified in Resend first. Never handle those values in chat. The deployed functions
-  still default SITE_URL to the old github.io address until the secret is set (or they're redeployed from the repo).
+  Secrets) — needs zooot.shop authenticated in Brevo (Senders, Domains → Domains) first. Never handle those values in chat.
 - Live updates for customers/couriers (who can't read `orders` under RLS): triggers broadcast an empty `changed` ping
   on public Realtime topics `order:<id>`, `courier:<user id>` and `couriers` (pool) — see
   `20261023000000_live_tracking.sql`. Clients refetch through `track_order` / `courier_orders`. The storefront loads
@@ -95,5 +97,4 @@ checkout and the email footer (`SUPPORT_EMAIL` in `supabase/functions/_shared/em
   - New `settings.public` keys (dashboard → Settings → Store page): `announcement {on, items:[{ar,en,link}]}`,
     `cr_number`, `freelance_number`, `vat_number`, `contact_email`, `sbc_url`, `return_days`, `delivery_days`,
     `low_stock_at`, `gift_on`, `gift_wrap_fee`, `whatsapp_button`. `help.html` renders the policies from them.
-  - `subscribe` edge function redeployed 2026-12-18 (returns `welcome`, SITE_URL default zooot.shop). `place-order`
-    is still the older deployed copy: its owner email lacks the gift box until it's redeployed from the repo.
+  - `subscribe` returns `welcome` to the sign-up popup.

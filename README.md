@@ -107,11 +107,11 @@ The site, dashboard and courier app run on the ZOOOT Supabase project (`src/js/b
 | --- | --- | --- |
 | Data | This browser's storage only; tabs sync live | Shared Postgres database, realtime on every device |
 | Owner login | Demo account, stored only as a hash; keeps casual visitors out but **is not real security** | Supabase Auth, with every table locked down by Row Level Security |
-| Emails | Rendered into the **Emails → Log** preview, nothing is sent | Sent by **Resend** |
+| Emails | Rendered into the **Emails → Log** preview, nothing is sent | Sent by **Brevo** |
 
 Live accounts: owner `admindemo@zooot.sa`, courier `courier1demo@zooot.sa` (the passwords you chose; change them in the dashboard and add your real accounts in Supabase → Authentication → Users).
 
-### Supabase + Resend setup (Supabase is done — this is the reference for a new project)
+### Supabase + Brevo setup (Supabase is done — this is the reference for a new project)
 
 1. **Create a project** at [supabase.com](https://supabase.com).
 2. **Database**: open the SQL editor and run, in order:
@@ -135,14 +135,18 @@ Live accounts: owner `admindemo@zooot.sa`, courier `courier1demo@zooot.sa` (the 
    - `SUPABASE_ANON_KEY` (the public *anon* / *publishable* key from **Project Settings → API**)
 
    Then re-run the deploy workflow. The site and dashboard switch to live mode.
-5. **Emails with Resend**:
-   1. Create an account at [resend.com](https://resend.com) and **verify your domain**. Until it's verified, Resend only delivers to your own address.
-   2. Then, with the [Supabase CLI](https://supabase.com/docs/guides/cli):
+5. **Emails with Brevo** (free plan: 300 emails a day):
+   1. Create an account at [brevo.com](https://www.brevo.com), then **Senders, Domains & Dedicated IPs → Domains →
+      Add a domain** → `zooot.shop`, and add the DNS records it lists at the domain host (GoDaddy can do it
+      automatically). Then add the sender `support@zooot.shop` under **Senders**.
+   2. **SMTP & API → API keys → Generate a new API key**, and set the secrets (Supabase dashboard → Edge Functions →
+      Secrets, or the CLI):
       ```bash
-      supabase secrets set RESEND_API_KEY=re_… MAIL_FROM="ZOOOT <support@zooot.shop>" SITE_URL=https://zooot.shop OWNER_EMAIL=you@example.com
+      supabase secrets set BREVO_API_KEY=xkeysib-… MAIL_FROM="ZOOOT <support@zooot.shop>" SITE_URL=https://zooot.shop OWNER_EMAIL=you@example.com
       supabase functions deploy place-order subscribe admin-email
       ```
-   3. Check **Dashboard → Settings → Connections**: it should show Resend as connected.
+      `RESEND_API_KEY` still works instead of `BREVO_API_KEY` if you prefer Resend (Brevo wins when both are set).
+   3. Check **Dashboard → Settings → Connections**: it should show the sender as connected.
 6. **Phone notifications (optional)**:
    1. Run `npx web-push generate-vapid-keys`.
    2. Set the Supabase secrets `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT=mailto:support@zooot.shop`.

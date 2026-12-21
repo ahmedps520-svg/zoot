@@ -1,7 +1,7 @@
 /**
  * ZOOOT transactional + marketing emails.
  * Plain ESM with no dependencies: imported by the Supabase Edge Functions (Deno)
- * to send through Resend, and by the owner dashboard (browser) for live previews.
+ * to send through Brevo, and by the owner dashboard (browser) for live previews.
  *
  * Every template returns { subject, html, text } and is fully bilingual (ar · RTL / en · LTR).
  * Layout is table-based with inline styles so it survives Gmail, Apple Mail and Outlook.

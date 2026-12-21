@@ -61,7 +61,7 @@ function campaignContent() {
   };
 }
 
-/** Render any template locally (exactly what Resend will send). */
+/** Render any template locally (exactly what the shop will send). */
 export function renderTemplate(id, lang, params = {}) {
   const base = { siteUrl: siteUrl(), socials: socials(), ...params };
   const order = params.order || sampleOrder(lang);
@@ -174,14 +174,14 @@ export default {
     };
     paintFrame();
 
-    // Integration status (Resend) — cached for the session.
+    // Integration status (Brevo, or Resend if that's the key set) — cached for the session.
     const pingEl = el.querySelector('[data-ping]');
     const showPing = (p) =>
       (pingEl.innerHTML = demo
         ? `<span class="badge" style="--c:var(--blue)"><i></i>${esc(L('تجريبي: الإيميلات معاينة فقط', 'Demo: emails are previews'))}</span>`
         : p?.resend
-          ? `<span class="badge" style="--c:var(--ok)"><i></i>Resend · ${esc(p.from || '')}</span>`
-          : `<a class="badge" style="--c:var(--bad)" href="#/settings"><i></i>${esc(L('Resend غير مربوط', 'Resend not connected'))}</a>`);
+          ? `<span class="badge" style="--c:var(--ok)"><i></i>${p.provider === 'resend' ? 'Resend' : 'Brevo'} · ${esc(p.from || '')}</span>`
+          : `<a class="badge" style="--c:var(--bad)" href="#/settings"><i></i>${esc(L('الإيميلات غير مربوطة (Brevo)', 'Emails not connected (Brevo)'))}</a>`);
     if (ping) showPing(ping);
     else store.api.emails.ping().then((p) => showPing((ping = p)));
 
