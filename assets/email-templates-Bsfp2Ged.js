@@ -1,4 +1,4 @@
-const n={ink:"#0D0D0D",cream:"#F2EBDF",paper:"#FBF8F2",yellow:"#FFD21F",blue:"#1F4BFF",magenta:"#E5197F",muted:"#6E665B"},f="'IBM Plex Sans Arabic', Tahoma, 'Segoe UI', Arial, sans-serif",O="'IBM Plex Sans Arabic', 'Helvetica Neue', Arial, sans-serif",E="'Archivo Black', 'Arial Black', Arial, sans-serif",U={new:{ar:"جديد",en:"New"},confirmed:{ar:"مؤكد",en:"Confirmed"},preparing:{ar:"قيد التجهيز",en:"Preparing"},shipped:{ar:"تم الشحن",en:"Shipped"},delivered:{ar:"تم التسليم",en:"Delivered"},cancelled:{ar:"ملغي",en:"Cancelled"}},j=["new","confirmed","preparing","shipped","delivered"],D={cod:{ar:"الدفع عند الاستلام",en:"Cash on delivery"},transfer:{ar:"تحويل بنكي",en:"Bank transfer"},mada:{ar:"مدى",en:"mada"},card:{ar:"بطاقة ائتمانية",en:"Credit card"},applepay:{ar:"Apple Pay",en:"Apple Pay"},stcpay:{ar:"STC Pay",en:"STC Pay"},cash:{ar:"نقدًا",en:"Cash"}},a=e=>String(e??"").replace(/[&<>"']/g,t=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[t]),u=(e,t)=>e&&typeof e=="object"?e[t]??e.ar??e.en??"":e??"",b=(e,t)=>{const i=Number(e||0).toLocaleString("en-US",{maximumFractionDigits:2});return t==="en"?`SAR ${i}`:`${i} ر.س`},x=(e,t)=>t?/^https?:|^data:/.test(t)?t:`${e.replace(/\/$/,"")}/${t.replace(/^\.?\//,"")}`:"",C=(e,t)=>t.product_id&&!String(t.image||"").startsWith("http")?x(e,`email/p/${t.product_id}.jpg`):x(e,t.image),P="support@zooot.shop";function v({lang:e="ar",title:t,preheader:i="",body:d,siteUrl:s,unsubscribeUrl:c,socials:o={}}){const p=e!=="en",r=p?"rtl":"ltr",$=p?"right":"left",l=p?f:O,h=(g,y)=>p?g:y,m=(g,y)=>`<a href="${a(g)}" style="color:${n.cream};text-decoration:none;font-weight:700">${y}</a>`;return`<!doctype html>
+const n={ink:"#0D0D0D",cream:"#F2EBDF",paper:"#FBF8F2",yellow:"#FFD21F",blue:"#1F4BFF",magenta:"#E5197F",muted:"#6E665B"},f="'IBM Plex Sans Arabic', Tahoma, 'Segoe UI', Arial, sans-serif",O="'IBM Plex Sans Arabic', 'Helvetica Neue', Arial, sans-serif",E="'Archivo Black', 'Arial Black', Arial, sans-serif",U={new:{ar:"جديد",en:"New"},confirmed:{ar:"مؤكد",en:"Confirmed"},preparing:{ar:"قيد التجهيز",en:"Preparing"},shipped:{ar:"تم الشحن",en:"Shipped"},delivered:{ar:"تم التسليم",en:"Delivered"},cancelled:{ar:"ملغي",en:"Cancelled"}},j=["new","confirmed","preparing","shipped","delivered"],D={cod:{ar:"الدفع عند الاستلام",en:"Cash on delivery"},transfer:{ar:"تحويل بنكي",en:"Bank transfer"},mada:{ar:"مدى",en:"mada"},card:{ar:"بطاقة ائتمانية",en:"Credit card"},applepay:{ar:"Apple Pay",en:"Apple Pay"},stcpay:{ar:"STC Pay",en:"STC Pay"},cash:{ar:"نقدًا",en:"Cash"}},a=e=>String(e??"").replace(/[&<>"']/g,t=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[t]),u=(e,t)=>e&&typeof e=="object"?e[t]??e.ar??e.en??"":e??"",b=(e,t)=>{const i=Number(e||0).toLocaleString("en-US",{maximumFractionDigits:2});return t==="en"?`SAR ${i}`:`${i} ر.س`},x=(e,t)=>t?/^https?:|^data:/.test(t)?t:`${e.replace(/\/$/,"")}/${t.replace(/^\.?\//,"")}`:"",L="v=2",Z=(e,t)=>t.product_id&&!String(t.image||"").startsWith("http")?x(e,`email/p/${t.product_id}.jpg?${L}`):x(e,t.image),P="support@zooot.shop";function v({lang:e="ar",title:t,preheader:i="",body:d,siteUrl:s,unsubscribeUrl:c,socials:o={}}){const p=e!=="en",r=p?"rtl":"ltr",$=p?"right":"left",l=p?f:O,h=(g,y)=>p?g:y,m=(g,y)=>`<a href="${a(g)}" style="color:${n.cream};text-decoration:none;font-weight:700">${y}</a>`;return`<!doctype html>
 <html lang="${e}" dir="${r}">
 <head>
 <meta charset="utf-8">
@@ -53,10 +53,10 @@ const n={ink:"#0D0D0D",cream:"#F2EBDF",paper:"#FBF8F2",yellow:"#FFD21F",blue:"#1
       <a href="${a(e)}" style="display:inline-block;padding:14px 30px;font-family:${i};font-size:16px;font-weight:700;color:${s};text-decoration:none;border-radius:999px;">${a(t)} &nbsp;${i===f?"&#8592;":"&#8594;"}</a>
     </td></tr></table>`}function w(e,{bg:t=n.cream,border:i="rgba(13,13,13,.16)",dashed:d=!0}={}){return`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:22px 0;"><tr>
     <td style="background:${t};border:1.5px ${d?"dashed":"solid"} ${i};border-radius:16px;padding:20px 22px;">${e}</td>
-  </tr></table>`}function L(e,t){const i=j.indexOf(e);return`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 18px;"><tr>${j.map((s,c)=>{const o=i>=c;return`<td width="20%" align="center" style="padding:0 2px;">
+  </tr></table>`}function B(e,t){const i=j.indexOf(e);return`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 18px;"><tr>${j.map((s,c)=>{const o=i>=c;return`<td width="20%" align="center" style="padding:0 2px;">
       <div style="height:8px;border-radius:8px;background:${o?c===i?n.magenta:n.ink:"rgba(13,13,13,.12)"};"></div>
       <div style="font-size:11px;line-height:1.4;margin-top:8px;color:${o?n.ink:"#9A9387"};font-weight:${c===i?700:400};">${a(U[s][t])}</div>
-    </td>`}).join("")}</tr></table>`}function B(e,t,i,d){const s=t!=="en",c=s?"left":"right",o=(e.items||[]).map(l=>{const h=(l.options||[]).map(g=>`${a(u(g.label,t))}: ${a(typeof g.value=="object"?u(g.value,t):g.value)}`).join(" · "),m=C(i,l);return`<tr>
+    </td>`}).join("")}</tr></table>`}function N(e,t,i,d){const s=t!=="en",c=s?"left":"right",o=(e.items||[]).map(l=>{const h=(l.options||[]).map(g=>`${a(u(g.label,t))}: ${a(typeof g.value=="object"?u(g.value,t):g.value)}`).join(" · "),m=Z(i,l);return`<tr>
         <td width="64" valign="top" style="padding:10px 0;">${m?`<img src="${a(m)}" width="56" height="70" alt="" style="display:block;width:56px;height:70px;object-fit:cover;border-radius:10px;background:${n.cream};">`:""}</td>
         <td valign="top" style="padding:10px 12px;font-family:${d};">
           <div style="font-size:15px;font-weight:700;line-height:1.5;color:${n.ink};">${a(u(l.name,t))}</div>
@@ -70,12 +70,12 @@ const n={ink:"#0D0D0D",cream:"#F2EBDF",paper:"#FBF8F2",yellow:"#FFD21F",blue:"#1
     ${Number(e.discount)>0?p(r("الخصم","Discount"),"− "+b(e.discount,t)):""}
     ${p(r("الشحن","Shipping"),Number(e.shipping)>0?b(e.shipping,t):r("مجاني","Free"))}
     ${p(r("الإجمالي","Total"),b(e.total,t),!0)}
-  </table>`;return w(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${o}</table>${$}`,{bg:"#FFFFFF"})}const Z=(e,t,i)=>{const d=(s,c)=>t!=="en"?s:c;return`<div style="font-family:${i};font-size:14px;line-height:1.8;color:#3A352F;">
+  </table>`;return w(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${o}</table>${$}`,{bg:"#FFFFFF"})}const I=(e,t,i)=>{const d=(s,c)=>t!=="en"?s:c;return`<div style="font-family:${i};font-size:14px;line-height:1.8;color:#3A352F;">
     <strong style="color:${n.ink}">${d("التوصيل إلى","Delivering to")}</strong><br>
     ${a(e.customer_name)} · <span dir="ltr">${a(e.customer_phone)}</span><br>
     ${a([e.city,e.district].filter(Boolean).join(" — "))}${e.address?"<br>"+a(e.address):""}
   </div>`},z=(e={})=>({siteUrl:(e.siteUrl||"https://zooot.shop").replace(/\/$/,""),socials:e.socials||{}}),S=(e,t)=>`${e}/track.html?order=${encodeURIComponent(t.order_no)}`;function W(e={}){const{lang:t="ar",unsubscribeUrl:i,...d}=e,{siteUrl:s,socials:c}=z(d),o=t!=="en",p=o?f:O,r=(g,y)=>o?g:y,$=`<span style="color:${n.magenta};font-weight:700">✦</span>`,l=[r("وصول مبكّر لكل إصدار قبل الكل","Early access to every drop"),r("عدّاد الإطلاق — يوم بيوم حتى الإصدار الجاي","The launch counter — day by day to the next drop"),r("قاموس زوووط: كلمة من القاموس + موقف من الشارع","The ZOOOT dictionary: one word, one street moment")],h=r("أهلًا بك في الزوووطة ✦","Welcome to the ZOOOTA ✦"),m=`
-    <a href="${a(s)}"><img src="${a(x(s,"og-image.jpg"))}" width="520" alt="${a(r("امسك شروالك مزبوووط","Hold your sirwal just right"))}" style="display:block;width:100%;max-width:520px;height:auto;border-radius:16px;border:2px solid ${n.ink};margin:0 0 28px;"></a>
+    <a href="${a(s)}"><img src="${a(x(s,`og-image.jpg?${L}`))}" width="520" alt="${a(r("امسك شروالك مزبوووط","Hold your sirwal just right"))}" style="display:block;width:100%;max-width:520px;height:auto;border-radius:16px;border:2px solid ${n.ink};margin:0 0 28px;"></a>
     ${T("JOIN THE ZOOOTA")}
     ${_(r('أهلًا بك في <span style="color:'+n.magenta+'">الزوووطة</span>','Welcome to <span style="color:'+n.magenta+'">the ZOOOTA</span>'),p)}
     ${k(r("صرت من أوّل الناس اللي يدرون. زوووط: هودي أوفرسايز، شروال من أقمشة السوق، وكلمة وحدة على الظهر — يقرأها الشارع قبل ما يشوف وجهك.","You’re now one of the first to know. ZOOOT: an oversized hoodie, a sirwal in souq fabric, and one word on the back — the street reads it before it sees your face."),p)}
@@ -88,41 +88,41 @@ ${l.map(g=>"✦ "+g).join(`
 
 ${r("تسوّق","Shop")}: ${s}/shop.html${i?`
 
-${r("إلغاء الاشتراك","Unsubscribe")}: ${i}`:""}`}}function I(e){const{order:t,settings:i={},...d}=e,{siteUrl:s,socials:c}=z(d),o=t.lang==="en"?"en":"ar",p=o!=="en",r=p?f:O,$=(y,A)=>p?y:A,l=D[t.payment_method]?u(D[t.payment_method],o):t.payment_method,h=$(`طلبك ${t.order_no} وصلنا ✦`,`We got your order ${t.order_no} ✦`),m=t.payment_method==="transfer"&&i.bank_details?w(`<div style="font-family:${r};font-size:14px;line-height:1.8;"><strong>${$("بيانات التحويل البنكي","Bank transfer details")}</strong><br>${a(i.bank_details).replace(/\n/g,"<br>")}<br><span style="color:${n.muted}">${$("اكتب رقم الطلب في ملاحظة التحويل.","Put the order number in the transfer note.")}</span></div>`,{bg:n.cream,dashed:!1}):"",g=`
+${r("إلغاء الاشتراك","Unsubscribe")}: ${i}`:""}`}}function M(e){const{order:t,settings:i={},...d}=e,{siteUrl:s,socials:c}=z(d),o=t.lang==="en"?"en":"ar",p=o!=="en",r=p?f:O,$=(y,A)=>p?y:A,l=D[t.payment_method]?u(D[t.payment_method],o):t.payment_method,h=$(`طلبك ${t.order_no} وصلنا ✦`,`We got your order ${t.order_no} ✦`),m=t.payment_method==="transfer"&&i.bank_details?w(`<div style="font-family:${r};font-size:14px;line-height:1.8;"><strong>${$("بيانات التحويل البنكي","Bank transfer details")}</strong><br>${a(i.bank_details).replace(/\n/g,"<br>")}<br><span style="color:${n.muted}">${$("اكتب رقم الطلب في ملاحظة التحويل.","Put the order number in the transfer note.")}</span></div>`,{bg:n.cream,dashed:!1}):"",g=`
     ${T(`ORDER ${t.order_no} · DROP 001`)}
     ${_($("شكرًا لأنك اخترت زوووط","Thanks for choosing ZOOOT"),r)}
     ${k($(`أهلًا ${a(t.customer_name)}، استلمنا طلبك وبنبدأ نجهّزه. بنرسل لك تحديث مع كل خطوة.`,`Hi ${a(t.customer_name)}, we’ve got your order and we’re getting it ready. You’ll hear from us at every step.`),r)}
-    ${L(t.status||"new",o)}
-    ${B(t,o,s,r)}
+    ${B(t.status||"new",o)}
+    ${N(t,o,s,r)}
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
-      <td class="stack" valign="top" width="55%" style="padding:0 0 12px;">${Z(t,o,r)}</td>
+      <td class="stack" valign="top" width="55%" style="padding:0 0 12px;">${I(t,o,r)}</td>
       <td class="stack" valign="top" width="45%" style="padding:0 0 12px;font-family:${r};font-size:14px;line-height:1.8;color:#3A352F;">
         <strong style="color:${n.ink}">${$("طريقة الدفع","Payment")}</strong><br>${a(l)}
       </td>
     </tr></table>
     ${m}
     ${F(S(s,t),$("تتبّع طلبك","Track your order"),r)}`;return{subject:h,html:v({lang:o,title:h,preheader:$(`الإجمالي ${b(t.total,o)} — تتبّع طلبك في أي وقت.`,`Total ${b(t.total,o)} — track it any time.`),body:g,siteUrl:s,socials:c}),text:[h,"",...(t.items||[]).map(y=>`• ${u(y.name,o)} ×${y.qty} — ${b(y.unit_price*y.qty,o)}`),`${$("الإجمالي","Total")}: ${b(t.total,o)}`,`${$("الدفع","Payment")}: ${l}`,"",`${$("تتبّع طلبك","Track your order")}: ${S(s,t)}`].join(`
-`)}}const R={confirmed:{h:{ar:"طلبك تأكّد ✓",en:"Your order is confirmed ✓"},p:{ar:"كل شي تمام — طلبك دخل قائمة التجهيز.",en:"All good — your order is in the queue."}},preparing:{h:{ar:"طلبك قيد التجهيز",en:"Your order is being made"},p:{ar:"نطبع العبارة، نثبّت «زوووط» على الظهر، ونجهّز صندوق زوووط.",en:"Printing the statement, fixing «ZOOOT» on the back and packing the ZOOOT box."}},shipped:{h:{ar:"طلبك في الطريق 🚚",en:"Your order is on its way 🚚"},p:{ar:"سلّمنا الصندوق لشركة الشحن. جهّز مكان في الدولاب.",en:"The box is with the courier. Make some room in the closet."}},delivered:{h:{ar:"وصلك؟ البسه.",en:"Got it? Wear it."},p:{ar:"خلّ الشارع يقرأ الظهر — وصوّرها وأشّر علينا.",en:"Let the street read the back — and tag us when you post it."}},cancelled:{h:{ar:"تم إلغاء طلبك",en:"Your order was cancelled"},p:{ar:"إذا كان في شي غلط أو تبي تطلب من جديد، ردّ على هذا الإيميل.",en:"If something’s off or you want to order again, just reply to this email."}},new:{h:{ar:"استلمنا طلبك",en:"We received your order"},p:{ar:"بنبدأ نجهّزه قريب.",en:"We’ll start on it soon."}}};function M(e){const{order:t,...i}=e,d=e.status||t.status,{siteUrl:s,socials:c}=z(i),o=t.lang==="en"?"en":"ar",p=o!=="en",r=p?f:O,$=(y,A)=>p?y:A,l=R[d]||R.new,h=`${t.order_no} · ${u(l.h,o)}`,m=d==="shipped"&&(t.courier||t.tracking_no)?w(`<div style="font-family:${r};font-size:14px;line-height:1.8;"><strong>${$("بيانات الشحنة","Shipment")}</strong><br>${a(t.courier||"")} ${t.tracking_no?`· <span dir="ltr" style="font-family:${E}">${a(t.tracking_no)}</span>`:""}</div>`,{bg:n.cream,dashed:!1}):"",g=`
+`)}}const R={confirmed:{h:{ar:"طلبك تأكّد ✓",en:"Your order is confirmed ✓"},p:{ar:"كل شي تمام — طلبك دخل قائمة التجهيز.",en:"All good — your order is in the queue."}},preparing:{h:{ar:"طلبك قيد التجهيز",en:"Your order is being made"},p:{ar:"نطبع العبارة، نثبّت «زوووط» على الظهر، ونجهّز صندوق زوووط.",en:"Printing the statement, fixing «ZOOOT» on the back and packing the ZOOOT box."}},shipped:{h:{ar:"طلبك في الطريق 🚚",en:"Your order is on its way 🚚"},p:{ar:"سلّمنا الصندوق لشركة الشحن. جهّز مكان في الدولاب.",en:"The box is with the courier. Make some room in the closet."}},delivered:{h:{ar:"وصلك؟ البسه.",en:"Got it? Wear it."},p:{ar:"خلّ الشارع يقرأ الظهر — وصوّرها وأشّر علينا.",en:"Let the street read the back — and tag us when you post it."}},cancelled:{h:{ar:"تم إلغاء طلبك",en:"Your order was cancelled"},p:{ar:"إذا كان في شي غلط أو تبي تطلب من جديد، ردّ على هذا الإيميل.",en:"If something’s off or you want to order again, just reply to this email."}},new:{h:{ar:"استلمنا طلبك",en:"We received your order"},p:{ar:"بنبدأ نجهّزه قريب.",en:"We’ll start on it soon."}}};function q(e){const{order:t,...i}=e,d=e.status||t.status,{siteUrl:s,socials:c}=z(i),o=t.lang==="en"?"en":"ar",p=o!=="en",r=p?f:O,$=(y,A)=>p?y:A,l=R[d]||R.new,h=`${t.order_no} · ${u(l.h,o)}`,m=d==="shipped"&&(t.courier||t.tracking_no)?w(`<div style="font-family:${r};font-size:14px;line-height:1.8;"><strong>${$("بيانات الشحنة","Shipment")}</strong><br>${a(t.courier||"")} ${t.tracking_no?`· <span dir="ltr" style="font-family:${E}">${a(t.tracking_no)}</span>`:""}</div>`,{bg:n.cream,dashed:!1}):"",g=`
     ${T(`ORDER ${t.order_no} · ${U[d]?.en?.toUpperCase()||""}`)}
     ${_(a(u(l.h,o)),r)}
     ${k(a(u(l.p,o)),r)}
-    ${d!=="cancelled"?L(d,o):""}
+    ${d!=="cancelled"?B(d,o):""}
     ${m}
     ${F(S(s,t),$("تتبّع طلبك","Track your order"),r)}`;return{subject:h,html:v({lang:o,title:h,preheader:u(l.p,o),body:g,siteUrl:s,socials:c}),text:`${u(l.h,o)}
 ${u(l.p,o)}
 
-${$("تتبّع طلبك","Track your order")}: ${S(s,t)}`}}function q(e){const{order:t,subject:i,message:d,...s}=e,{siteUrl:c,socials:o}=z(s),p=t.lang==="en"?"en":"ar",r=p!=="en",$=r?f:O,l=(g,y)=>r?g:y,h=String(d||"").split(/\n{2,}/).map(g=>k(a(g).replace(/\n/g,"<br>"),$)).join(""),m=`${T(`ORDER ${t.order_no}`)}${_(a(i),$)}${h}${F(S(c,t),l("تتبّع طلبك","Track your order"),$)}`;return{subject:i,html:v({lang:p,title:i,preheader:String(d||"").slice(0,90),body:m,siteUrl:c,socials:o}),text:`${i}
+${$("تتبّع طلبك","Track your order")}: ${S(s,t)}`}}function H(e){const{order:t,subject:i,message:d,...s}=e,{siteUrl:c,socials:o}=z(s),p=t.lang==="en"?"en":"ar",r=p!=="en",$=r?f:O,l=(g,y)=>r?g:y,h=String(d||"").split(/\n{2,}/).map(g=>k(a(g).replace(/\n/g,"<br>"),$)).join(""),m=`${T(`ORDER ${t.order_no}`)}${_(a(i),$)}${h}${F(S(c,t),l("تتبّع طلبك","Track your order"),$)}`;return{subject:i,html:v({lang:p,title:i,preheader:String(d||"").slice(0,90),body:m,siteUrl:c,socials:o}),text:`${i}
 
-${d}`}}function H(e){const{order:t,dashboardUrl:i,...d}=e,{siteUrl:s}=z(d),c=f,o=`🟡 طلب جديد ${t.order_no} — ${b(t.total,"ar")}`,p=`
+${d}`}}function Y(e){const{order:t,dashboardUrl:i,...d}=e,{siteUrl:s}=z(d),c=f,o=`🟡 طلب جديد ${t.order_no} — ${b(t.total,"ar")}`,p=`
     ${T(`NEW ORDER · ${t.order_no}`)}
     ${_(`طلب جديد من ${a(t.customer_name)}`,c)}
     ${k(`${a(t.city||"")} · <span dir="ltr">${a(t.customer_phone)}</span>${t.customer_email?` · ${a(t.customer_email)}`:""}`,c)}
-    ${B({...t},"ar",s,c)}
+    ${N({...t},"ar",s,c)}
     ${t.customer_note?w(`<div style="font-family:${c};font-size:14px;line-height:1.8;"><strong>ملاحظة العميل</strong><br>${a(t.customer_note)}</div>`):""}
     ${t.gift?w(`<div style="font-family:${c};font-size:14px;line-height:1.8;"><strong>🎁 هدية${t.gift.wrap?" · تغليف هدية":""}${t.gift.hide_price?" · بدون أسعار أو فاتورة في الصندوق":""}</strong>${t.gift.note?`<br>بطاقة الإهداء: ${a(t.gift.note)}`:""}</div>`):""}
     ${F(i||`${s}/admin/`,"افتح الطلب في لوحة التحكم",c,{bg:n.magenta,fg:"#FFFFFF"})}`;return{subject:o,html:v({lang:"ar",title:o,preheader:`${t.customer_name} · ${b(t.total,"ar")}`,body:p,siteUrl:s}),text:`${o}
 ${t.customer_name} · ${t.customer_phone}
-${i||s+"/admin/"}`}}function Y(e){const{lang:t="ar",subject:i,heading:d,body:s,ctaLabel:c,ctaUrl:o,image:p,unsubscribeUrl:r,...$}=e,{siteUrl:l,socials:h}=z($),g=t!=="en"?f:O,y=String(s||"").split(/\n{2,}/).map(N=>k(a(N).replace(/\n/g,"<br>"),g)).join(""),A=`
+${i||s+"/admin/"}`}}function G(e){const{lang:t="ar",subject:i,heading:d,body:s,ctaLabel:c,ctaUrl:o,image:p,unsubscribeUrl:r,...$}=e,{siteUrl:l,socials:h}=z($),g=t!=="en"?f:O,y=String(s||"").split(/\n{2,}/).map(C=>k(a(C).replace(/\n/g,"<br>"),g)).join(""),A=`
     ${p?`<img src="${a(x(l,p))}" width="520" alt="" style="display:block;width:100%;max-width:520px;height:auto;border-radius:16px;border:2px solid ${n.ink};margin:0 0 28px;">`:""}
     ${T("ZOOOT · DROP 001")}
     ${_(a(d||i),g)}
@@ -133,4 +133,4 @@ ${s}${o?`
 
 ${c}: ${x(l,o)}`:""}${r?`
 
-Unsubscribe: ${r}`:""}`}}export{q as a,I as b,Y as c,H as o,M as s,W as w};
+Unsubscribe: ${r}`:""}`}}export{H as a,M as b,G as c,Y as o,q as s,W as w};
