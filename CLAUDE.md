@@ -33,7 +33,8 @@ HTTPS" is a repo setting (Settings → Pages) only the owner can tick — until 
 - Every product has its own page `product-<id>.html` with its own title and share picture, made at build time by the Vite
   plugin `scripts/product-pages.mjs` (also `sitemap.xml` and `catalog.txt`). A product added after the last build still
   opens (`404.html` → `product.html?id=`); `.github/workflows/refresh.yml` compares `catalog.txt` with the database every
-  hour and redeploys when it changed. Build links with `productUrl()` from `core/links.js`.
+  hour and redeploys when it changed — GitHub only runs it once the repo's default branch is `main` (it was `gh-pages` on
+  2026-12-22; owner's setting: Settings → General → Default branch). Until then share pictures refresh on the next push. Build links with `productUrl()` from `core/links.js`.
 - Small pictures: after changing anything in `public/img/products`, `campaign` or `fabrics`, run `node scripts/make-small.mjs`
   (`…-640.webp`, `…-800.webp`, `…-sm.webp`, share cards `public/og/<id>.jpg`).
 - Fabric text and the size chart (cm) live in `settings.public.fit` (dashboard → Settings → الخامة ودليل المقاسات); empty
