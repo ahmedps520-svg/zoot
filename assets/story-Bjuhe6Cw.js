@@ -1,4 +1,4 @@
-import"./config-C4SQvj9c.js";import{b as d}from"./main-4kjqCH3B.js";import{t as m,u as $,r,y as l,$ as n,o as c,p as g,n as s,k as i}from"./ui-DXa9mOSM.js";import{l as h,e as p,f as u,L as w,F as f,g as b}from"./data-nWO4sWIa.js";import{r as y}from"./hotspots-oizidRkg.js";const e=(a,t)=>i({ar:a,en:t});function o(){n("[data-cw-grid]").innerHTML=h().map(a=>`
+import"./config-C4SQvj9c.js";import{b as d}from"./main-CB5wN53g.js";import{t as m,u as $,r,y as l,$ as n,o as c,p as g,n as s,k as i}from"./ui-PS46SSh7.js";import{l as h,e as p,f as u,L as w,F as f,g as b}from"./data-nWO4sWIa.js";import{r as y}from"./hotspots-BPGtkwPb.js";const e=(a,t)=>i({ar:a,en:t});function o(){n("[data-cw-grid]").innerHTML=h().map(a=>`
     <a class="cw-card" href="${c(p("sirwal",a.id))}" data-cursor="شوفه" data-cursor-en="VIEW">
       <span class="cw-media"><img ${g(a.detail,"(max-width: 700px) 100vw, 33vw")} alt="${s(e(`شروال ${a.ar} من الخلف`,`The ${a.en} sirwal from behind`))}" loading="lazy"></span>
       <span class="cw-info"><strong>${s(e(a.ar,a.en))}</strong><small>${s(i(a.note))}</small></span>
