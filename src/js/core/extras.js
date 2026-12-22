@@ -4,6 +4,7 @@
  * Everything reads `storeSettings` (settings.public) and repaints when the catalogue syncs or the language flips.
  */
 import { CONFIG, PRODUCTS } from '../data.js';
+import { pageProductId } from './links.js';
 import { formatPrice, getLang, t } from './i18n.js';
 import { shopExtras, storeSettings } from './store.js';
 import { publicApi } from '../backend/public.js';
@@ -84,8 +85,7 @@ function initAnnouncement() {
 function waText() {
   const page = document.body.dataset.page;
   if (page === 'product') {
-    const id = new URLSearchParams(location.search).get('id');
-    const p = PRODUCTS.find((x) => x.id === id);
+    const p = PRODUCTS.find((x) => x.id === pageProductId());
     if (p) return en() ? `Hi ZOOOT, I have a question about ${t(p.name)}: ${location.href}` : `السلام عليكم، عندي سؤال عن ${t(p.name)}: ${location.href}`;
   }
   return en() ? 'Hi ZOOOT, I have a question 👋' : 'السلام عليكم، عندي سؤال عن زوووط 👋';
@@ -199,7 +199,7 @@ function openWelcome() {
         $('[data-welcome-step="code"]', welcomeDlg).hidden = false;
       } catch (err) {
         msg.classList.add('is-error');
-        msg.textContent = String(err?.message).startsWith('invalid_email') ? (en() ? 'Check your email.' : 'تأكد من البريد.') : en() ? 'Something went wrong — try again.' : 'صار خطأ — جرّب مرة ثانية.';
+        msg.textContent = String(err?.message).startsWith('invalid_email') ? (en() ? 'Check your email.' : 'تأكد من البريد.') : String(err?.message) === 'too_many' ? (en() ? 'Too many tries — try again in an hour.' : 'محاولات كثيرة — جرّب بعد ساعة.') : en() ? 'Something went wrong — try again.' : 'صار خطأ — جرّب مرة ثانية.';
       } finally {
         btn.classList.remove('is-busy');
         btn.disabled = false;

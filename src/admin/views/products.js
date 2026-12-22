@@ -1,19 +1,28 @@
 import { ONE, SIZES } from '../../js/backend/model.js';
 import { reload, render, store } from '../main.js';
 import { L, bad, confirmDialog, dialog, esc, icon, img, money, moneyHTML, num, tr } from '../ui.js';
-import { busy, empty, mount, statTile } from './common.js';
+import { uploadProductPhoto } from '../photo.js';
+import { busy, empty, mount, publicRoot, statTile } from './common.js';
 
 const state = { q: '', filter: '', view: '' };
 const FILTERS = [
   { id: '', ar: 'الكل', en: 'All' },
-  { id: 'set', ar: 'أطقم', en: 'Sets' },
   { id: 'hoodie', ar: 'هوديز', en: 'Hoodies' },
   { id: 'sirwal', ar: 'شراويل', en: 'Sirwals' },
-  { id: 'other', ar: 'أخرى', en: 'Other' },
+  { id: 'extra', ar: 'إكسسوارات', en: 'Accessories' },
   { id: 'out', ar: 'نفد', en: 'Sold out' },
   { id: 'low', ar: 'قارب يخلص', en: 'Low stock' },
   { id: 'hidden', ar: 'مخفي', en: 'Hidden' },
 ];
+/** What a new product can be. Hoodies and sirwals get the clothing sizes ticked; an accessory is one size. */
+const KINDS = [
+  { id: 'hoodie', ar: 'هودي', en: 'Hoodie', sizes: SIZES },
+  { id: 'sirwal', ar: 'شروال', en: 'Sirwal', sizes: SIZES },
+  { id: 'extra', ar: 'إكسسوار', en: 'Accessory', sizes: [] },
+];
+/** Old sets and the custom set: no longer sold, listed only under "Hidden". */
+const retired = (p) => !p.active && ['set', 'custom'].includes(p.type);
+const storeUrl = (p) => `${publicRoot()}product.html?id=${encodeURIComponent(p.id)}`;
 const LOW = 2;
 const keysOf = (p) => (p.sizes?.length ? p.sizes : [ONE]);
 const unitsOf = (p) => (p.stock ? Object.values(p.stock).reduce((s, v) => s + Number(v || 0), 0) : null);
@@ -24,12 +33,10 @@ function visible() {
   return store.products.filter((p) => {
     if (q && !(JSON.stringify(p.name).toLowerCase().includes(q) || p.id.toLowerCase().includes(q))) return false;
     switch (state.filter) {
-      case 'set':
       case 'hoodie':
       case 'sirwal':
+      case 'extra':
         return p.type === state.filter;
-      case 'other':
-        return !['set', 'hoodie', 'sirwal'].includes(p.type);
       case 'out':
         return p.out_of_stock || unitsOf(p) === 0;
       case 'low':
@@ -37,9 +44,9 @@ function visible() {
       case 'hidden':
         return !p.active;
       default:
-        return true;
+        return !retired(p);
     }
-  });
+  }).sort((a, b) => Number(b.active) - Number(a.active)); // what's on sale first, each part in shop order
 }
 
 function stockHTML(p) {
@@ -76,7 +83,7 @@ function tableHTML(list) {
         <td>${priceHTML(p)}</td>
         <td>${stockHTML(p)}</td>
         <td><div style="display:grid;gap:8px">${switches(p)}</div></td>
-        <td><button class="b b-sm b-ghost b-icon" type="button" data-edit="${esc(p.id)}" aria-label="${esc(L('تعديل', 'Edit'))}">${icon('edit')}</button></td>
+        <td><button class="b b-sm b-ghost" type="button" data-edit="${esc(p.id)}">${icon('edit')}${esc(L('تعديل', 'Edit'))}</button></td>
       </tr>`,
       )
       .join('')}</tbody></table></div></div>`;
@@ -95,116 +102,185 @@ function cardsHTML(list) {
     .join('')}</div>`;
 }
 
-/** Image picker state lives in the dialog; returns { html, bind(dialogEl) , value() }. */
-function imagePicker(initial) {
+/** The product's photos in order (first = main), with upload and the photos other products use. Lives in the dialog. */
+function photoPicker(initial) {
   let picked = [...(initial || [])];
-  const library = [...new Set(store.products.flatMap((p) => p.images || []))].filter((s) => !/^data:/.test(s) || picked.includes(s));
+  let uploading = 0;
+  const library = [...new Set(store.products.filter((p) => !retired(p)).flatMap((p) => p.images || []))].filter((s) => !/^data:/.test(s));
   const paint = (d) => {
-    const all = [...picked, ...library.filter((s) => !picked.includes(s))];
-    d.querySelector('[data-imgs]').innerHTML = `${all
-      .map((s) => `<button type="button" data-img="${esc(s)}" aria-pressed="${picked.includes(s)}" title="${picked[0] === s ? esc(L('الصورة الرئيسية', 'Main image')) : ''}"><img src="${esc(img(s))}" alt="" loading="lazy">${picked[0] === s ? `<span class="badge" style="position:absolute;top:4px;inset-inline-start:4px;--c:var(--yellow)">1</span>` : ''}</button>`)
-      .join('')}<label>${icon('upload')}<span>${esc(L('ارفع صورة', 'Upload'))}</span><input type="file" accept="image/*" hidden data-upload></label>`;
+    const rest = library.filter((s) => !picked.includes(s));
+    d.querySelector('[data-photos]').innerHTML = `${picked
+      .map(
+        (s, i) => `<div class="photo ${i ? '' : 'is-main'}"><img src="${esc(img(s))}" alt="">
+          ${i ? `<button type="button" class="photo-main" data-photo-main="${i}">${esc(L('خلها الرئيسية', 'Make main'))}</button>` : `<span class="photo-main">${esc(L('الرئيسية', 'Main'))}</span>`}
+          <button type="button" class="photo-x" data-photo-x="${i}" aria-label="${esc(L('شيل الصورة', 'Remove photo'))}">${icon('x')}</button></div>`,
+      )
+      .join('')}${'<div class="photo is-loading" role="status"><span class="spin"></span></div>'.repeat(uploading)}
+      <label class="photo photo-add">${icon('upload')}<span>${esc(picked.length ? L('أضف صور', 'Add photos') : L('ارفع الصور', 'Upload photos'))}</span><input type="file" accept="image/*" multiple data-upload></label>`;
+    const lib = d.querySelector('[data-library]');
+    lib.closest('details').hidden = !rest.length;
+    lib.innerHTML = rest.map((s) => `<button type="button" data-photo-add="${esc(s)}"><img src="${esc(img(s))}" alt="" loading="lazy"></button>`).join('');
+    d.querySelectorAll('.dlg-foot [type=submit]').forEach((b) => (b.disabled = uploading > 0));
+  };
+  const upload = async (d, files) => {
+    files = [...files].filter((f) => /^image\//.test(f.type) || /\.(heic|heif)$/i.test(f.name));
+    uploading += files.length;
+    paint(d);
+    for (const f of files) {
+      try {
+        picked.push(await uploadProductPhoto(f));
+      } catch (ex) {
+        bad(ex);
+      }
+      uploading -= 1;
+      paint(d);
+    }
   };
   return {
-    html: `<div class="f"><span>${esc(L('الصور — اضغط للاختيار، الأولى هي الرئيسية', 'Images — tap to select; the first is the main one'))}</span><div class="img-picker" data-imgs style="max-height:260px;overflow-y:auto"></div></div>`,
+    html: `<div class="f"><span>${esc(L('الصور — الأولى تظهر في المتجر، والأفضل صور طولية', 'Photos — the first one shows in the shop; upright photos look best'))}</span><div class="photos" data-photos></div>
+      <details class="photo-lib"><summary>${esc(L('أو اختر من صور المتجر', 'Or pick from the shop’s photos'))}</summary><div class="img-picker" data-library></div></details></div>`,
     bind(d) {
       paint(d);
       d.addEventListener('click', (e) => {
-        const b = e.target.closest('[data-img]');
+        const b = e.target.closest('[data-photo-main], [data-photo-x], [data-photo-add]');
         if (!b) return;
-        e.preventDefault();
-        const s = b.dataset.img;
-        picked = picked.includes(s) ? picked.filter((x) => x !== s) : [...picked, s];
+        if (b.dataset.photoAdd) picked.push(b.dataset.photoAdd);
+        else {
+          const [s] = picked.splice(Number(b.dataset.photoMain ?? b.dataset.photoX), 1);
+          if (b.dataset.photoMain) picked.unshift(s);
+        }
         paint(d);
       });
-      d.addEventListener('change', async (e) => {
-        if (!e.target.matches('[data-upload]') || !e.target.files[0]) return;
-        const label = e.target.closest('label');
-        label.classList.add('is-busy');
-        try {
-          const url = await store.api.productsApi.uploadImage(e.target.files[0]);
-          picked = [url, ...picked];
-          paint(d);
-        } catch (ex) {
-          bad(ex);
-          label.classList.remove('is-busy');
-        }
+      d.addEventListener('change', (e) => e.target.matches('[data-upload]') && upload(d, e.target.files));
+      const zone = d.querySelector('[data-photos]');
+      zone.addEventListener('dragover', (e) => e.preventDefault());
+      zone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        upload(d, e.dataTransfer.files);
       });
     },
     value: () => picked,
   };
 }
 
+/** A readable, unused address for a new product: hoodie-midnight, cap-black, or p-xxxx when there's no English name. */
+function newId(type, nameEn) {
+  const slug = nameEn.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter((w) => w && w !== type && w !== 'zooot').join('-').slice(0, 40).replace(/-$/, '');
+  const base = [type === 'extra' ? '' : type, slug || Date.now().toString(36)].filter(Boolean).join('-');
+  let id = base;
+  for (let n = 2; store.products.some((p) => p.id === id); n++) id = `${base}-${n}`;
+  return id;
+}
+
 async function editProduct(p) {
   const isNew = !p;
-  p ||= { id: '', type: 'extra', name: { ar: '', en: '' }, sub: { ar: '', en: '' }, description: { ar: '', en: '' }, price: '', compare_at_price: null, sizes: [], images: [], stock: null, active: true };
-  const pics = imagePicker(p.images);
+  p ||= { type: 'hoodie', name: {}, sub: {}, description: {}, price: '', compare_at_price: null, sizes: [...SIZES], images: [], stock: null, active: true };
+  const pics = photoPicker(p.images);
   const v = (o, k) => esc(o?.[k] || '');
-  const sizesOn = p.sizes?.length ? p.sizes : [];
+  const fixedSizes = ['set', 'custom'].includes(p.type);
+  const qty = (k) => esc(p.stock ? (p.stock[k] ?? 0) : '');
+  const cell = (k, label) => `<label class="stock-cell" data-qty-cell="${k}"><span>${esc(label)}</span><input name="qty_${k}" type="number" min="0" max="9999" step="1" inputmode="numeric" value="${qty(k)}" placeholder="∞"></label>`;
   const r = await dialog({
     title: isNew ? L('منتج جديد', 'New product') : tr(p.name),
     wide: true,
     body: `
-      <div class="grid-2">
-        <label class="f"><span>${esc(L('الاسم بالعربي *', 'Name (Arabic) *'))}</span><input name="name_ar" required value="${v(p.name, 'ar')}"></label>
-        <label class="f"><span>${esc(L('الاسم بالإنجليزي', 'Name (English)'))}</span><input name="name_en" dir="ltr" value="${v(p.name, 'en')}"></label>
-        <label class="f"><span>${esc(L('وصف قصير بالعربي', 'Short line (Arabic)'))}</span><input name="sub_ar" value="${v(p.sub, 'ar')}"></label>
-        <label class="f"><span>${esc(L('وصف قصير بالإنجليزي', 'Short line (English)'))}</span><input name="sub_en" dir="ltr" value="${v(p.sub, 'en')}"></label>
-      </div>
-      <div class="grid-3">
-        <label class="f"><span>${esc(L('السعر (ر.س) *', 'Price (SAR) *'))}</span><input name="price" type="number" min="0" step="0.01" required value="${esc(p.price)}"></label>
-        <label class="f"><span>${esc(L('السعر قبل الخصم', 'Compare-at price'))}</span><input name="compare_at_price" type="number" min="0" step="0.01" value="${esc(p.compare_at_price ?? '')}" placeholder="—"></label>
-        <label class="f"><span>${esc(L('الترتيب', 'Sort order'))}</span><input name="sort" type="number" step="1" value="${esc(p.sort ?? 500)}"></label>
-      </div>
       ${
-        p.type === 'set' || p.type === 'custom'
+        p.ref || fixedSizes
           ? ''
-          : `<div class="f"><span>${esc(L('المقاسات (اتركها فاضية لمنتج بمقاس واحد)', 'Sizes (leave empty for one-size)'))}</span><div class="chips">${SIZES.map((s) => `<label class="check chip"><input type="checkbox" name="size_${s}" ${sizesOn.includes(s) ? 'checked' : ''}>${s}</label>`).join('')}</div></div>`
+          : `<div class="f"><span>${esc(L('وش نوعه؟', 'What is it?'))}</span><div class="chips">${KINDS.map((k) => `<label class="check chip"><input type="radio" name="type" value="${k.id}" ${p.type === k.id ? 'checked' : ''}>${esc(L(k.ar, k.en))}</label>`).join('')}</div></div>`
       }
       ${pics.html}
       <div class="grid-2">
-        <label class="f"><span>${esc(L('تفاصيل بالعربي', 'Details (Arabic)'))}</span><textarea name="desc_ar">${v(p.description, 'ar')}</textarea></label>
-        <label class="f"><span>${esc(L('تفاصيل بالإنجليزي', 'Details (English)'))}</span><textarea name="desc_en" dir="ltr">${v(p.description, 'en')}</textarea></label>
+        <label class="f"><span>${esc(L('الاسم بالعربي *', 'Name (Arabic) *'))}</span><input name="name_ar" required maxlength="80" value="${v(p.name, 'ar')}" placeholder="هودي «زوووط الليل»"></label>
+        <label class="f"><span>${esc(L('الاسم بالإنجليزي', 'Name (English)'))}</span><input name="name_en" dir="ltr" maxlength="80" value="${v(p.name, 'en')}" placeholder="Midnight Hoodie"></label>
+        <label class="f"><span>${esc(L('السعر (ر.س) *', 'Price (SAR) *'))}</span><input name="price" type="number" min="1" step="0.01" inputmode="decimal" required value="${esc(p.price)}"></label>
+        <label class="f"><span>${esc(L('السعر قبل الخصم (اختياري)', 'Price before discount (optional)'))}</span><input name="compare_at_price" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(p.compare_at_price ?? '')}"></label>
       </div>
-      ${!isNew && p.stock ? `<label class="check"><input type="checkbox" name="untrack">${esc(L('أوقف تتبّع المخزون لهذا المنتج', 'Stop tracking stock for this product'))}</label>` : ''}
-      ${isNew ? `<label class="f"><span>${esc(L('المعرّف (اختياري، إنجليزي)', 'ID (optional, latin)'))}</span><input name="id" dir="ltr" pattern="[a-z0-9-]{2,40}" placeholder="cap-black"></label>` : ''}`,
+      ${
+        fixedSizes
+          ? ''
+          : `<div class="f"><span>${esc(L('المقاسات', 'Sizes'))}</span><div class="chips">${SIZES.map((s) => `<label class="check chip"><input type="checkbox" name="size_${s}" ${p.sizes?.includes(s) ? 'checked' : ''}>${s}</label>`).join('')}</div>
+        <small class="muted" data-one-size>${esc(L('ما اخترت مقاس = مقاس واحد يناسب الكل.', 'No size ticked = one size for everyone.'))}</small></div>
+      <div class="f"><span>${esc(L('كم قطعة عندك؟', 'How many do you have?'))}</span><div class="stock-grid stock-grid--form">${SIZES.map((s) => cell(s, s)).join('')}${cell(ONE, L('الكمية', 'Quantity'))}</div>
+        <small class="muted">${esc(L('كل طلب ينقص العدد لحاله، ولما يوصل صفر يصير «نفد». خلها فاضية كلها لو ما تبي تحسب الكمية.', 'Every order lowers the count, and at zero the size shows “Sold out”. Leave them all empty to sell without counting.'))}</small></div>`
+      }
+      <div class="grid-2">
+        <label class="f"><span>${esc(L('سطر قصير تحت الاسم', 'Short line under the name'))}</span><input name="sub_ar" maxlength="90" value="${v(p.sub, 'ar')}"></label>
+        <label class="f"><span>${esc(L('السطر القصير بالإنجليزي', 'Short line (English)'))}</span><input name="sub_en" dir="ltr" maxlength="90" value="${v(p.sub, 'en')}"></label>
+        <label class="f"><span>${esc(L('الوصف', 'Description'))}</span><textarea name="desc_ar" maxlength="800">${v(p.description, 'ar')}</textarea></label>
+        <label class="f"><span>${esc(L('الوصف بالإنجليزي', 'Description (English)'))}</span><textarea name="desc_en" dir="ltr" maxlength="800">${v(p.description, 'en')}</textarea></label>
+      </div>
+      <div class="spread">
+        <label class="switch"><input type="checkbox" name="active" ${p.active ? 'checked' : ''}>${esc(L('ظاهر في المتجر', 'Visible in the shop'))}</label>
+        ${isNew ? '' : `<label class="row"><span class="muted">${esc(L('الترتيب في المتجر', 'Order in the shop'))}</span><input class="in" name="sort" type="number" step="1" value="${esc(p.sort)}" style="width:90px"></label>`}
+        ${!isNew && p.active ? `<a class="b b-sm b-ghost" href="${esc(storeUrl(p))}" target="_blank" rel="noopener">${esc(L('شوفه في المتجر', 'View in the shop'))}</a>` : ''}
+      </div>`,
     actions: [
       ...(!isNew && !p.builtin ? [{ label: L('حذف', 'Delete'), value: 'delete', cls: 'b-danger' }] : []),
       { label: L('إلغاء', 'Cancel'), value: '', cls: 'b-ghost' },
-      { label: isNew ? L('أضف المنتج', 'Add product') : L('حفظ', 'Save'), value: 'ok', cls: 'b-primary', submit: true },
+      { label: isNew ? L('أضف المنتج', 'Add product') : L('حفظ', 'Save'), value: 'ok', cls: 'b-primary', submit: true, run: (d, btn) => submit(d, btn) },
     ],
-    onOpen: (d) => pics.bind(d),
+    onOpen(d) {
+      pics.bind(d);
+      const form = d.querySelector('form');
+      const sync = () => {
+        const on = SIZES.filter((s) => form.elements[`size_${s}`]?.checked);
+        d.querySelectorAll('[data-qty-cell]').forEach((c) => (c.hidden = c.dataset.qtyCell === ONE ? on.length > 0 : !on.includes(c.dataset.qtyCell)));
+        const hint = d.querySelector('[data-one-size]');
+        if (hint) hint.hidden = on.length > 0;
+      };
+      form.addEventListener('change', (e) => {
+        if (e.target.name === 'type') SIZES.forEach((s) => (form.elements[`size_${s}`].checked = KINDS.find((k) => k.id === e.target.value).sizes.includes(s)));
+        sync();
+      });
+      sync();
+    },
   });
+
+  async function submit(d, btn) {
+    const sizes = fixedSizes ? p.sizes || [] : SIZES.filter((s) => d[`size_${s}`]);
+    const price = Number(d.price);
+    const before = d.compare_at_price === '' ? null : Number(d.compare_at_price);
+    if (before !== null && before <= price) {
+      bad(new Error(L('السعر قبل الخصم لازم يكون أعلى من السعر', 'The price before discount must be higher than the price')));
+      return false;
+    }
+    if (!pics.value().length && d.active && !(await confirmDialog(L('ما أضفت صورة. ينعرض في المتجر بدون صورة؟', 'There’s no photo. Show it in the shop without one?'), { okLabel: L('إيه', 'Yes') }))) return false;
+    const name_ar = d.name_ar.trim();
+    const patch = {
+      name: { ar: name_ar, en: d.name_en.trim() || name_ar },
+      sub: { ar: d.sub_ar.trim(), en: d.sub_en.trim() || d.sub_ar.trim() },
+      description: d.desc_ar.trim() || d.desc_en.trim() ? { ar: d.desc_ar.trim(), en: d.desc_en.trim() } : null,
+      price,
+      compare_at_price: before,
+      images: pics.value(),
+      sizes,
+      active: Boolean(d.active),
+      ...(d.type ? { type: d.type } : {}),
+      ...(isNew ? {} : { sort: Math.round(Number(d.sort)) || p.sort }),
+    };
+    if (!fixedSizes) {
+      const keys = keysOf({ sizes });
+      const count = (k) => String(d[`qty_${k}`] ?? '').trim();
+      const stock = keys.some((k) => count(k) !== '') ? Object.fromEntries(keys.map((k) => [k, Math.max(0, Math.round(Number(count(k)) || 0))])) : null;
+      // Orders may have come in while this was open: counts are only written when they were changed here.
+      const same = p.stock ? stock && keys.length === Object.keys(p.stock).length && keys.every((k) => k in p.stock && stock[k] === Number(p.stock[k])) : !stock;
+      if (isNew || !same) patch.stock = stock;
+    }
+    if (isNew) {
+      patch.id = newId(d.type, d.name_en);
+      patch.sort = Math.max(0, ...store.products.map((x) => x.sort || 0)) + 10;
+    }
+    return busy(btn, () => (isNew ? store.api.productsApi.create(patch) : store.api.productsApi.save(p.id, patch)), isNew ? (patch.active ? L('انضاف وصار في المتجر', 'Added, it’s in the shop now') : L('انضاف (مخفي)', 'Added (hidden)')) : L('انحفظ', 'Saved'));
+  }
+
   if (!r) return;
   if (r.value === 'delete') {
     if (!(await confirmDialog(L('حذف المنتج نهائيًا؟ الطلبات القديمة ما تتأثر.', 'Delete this product for good? Past orders are kept.'), { danger: true, okLabel: L('حذف', 'Delete') }))) return;
-    await busy(null, () => store.api.productsApi.remove(p.id), L('انحذف المنتج', 'Product deleted'));
-    await reload(['products']);
-    return render({ soft: true, force: true });
+    await busy(null, () => store.api.productsApi.remove(p.id).then(() => true), L('انحذف المنتج', 'Product deleted'));
   }
-  const d = r.data;
-  const sizes = p.type === 'set' || p.type === 'custom' ? p.sizes || [] : SIZES.filter((s) => d[`size_${s}`]);
-  const patch = {
-    name: { ar: d.name_ar.trim(), en: d.name_en.trim() || d.name_ar.trim() },
-    sub: { ar: d.sub_ar.trim(), en: d.sub_en.trim() },
-    description: d.desc_ar.trim() || d.desc_en.trim() ? { ar: d.desc_ar.trim(), en: d.desc_en.trim() } : null,
-    price: Number(d.price),
-    compare_at_price: d.compare_at_price === '' ? null : Number(d.compare_at_price),
-    sort: Number(d.sort) || 500,
-    images: pics.value(),
-    sizes,
-  };
-  if (d.untrack) patch.stock = null;
-  else if (p.stock) {
-    // Keep stock keys in line with the sizes.
-    const keys = sizes.length ? sizes : [ONE];
-    patch.stock = Object.fromEntries(keys.map((k) => [k, Number(p.stock[k] ?? 0)]));
-  }
-  const saved = await busy(null, () => (isNew ? store.api.productsApi.create({ ...patch, ...(d.id ? { id: d.id.trim() } : {}) }) : store.api.productsApi.save(p.id, patch)), isNew ? L('انضاف المنتج', 'Product added') : L('انحفظ', 'Saved'));
-  if (saved) {
-    await reload(['products']);
-    render({ soft: true, force: true });
-  }
+  await reload(['products']);
+  render({ soft: true, force: true });
 }
 
 async function trackStock(p) {

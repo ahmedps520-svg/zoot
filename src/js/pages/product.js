@@ -3,21 +3,31 @@ import '../../styles/product.css';
 import { gsap, reduceMotion, ScrollTrigger, finePointer, lockScroll } from '../core/motion.js';
 import { $, $$, addToCart, esc, toast } from '../core/ui.js';
 import { formatPrice, getLang, t, UI, ui } from '../core/i18n.js';
-import { byId, COLORWAYS, CONFIG, FABRICS, LOOKS, PRODUCTS, productById, SHOP_COLORWAYS, SHOP_STATEMENTS, STATEMENTS } from '../data.js';
+import { byId, COLORWAYS, CONFIG, designOf, FABRICS, liveColorways, liveStatements, LOOKS, productOfDesign, PRODUCTS, productById, STATEMENTS } from '../data.js';
 import { createOutfit, HOODIE_COLORS } from '../components/outfit.js';
-import { productCard, bindQuickAdd, productCode, TYPE_LABEL } from '../components/productCard.js';
+import { productCard, bindQuickAdd, productCode, sizesOf, TYPE_LABEL } from '../components/productCard.js';
+import { FIT_COLS, fitOf } from '../core/fit.js';
 import { renderAnatomy } from '../components/hotspots.js';
-import { soldOut, storeSettings } from '../core/store.js';
+import { pageProductId, picAttrs, productUrl, smallPic } from '../core/links.js';
+import { soldOut, storeSettings, syncCatalog } from '../core/store.js';
 import { favs } from '../core/favs.js';
 import { publicApi } from '../backend/public.js';
 import { ratingLine, renderProductReviews } from '../components/reviews.js';
 
-const params = new URLSearchParams(location.search);
-// Sets are no longer sold: an old set link opens that look's hoodie.
-const oldSet = byId(LOOKS, `L${(params.get('id') || '').match(/^set-(\d\d)$/)?.[1]}`);
-const wanted = params.get('id') || '';
-// An old set opens its hoodie; a piece the shop no longer sells opens the first piece of the same kind.
-let product = productById(wanted) || (oldSet && productById(`hoodie-${oldSet.statement.slice(1)}`)) || PRODUCTS.find((p) => wanted.startsWith(`${p.type}-`)) || PRODUCTS[0];
+let product;
+const wanted = pageProductId();
+/**
+ * The piece in the link. One this browser doesn't know yet (just added in the dashboard) is looked up first; an old
+ * set link opens that look's hoodie, and a retired piece the first one of the same kind.
+ */
+async function findProduct() {
+  if (wanted && !productById(wanted)) await Promise.race([syncCatalog(), new Promise((r) => setTimeout(r, 6000))]);
+  const oldSet = byId(LOOKS, `L${wanted.match(/^set-(\d\d)$/)?.[1]}`);
+  return productById(wanted) || (oldSet && productById(`hoodie-${oldSet.statement.slice(1)}`)) || PRODUCTS.find((p) => wanted.startsWith(`${p.type}-`)) || PRODUCTS[0];
+}
+/** hoodie / sirwal / set with an Issue 01 design (live preview, pickers…); 'plain' = a piece added in the dashboard. */
+const kind = () => (designOf(product) ? product.type : 'plain');
+
 let state = {};
 let outfit = null;
 let galleryIndex = 0;
@@ -28,74 +38,65 @@ const L = (ar, en) => t({ ar, en });
 /* ------------------------------------------------------------ state setup */
 function initState() {
   const s = {};
-  if (product.type === 'hoodie') {
+  const k = kind();
+  if (k === 'plain') {
+    s.size = state.size || null;
+  } else if (k === 'hoodie') {
     const st = byId(STATEMENTS, product.ref);
     Object.assign(s, { statement: st.id, hoodie: state.hoodie || '#151515', fabric: 'souq-woven', colorway: 'souq-pop', size: state.size || null });
-  } else if (product.type === 'set') {
+  } else if (k === 'set') {
     const look = byId(LOOKS, product.ref);
     Object.assign(s, { statement: state.statement || look.statement, hoodie: look.hoodie, fabric: look.fabric, colors: look.fab, colorway: look.colorway, sizeH: state.sizeH || null, sizeS: state.sizeS || null });
   } else {
     const cw = byId(COLORWAYS, product.ref);
     Object.assign(s, { statement: 'S01', hoodie: '#151515', fabric: state.fabric || cw.fabric, colorway: cw.id, size: state.size || null });
   }
+  // A size this piece doesn't come in isn't carried over from the last one.
+  if (s.size && !sizesOf(product).includes(s.size)) s.size = null;
   state = s;
 }
 
 /* ---------------------------------------------------------------- gallery */
 function galleryItems() {
   const p = product;
-  if (p.type === 'hoodie') {
-    const st = byId(STATEMENTS, p.ref);
-    const black = state.hoodie === '#151515';
-    const items = [
-      { kind: 'img', src: st.back, alt: st.photo ? L(`صورة هودي «${st.quote.ar}»`, `Photo of the “${st.quote.en}” hoodie`) : L(`رسم ظهر هودي «${st.quote.ar}»`, `Drawing of the back of the “${st.quote.en}” hoodie`), label: L('الظهر', 'Back') },
-      { kind: 'art', src: st.art, alt: L('الطباعة من قريب', 'Print close-up'), label: L('الطباعة', 'Print') },
-      { kind: 'outfit', label: L('معاينة حيّة', 'Live preview') },
-    ];
-    // Coloured hoodies only exist as a live render — lead with it.
-    if (!black) items.unshift(items.pop());
-    return items;
-  }
-  if (p.type === 'set') {
-    const look = byId(LOOKS, p.ref);
-    return [
-      ...look.imgs.map((src, i) => ({ kind: 'img', src, alt: L(`رسم طقم ${look.ar}`, `Drawing of the ${look.en} set`), label: i ? L('القطعتين', 'Both pieces') : L('الإطلالة', 'The look') })),
-      { kind: 'outfit', label: L('معاينة حيّة', 'Live preview') },
-    ];
-  }
-  const cw = byId(COLORWAYS, p.ref);
-  return [
-    { kind: 'img', src: cw.img, alt: cw.photo ? L(`صورة شروال ${cw.ar} من الخلف`, `Photo of the ${cw.en} sirwal, back`) : L(`رسم ظهر شروال ${cw.ar}`, `Drawing of the ${cw.en} sirwal, back`), label: L('الظهر', 'Back') },
-    { kind: 'img', src: cw.detail, alt: L('«زوووط» الكبيرة من قريب', 'The big «ZOOOT» up close'), label: L('من قريب', 'Close-up') },
-    { kind: 'outfit', label: L('معاينة حيّة', 'Live preview'), zoom: 'sirwal' },
-  ];
+  const k = kind();
+  const labels = { hoodie: [L('الظهر', 'Back'), L('الطباعة', 'Print')], sirwal: [L('الظهر', 'Back'), L('من قريب', 'Close-up')], set: [L('الإطلالة', 'The look'), L('القطعتين', 'Both pieces')] }[k] || [];
+  const items = p.imgs.map((src, i) => {
+    const label = labels[i] || L(`صورة ${i + 1}`, `Picture ${i + 1}`);
+    return { kind: 'img', src, label, alt: p.imgs.length > 1 ? `${t(p.name)} — ${label}` : t(p.name) };
+  });
+  if (k === 'plain') return items;
+  const live = { kind: 'outfit', label: L('معاينة حيّة', 'Live preview'), zoom: k === 'sirwal' ? 'sirwal' : '' };
+  // Coloured hoodies only exist as a live render — lead with it.
+  return k === 'hoodie' && state.hoodie !== '#151515' ? [live, ...items] : [...items, live];
 }
 
 function renderGallery() {
   const host = $('[data-gallery]');
   const items = galleryItems();
   galleryIndex = Math.min(galleryIndex, items.length - 1);
+  const one = items.length > 1 ? '' : ' hidden';
   host.innerHTML = `
     <div class="g-stage" data-g-stage>
       ${items
         .map(
           (it, i) => `
         <div class="g-slide g-slide--${it.kind}${i === galleryIndex ? ' is-active' : ''}" data-g-slide="${i}" ${it.kind !== 'outfit' && finePointer ? 'data-zoom data-cursor="كبّر" data-cursor-en="ZOOM"' : ''}>
-          ${it.kind === 'outfit' ? `<div class="g-outfit${it.zoom ? ` g-outfit--${it.zoom}` : ''}" data-g-outfit></div><span class="g-note">${esc(L('معاينة رقمية — الألوان تقريبية', 'Digital preview — colours are approximate'))}</span>` : `<img src="${it.src}" alt="${esc(it.alt)}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} decoding="async" draggable="false">`}
+          ${it.kind === 'outfit' ? `<div class="g-outfit${it.zoom ? ` g-outfit--${it.zoom}` : ''}" data-g-outfit></div><span class="g-note">${esc(L('معاينة رقمية — الألوان تقريبية', 'Digital preview — colours are approximate'))}</span>` : `<img ${picAttrs(it.src, '(max-width: 900px) 100vw, 50vw')} alt="${esc(it.alt)}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} decoding="async" draggable="false">`}
         </div>`,
         )
         .join('')}
-      <span class="g-code num">${productCode(product)}</span>
-      <div class="g-arrows">
+      ${productCode(product) ? `<span class="g-code num">${productCode(product)}</span>` : ''}
+      <div class="g-arrows"${one}>
         <button class="icon-btn" type="button" data-g-prev aria-label="${esc(L('السابق', 'Previous'))}"><svg><use href="#i-arrow"/></svg></button>
         <button class="icon-btn" type="button" data-g-next aria-label="${esc(L('التالي', 'Next'))}"><svg><use href="#i-arrow"/></svg></button>
       </div>
     </div>
-    <div class="g-thumbs" role="tablist" aria-label="${esc(L('صور القطعة', 'Product images'))}">
+    <div class="g-thumbs"${one} role="tablist" aria-label="${esc(L('صور القطعة', 'Product images'))}">
       ${items
         .map(
           (it, i) => `<button type="button" class="g-thumb${i === galleryIndex ? ' is-active' : ''}" role="tab" aria-selected="${i === galleryIndex}" data-g-thumb="${i}" aria-label="${esc(it.label)}">
-            ${it.kind === 'outfit' ? `<span class="g-thumb-live"><svg><use href="#zooot-logo"/></svg><small>${esc(it.label)}</small></span>` : `<img src="${it.src}" alt="" loading="lazy">`}
+            ${it.kind === 'outfit' ? `<span class="g-thumb-live"><svg><use href="#zooot-logo"/></svg><small>${esc(it.label)}</small></span>` : `<img src="${esc(smallPic(it.src) || it.src)}" alt="" loading="lazy">`}
           </button>`,
         )
         .join('')}
@@ -152,7 +153,7 @@ function bindGallery() {
 
 /* ------------------------------------------------------------------- info */
 const sizeButtons = (key, current) =>
-  `<div class="opt-group" role="radiogroup" aria-label="${esc(ui(key === 'size' ? 'size' : key === 'sizeH' ? 'hoodieSize' : 'sirwalSize'))}">${CONFIG.sizes
+  `<div class="opt-group" role="radiogroup" aria-label="${esc(ui(key === 'size' ? 'size' : key === 'sizeH' ? 'hoodieSize' : 'sirwalSize'))}">${sizesOf(product)
     .map((s) => {
       const out = key === 'size' && soldOut(product, s);
       return `<button type="button" class="opt opt--size" role="radio" aria-checked="${current === s}" data-set="${key}" data-value="${s}" ${out ? `aria-disabled="true" title="${esc(ui('sizeSoldOut'))}"` : ''}>${s}</button>`;
@@ -160,9 +161,9 @@ const sizeButtons = (key, current) =>
     .join('')}</div>`;
 
 const statementButtons = (current, navigate) =>
-  `<div class="opt-group opt-group--statements" role="radiogroup" aria-label="${esc(ui('statement'))}">${SHOP_STATEMENTS.map(
+  `<div class="opt-group opt-group--statements" role="radiogroup" aria-label="${esc(ui('statement'))}">${liveStatements().map(
     (s) =>
-      `<button type="button" class="st-opt" role="radio" aria-checked="${current === s.id}" ${navigate ? `data-nav-product="hoodie-${s.n}"` : `data-set="statement" data-value="${s.id}"`} title="${esc(`«${s.quote.ar}»`)}">
+      `<button type="button" class="st-opt" role="radio" aria-checked="${current === s.id}" ${navigate ? `data-nav-product="${productOfDesign('hoodie', s.id).id}"` : `data-set="statement" data-value="${s.id}"`} title="${esc(`«${s.quote.ar}»`)}">
         <img src="${s.cut}" alt="" loading="lazy"><span class="num">S${s.n}</span>
       </button>`,
   ).join('')}</div>`;
@@ -180,8 +181,11 @@ function stockNote() {
   } else if (state.size && state.size in p.stock) {
     const n = Number(p.stock[state.size]);
     if (low(n)) text = L(`باقي ${n} بس من مقاس ${state.size} — لا تفوّتها`, `Only ${n} left in ${state.size} — don’t miss it`);
+  } else if (!p.sizes.length) {
+    const n = Number(p.stock.ONE);
+    if (low(n)) text = L(`باقي ${n} بس — لا تفوّتها`, `Only ${n} left — don’t miss it`);
   } else if (!state.size) {
-    const few = CONFIG.sizes.filter((s) => s in p.stock && low(Number(p.stock[s])));
+    const few = p.sizes.filter((s) => s in p.stock && low(Number(p.stock[s])));
     if (few.length) text = L(`كمية قليلة باقية من مقاس ${few.join(' و ')}`, `Low stock in ${few.join(', ')}`);
   }
   return text ? `<p class="pdp-low"><i aria-hidden="true"></i>${esc(text)}</p>` : '';
@@ -213,38 +217,60 @@ function notifyBox() {
 
 function details() {
   const p = product;
+  const k = kind();
+  const fabric = (type) => {
+    const f = fitOf(type).fabric;
+    return f ? [[L('الخامة', 'Fabric'), f]] : [];
+  };
   const hoodie = [
     [L('القصّة', 'Cut'), L('أوفرسايز · كتف ساقط · قبعة مزدوجة', 'Oversized · dropped shoulder · double-layer hood')],
-    [L('الخامة (مقترح)', 'Fabric (proposed)'), L('فليس قطني أو مخلوط؛ وزن أخف للمناخ الحار ووزن أثقل للشتاء — يُحدَّد بالعيّنات', 'Cotton or blended fleece; lighter weight for hot weather, heavier for winter — set with samples')],
-    [L('الطباعة', 'Print'), L('الظهر: شعار مصغّر (≈ 45%) أسفل الرقبة + العبارة الرئيسية · الصدر: شعار صغير', 'Back: mini logo (≈ 45%) below the neck + the main statement · Chest: small logo')],
-    [L('الأكمام', 'Sleeves'), L('اختياري: «ZOOOT» عمودي', 'Optional: vertical «ZOOOT»')],
+    ...fabric('hoodie'),
+    [L('الطباعة', 'Print'), L('الظهر: شعار صغير تحت الرقبة وتحته العبارة · الصدر: شعار صغير', 'Back: a small logo below the neck, then the statement · Chest: small logo')],
   ];
   const sirwal = [
-    [L('القماش', 'Fabric'), L('قماش شروال قطني أو مخلوط من السوق', 'Cotton or blended sirwal fabric from the souq')],
-    [L('الحزام', 'Waist'), L('حزام مطاطي بعرض مريح مع رباط · لسان «زوووط» المنسوج', 'Comfortable elastic waistband with drawstring · woven «ZOOOT» tongue')],
     [L('القصّة', 'Cut'), L('منطقة وسطى نازلة (قصّة تقليدية) · ساق واسعة · كف ريب عند الكاحل · جيوب جانبية عميقة', 'Dropped crotch (traditional cut) · wide leg · rib ankle cuff · deep side pockets')],
-    [L('التوقيع', 'Signature'), L('«زوووط» الكبيرة أعلى الخلف — طباعة شاشة قبل القص، أو DTF، أو تطريز للإصدارات الخاصة', 'The big «ZOOOT» across the top of the back — screen printed before cutting, DTF, or embroidered for special editions')],
+    ...fabric('sirwal'),
+    [L('الحزام', 'Waist'), L('حزام مطاطي بعرض مريح مع رباط · لسان «زوووط» المنسوج', 'Comfortable elastic waistband with drawstring · woven «ZOOOT» tongue')],
+    [L('التوقيع', 'Signature'), L('«زوووط» الكبيرة أعلى الخلف', 'The big «ZOOOT» across the top of the back')],
   ];
-  const rows = p.type === 'hoodie' ? hoodie : p.type === 'sirwal' ? sirwal : [...hoodie.slice(0, 3), ...sirwal.slice(0, 3)];
-  const st = byId(STATEMENTS, state.statement);
+  const rows = { hoodie, sirwal, set: [...hoodie, ...sirwal], plain: fabric(p.type) }[k];
   return `
-    <details class="acc" open>
-      <summary>${esc(L('التفاصيل', 'Details'))}<svg aria-hidden="true"><use href="#i-plus"/></svg></summary>
-      <dl class="spec">${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
-    </details>
     ${
-      p.type !== 'sirwal'
-        ? `<details class="acc">
-      <summary>${esc(L('طريقة الطباعة', 'Print method'))}<svg aria-hidden="true"><use href="#i-plus"/></svg></summary>
-      <p><span class="tag" style="--tag-bg:${st.methodColor}">${esc(st.method)}</span> ${esc(t(st.spec))}</p>
+      rows.length
+        ? `<details class="acc" open>
+      <summary>${esc(L('التفاصيل', 'Details'))}<svg aria-hidden="true"><use href="#i-plus"/></svg></summary>
+      <dl class="spec">${rows.map(([dt, dd]) => `<div><dt>${esc(dt)}</dt><dd>${esc(dd)}</dd></div>`).join('')}</dl>
     </details>`
         : ''
     }
     <details class="acc">
       <summary>${esc(L('التغليف', 'Packaging'))}<svg aria-hidden="true"><use href="#i-plus"/></svg></summary>
       <p>${esc(L('صندوق أسود بشريط أصفر، بطاقة شكر وستيكر الإصدار الأول.', 'A black box with a yellow band, a thank-you card and the first-drop sticker.'))}</p>
-    </details>
-    <p class="pdp-fine">${esc(L('الخامات والمقاسات النهائية تُعتمد بعيّنات المورّد.', 'Final materials and sizing are confirmed with supplier samples.'))}</p>`;
+    </details>`;
+}
+
+/** The fit guide: how the piece sits, and the owner's measurements (dashboard → Settings) once they're in. */
+function renderFitGuide() {
+  const type = product.type;
+  const { sizes } = fitOf(type);
+  const rows = CONFIG.sizes.filter((s) => product.sizes.includes(s) && sizes[s]?.some(Boolean));
+  const cols = (FIT_COLS[type] || []).map((c, i) => ({ ...c, i })).filter((c) => rows.some((s) => sizes[s][c.i]));
+  const how = {
+    hoodie: L('قصّة أوفرسايز بكتف ساقط وقبعة مزدوجة. خذ مقاسك المعتاد للقصّة الواسعة، أو أصغر بمقاس لقصّة أقرب.', 'Oversized cut with dropped shoulders and a double-layer hood. Take your usual size for the loose ZOOOT fit, or one size down for a closer fit.'),
+    sirwal: L('منطقة وسطى نازلة بالقصّة التقليدية، ساق واسعة، حزام مطاطي مع رباط، وكف ريب عند الكاحل. خذ مقاسك المعتاد — الرباط يضبط الباقي.', 'Traditional dropped crotch, wide legs, elastic waistband with a drawstring and rib cuffs at the ankle. Take your usual size — the drawstring does the rest.'),
+  }[type];
+  $('[data-fit-body]').innerHTML = `
+    ${how ? `<p>${esc(how)}</p>` : ''}
+    ${
+      rows.length
+        ? `<div class="fit-wrap"><table class="fit">
+        <caption>${esc(L('القياسات بالسنتيمتر، والقطعة مفرودة', 'Centimetres, with the piece laid flat'))}</caption>
+        <thead><tr><th scope="col">${esc(ui('size'))}</th>${cols.map((c) => `<th scope="col">${esc(t(c))}</th>`).join('')}</tr></thead>
+        <tbody>${rows.map((s) => `<tr><th scope="row">${s}</th>${cols.map((c) => `<td class="num">${esc(sizes[s][c.i] || '—')}</td>`).join('')}</tr>`).join('')}</tbody>
+      </table></div>`
+        : ''
+    }
+    <p class="sg-note">${esc(L('محتار بين مقاسين؟ راسلنا ونساعدك:', 'Between two sizes? Write to us and we’ll help:'))} <a href="mailto:${CONFIG.emails.support}" dir="ltr">${CONFIG.emails.support}</a></p>`;
 }
 
 function renderInfo() {
@@ -257,7 +283,17 @@ function renderInfo() {
   let kicker = '';
   let blurb = '';
   let options = '';
-  if (p.type === 'hoodie') {
+  const k = kind();
+  const sizeBlock = (no) => `
+      <div class="opt-block">
+        <p class="opt-title"><span>${no}${esc(ui('size'))}</span>${p.type === 'extra' ? '' : `<button type="button" class="link-btn" data-size-guide-open>${esc(L('دليل المقاسات', 'Fit guide'))}</button>`}</p>
+        ${sizeButtons('size', state.size)}
+      </div>`;
+  if (k === 'plain') {
+    kicker = `ZOOOT · ${(TYPE_LABEL[p.type]?.en || '').toUpperCase()}`;
+    blurb = t(p.sub);
+    options = p.sizes.length ? sizeBlock('') : '';
+  } else if (k === 'hoodie') {
     const st = byId(STATEMENTS, p.ref);
     const look = HOODIE_COLORS.find((h) => h.hex === state.hoodie)?.look;
     kicker = `STATEMENT S${st.n} · ${st.en.toUpperCase()}`;
@@ -272,12 +308,8 @@ function renderInfo() {
       <div class="opt-block">
         <p class="opt-title"><span>02 · ${esc(ui('statement'))}</span><b lang="ar">«${esc(st.quote.ar)}»</b></p>
         ${statementButtons(st.id, true)}
-      </div>
-      <div class="opt-block">
-        <p class="opt-title"><span>03 · ${esc(ui('size'))}</span><button type="button" class="link-btn" data-size-guide-open>${esc(L('دليل المقاسات', 'Fit guide'))}</button></p>
-        ${sizeButtons('size', state.size)}
-      </div>`;
-  } else if (p.type === 'set') {
+      </div>${p.sizes.length ? sizeBlock('03 · ') : ''}`;
+  } else if (k === 'set') {
     const look = byId(LOOKS, p.ref);
     const st = byId(STATEMENTS, state.statement);
     kicker = `LOOK ${look.n} · ${look.en.toUpperCase()}`;
@@ -311,21 +343,20 @@ function renderInfo() {
     options = `
       <div class="opt-block">
         <p class="opt-title"><span>01 · ${esc(ui('backLogo'))}</span><b>${esc(t({ ar: cw.ar, en: cw.en }))}</b></p>
-        <div class="opt-group" role="radiogroup" aria-label="${esc(ui('backLogo'))}">${SHOP_COLORWAYS.map(
-          (c) => `<button type="button" class="cw-opt" role="radio" aria-checked="${c.id === cw.id}" data-nav-product="sirwal-${c.id}" aria-label="${esc(t({ ar: c.ar, en: c.en }))}" style="--zl-fill:${c.fill};--zl-edge:${c.edge};--zl-shadow:${c.shadow}"><svg aria-hidden="true"><use href="#zooot-logo"/></svg></button>`,
+        <div class="opt-group" role="radiogroup" aria-label="${esc(ui('backLogo'))}">${liveColorways().map(
+          (c) => `<button type="button" class="cw-opt" role="radio" aria-checked="${c.id === cw.id}" data-nav-product="${productOfDesign('sirwal', c.id).id}" aria-label="${esc(t({ ar: c.ar, en: c.en }))}" style="--zl-fill:${c.fill};--zl-edge:${c.edge};--zl-shadow:${c.shadow}"><svg aria-hidden="true"><use href="#zooot-logo"/></svg></button>`,
         ).join('')}</div>
       </div>
       <div class="opt-block">
         <p class="opt-title"><span>02 · ${esc(ui('fabric'))}</span><b>${esc(t({ ar: fab.ar, en: fab.en }))}</b></p>
         <div class="opt-group" role="radiogroup" aria-label="${esc(ui('fabric'))}">${FABRICS.map(
-          (f) => `<button type="button" class="fab-opt" role="radio" aria-checked="${f.id === state.fabric}" data-set="fabric" data-value="${f.id}" aria-label="${esc(t({ ar: f.ar, en: f.en }))}" title="${esc(t({ ar: f.ar, en: f.en }))}" style="background-image:url(${f.img})"></button>`,
+          (f) => `<button type="button" class="fab-opt" role="radio" aria-checked="${f.id === state.fabric}" data-set="fabric" data-value="${f.id}" aria-label="${esc(t({ ar: f.ar, en: f.en }))}" title="${esc(t({ ar: f.ar, en: f.en }))}" style="background-image:url(${f.img.replace(".webp", "-sm.webp")})"></button>`,
         ).join('')}</div>
-      </div>
-      <div class="opt-block">
-        <p class="opt-title"><span>03 · ${esc(ui('size'))}</span><button type="button" class="link-btn" data-size-guide-open>${esc(L('دليل المقاسات', 'Fit guide'))}</button></p>
-        ${sizeButtons('size', state.size)}
-      </div>`;
+      </div>${p.sizes.length ? sizeBlock('03 · ') : ''}`;
   }
+
+  // The owner's own words win over the built-in text.
+  if (p.description) blurb = t(p.description);
 
   const fav = favs.has(p.id);
   host.innerHTML = `
@@ -336,7 +367,7 @@ function renderInfo() {
     </div>
     <p class="pdp-price num">${p.compareAt && p.compareAt > p.price ? `<s class="p-was">${formatPrice(p.compareAt)}</s> ` : ''}${formatPrice(p.price)}${soldOut(p) ? ` <span class="tag" style="--tag-bg:var(--magenta);vertical-align:middle">${esc(ui('soldOut'))}</span>` : ''}</p>
     ${p.rating?.count ? `<a class="pdp-rating" href="#reviews">${ratingLine(p.rating)}</a>` : ''}
-    <p class="pdp-blurb">${esc(blurb)}</p>
+    ${blurb ? `<p class="pdp-blurb">${esc(blurb)}</p>` : ''}
     <div class="pdp-options">${options}</div>
     ${stockNote()}
     <div class="pdp-actions">
@@ -352,11 +383,13 @@ function renderInfo() {
 
   $('[data-buy-name]').textContent = name;
   $('[data-buy-price]').textContent = formatPrice(p.price);
+  renderFitGuide();
 }
 
 /* -------------------------------------------------------------- sections */
 function renderWear() {
   const p = product;
+  $('[data-wear]').hidden = kind() === 'plain';
   const steps =
     p.type === 'sirwal'
       ? [
@@ -381,7 +414,7 @@ function renderWear() {
 
 function renderAnatomySection() {
   const sec = $('[data-anatomy]');
-  if (product.type === 'hoodie') {
+  if (!['sirwal', 'set'].includes(kind())) {
     sec.hidden = true;
     return;
   }
@@ -400,15 +433,15 @@ function renderAnatomySection() {
 
 function renderRelated() {
   const p = product;
-  // First the piece designed as its pair (hoodie S0n ↔ sirwal B0n), then a mix of both kinds.
-  const other = p.type === 'hoodie' ? 'sirwal' : 'hoodie';
+  // First its pair (hoodie i ↔ sirwal i in the dashboard's order), then a mix of everything else.
   const same = PRODUCTS.filter((x) => x.type === p.type);
-  const partners = PRODUCTS.filter((x) => x.type === other);
+  const partners = PRODUCTS.filter((x) => x.type === (p.type === 'hoodie' ? 'sirwal' : 'hoodie'));
   const i = Math.max(0, same.indexOf(p));
-  const pool = [partners[i], same[(i + 1) % same.length], partners[(i + 2) % partners.length], same[(i + 3) % same.length], partners[(i + 4) % partners.length]];
-  const items = [...new Set(pool)].filter((x) => x && x.id !== p.id && !x.hidden).slice(0, 4);
-  const host = $('[data-related]');
-  host.innerHTML = items.map((x) => productCard(x)).join('');
+  const pool = [partners[i % (partners.length || 1)]];
+  for (let k = 1; k < PRODUCTS.length; k++) pool.push(same[(i + k) % same.length], partners[(i + k) % (partners.length || 1)]);
+  const items = [...new Set([...pool, ...PRODUCTS])].filter((x) => x && x !== p).slice(0, 4);
+  $('.pdp-related').hidden = !items.length;
+  $('[data-related]').innerHTML = items.map((x) => productCard(x)).join('');
 }
 
 function renderAll() {
@@ -430,9 +463,8 @@ function bindInfo() {
       const next = productById(nav.dataset.navProduct);
       if (!next || next.id === product.id) return;
       product = next;
-      const url = new URL(location.href);
-      url.searchParams.set('id', next.id);
-      history.replaceState(null, '', url);
+      document.body.dataset.pid = next.id;
+      history.replaceState(null, '', productUrl(next));
       galleryIndex = 0;
       renderAll();
       if (!reduceMotion) gsap.from('.g-slide.is-active', { opacity: 0, scale: 1.04, duration: 0.6, ease: 'power2.out' });
@@ -516,9 +548,10 @@ function add() {
     toast(soldOut(p) ? ui('soldOutLong') : ui('sizeSoldOut'));
     return;
   }
-  const missing = p.type === 'set' ? !state.sizeH || !state.sizeS : !state.size;
+  const k = kind();
+  const missing = k === 'set' ? !state.sizeH || !state.sizeS : p.sizes.length && !state.size;
   if (missing) {
-    toast(p.type === 'set' ? ui('pickSizes') : ui('pickSize'));
+    toast(k === 'set' ? ui('pickSizes') : ui('pickSize'));
     const group = $('[data-info] [data-set^="size"]')?.closest('.opt-block');
     if (group && !reduceMotion) gsap.fromTo(group, { x: -10 }, { x: 0, duration: 0.6, ease: 'elastic.out(1, 0.3)' });
     group?.scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' });
@@ -526,14 +559,17 @@ function add() {
   }
   const st = byId(STATEMENTS, state.statement);
   const options = [];
-  if (p.type === 'hoodie') {
+  const size = state.size ? [{ label: UI.size, value: state.size }] : [];
+  if (k === 'plain') {
+    options.push(...size);
+  } else if (k === 'hoodie') {
     const look = HOODIE_COLORS.find((h) => h.hex === state.hoodie)?.look;
-    options.push({ label: UI.hoodieColor, value: { ar: look.ar, en: look.en }, swatch: state.hoodie }, { label: UI.size, value: state.size });
-  } else if (p.type === 'set') {
+    options.push({ label: UI.hoodieColor, value: { ar: look.ar, en: look.en }, swatch: state.hoodie }, ...size);
+  } else if (k === 'set') {
     options.push({ label: UI.statement, value: `S${st.n}` }, { label: UI.hoodieSize, value: state.sizeH }, { label: UI.sirwalSize, value: state.sizeS });
   } else {
     const fab = byId(FABRICS, state.fabric);
-    options.push({ label: UI.fabric, value: { ar: fab.ar, en: fab.en } }, { label: UI.size, value: state.size });
+    options.push({ label: UI.fabric, value: { ar: fab.ar, en: fab.en } }, ...size);
   }
   addToCart({ pid: p.id, name: p.name, img: p.imgs[0], price: p.price, options });
 }
@@ -551,7 +587,11 @@ function bindBuyBar() {
 }
 
 boot({
-  setup() {
+  async setup() {
+    product = await findProduct();
+    if (!product) return location.replace('shop.html'); // everything is hidden right now
+    document.body.dataset.pid = product.id;
+    let pics = product.imgs.join();
     renderAll();
     bindGallery();
     bindInfo();
@@ -570,7 +610,10 @@ boot({
     // Price / stock changed in the owner dashboard → refresh the buy box in place.
     window.addEventListener('catalog:change', () => {
       const keep = window.scrollY;
+      if (product.imgs.join() !== pics) renderGallery();
+      pics = product.imgs.join();
       renderInfo();
+      renderRelated();
       window.scrollTo(0, keep);
     });
     const mo = new MutationObserver(rewatch);

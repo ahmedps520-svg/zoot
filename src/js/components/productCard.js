@@ -1,18 +1,24 @@
-import { CONFIG, LOOKS, PRODUCTS, STATEMENTS, COLORWAYS, byId } from '../data.js';
+import { CONFIG, PRODUCTS, STATEMENTS, COLORWAYS, byId, designOf } from '../data.js';
 import { formatPrice, t, UI, ui } from '../core/i18n.js';
 import { esc } from '../core/ui.js';
 import { addToCart, toast } from '../core/ui.js';
 import { soldOut, storeSettings } from '../core/store.js';
 import { favs } from '../core/favs.js';
+import { picAttrs, productUrl, smallPic } from '../core/links.js';
 import { lockScroll } from '../core/motion.js';
 
-export const TYPE_LABEL = { set: UI.typeSet, hoodie: UI.typeHoodie, sirwal: UI.typeSirwal };
+export const TYPE_LABEL = { set: UI.typeSet, hoodie: UI.typeHoodie, sirwal: UI.typeSirwal, extra: UI.typeExtra };
 
+/** S01 / B01 / L01 for the pieces of Issue 01; nothing for pieces added in the dashboard. */
 export function productCode(p) {
-  if (p.type === 'set') return `L${byId(LOOKS, p.ref).n}`;
-  if (p.type === 'hoodie') return `S${byId(STATEMENTS, p.ref).n}`;
-  return `B0${COLORWAYS.findIndex((c) => c.id === p.ref) + 1}`;
+  const d = designOf(p);
+  if (!d) return '';
+  return p.type === 'set' ? `L${d.n}` : p.type === 'hoodie' ? `S${d.n}` : `B0${COLORWAYS.indexOf(d) + 1}`;
 }
+
+/** Sizes to choose from; [] = one size. (Sets ask for two sizes instead.) */
+export const sizesOf = (p) => (p.type === 'set' ? CONFIG.sizes : p.sizes);
+const sizeOption = (size) => (size ? [{ label: UI.size, value: size }] : []);
 
 const priceHTML = (p) =>
   `${p.compareAt && p.compareAt > p.price ? `<s class="p-was">${formatPrice(p.compareAt)}</s> ` : ''}${formatPrice(p.price)}`;
@@ -22,7 +28,9 @@ const quickHTML = (p) =>
     ? ''
     : p.type === 'set'
       ? `<div class="p-quick"><button type="button" class="btn btn--sm btn--block" data-quick-open="${p.id}">${esc(ui('pickSizes'))}</button></div>`
-      : `<div class="p-quick" role="group" aria-label="${esc(ui('quickAdd'))}"><span class="p-quick-label">${esc(ui('quickAdd'))} · ${esc(ui('size'))}</span>${CONFIG.sizes
+      : !p.sizes.length
+        ? `<div class="p-quick"><button type="button" class="btn btn--sm btn--block" data-quick="${p.id}" data-size="">${esc(ui('addToBag'))}</button></div>`
+        : `<div class="p-quick" role="group" aria-label="${esc(ui('quickAdd'))}"><span class="p-quick-label">${esc(ui('quickAdd'))} · ${esc(ui('size'))}</span>${p.sizes
           .map((s) => `<button type="button" data-quick="${p.id}" data-size="${s}" ${soldOut(p, s) ? `disabled aria-disabled="true" title="${esc(ui('sizeSoldOut'))}"` : ''}>${s}</button>`)
           .join('')}</div>`;
 
@@ -33,18 +41,22 @@ export function lowLeft(p) {
   return total > 0 && total <= (Number(storeSettings.low_stock_at) || 3) ? total : null;
 }
 
+/** Width of a card on screen: two per row on phones, four on computers. */
+const CARD_SIZES = '(max-width: 760px) 50vw, (max-width: 1100px) 33vw, 25vw';
+
 export function productCard(p, { quick = true } = {}) {
   if (p.hidden) return '';
   const name = t(p.name);
   const out = soldOut(p);
   const fav = favs.has(p.id);
   const left = lowLeft(p);
+  const code = productCode(p);
   return `
   <article class="p-card${out ? ' is-soldout' : ''}" data-id="${p.id}" data-type="${p.type}" data-price="${p.price}"${quick ? ' data-q="1"' : ''}>
     <div class="p-media">
-      <img src="${p.imgs[0]}" alt="${esc(name)}" loading="lazy" decoding="async">
-      ${p.imgs[1] ? `<img src="${p.imgs[1]}" alt="" loading="lazy" decoding="async">` : ''}
-      <div class="p-badges"><span class="tag ${p.type === 'set' ? 'tag--yellow' : p.type === 'hoodie' ? 'tag--ink' : ''}">${esc(t(TYPE_LABEL[p.type]))}</span><span class="p-num">${productCode(p)}</span></div>
+      <img ${picAttrs(p.imgs[0], CARD_SIZES)} alt="${esc(name)}" loading="lazy" decoding="async">
+      ${p.imgs[1] ? `<img ${picAttrs(p.imgs[1], CARD_SIZES)} alt="" loading="lazy" decoding="async">` : ''}
+      <div class="p-badges"><span class="tag ${p.type === 'set' ? 'tag--yellow' : p.type === 'hoodie' ? 'tag--ink' : ''}">${esc(t(TYPE_LABEL[p.type]))}</span>${code ? `<span class="p-num">${code}</span>` : ''}</div>
       ${out ? `<span class="p-soldout">${esc(ui('soldOut'))}</span>` : ''}
       ${left ? `<span class="p-low">${esc(t({ ar: `باقي ${left} بس`, en: `Only ${left} left` }))}</span>` : ''}
       <button type="button" class="p-fav" data-fav="${p.id}" aria-pressed="${fav}" aria-label="${esc(t({ ar: `أضف ${name} للمفضلة`, en: `Save ${name} to favourites` }))}"><svg aria-hidden="true"><use href="#i-heart${fav ? '-fill' : ''}"/></svg></button>
@@ -58,7 +70,7 @@ export function productCard(p, { quick = true } = {}) {
       <p class="p-sub">${esc(t(p.sub))}</p>
       <span class="sw-row" aria-hidden="true">${p.swatches.map((c) => `<i class="sw" style="--c:${c}"></i>`).join('')}</span>
     </div>
-    <a class="p-link" href="product.html?id=${p.id}" aria-label="${esc(name)}" data-cursor="شوفها" data-cursor-en="VIEW"></a>
+    <a class="p-link" href="${productUrl(p)}" aria-label="${esc(name)}" data-cursor="شوفها" data-cursor-en="VIEW"></a>
   </article>`;
 }
 
@@ -69,7 +81,7 @@ let sheet = null;
 let sheetState = null;
 
 const sizeRow = (p, key, current) =>
-  `<div class="opt-group" role="radiogroup" aria-label="${esc(ui(key))}">${CONFIG.sizes
+  `<div class="opt-group" role="radiogroup" aria-label="${esc(ui(key))}">${sizesOf(p)
     .map((s) => {
       const out = key === 'size' && soldOut(p, s);
       return `<button type="button" class="opt opt--size" role="radio" aria-checked="${current === s}" data-qs-set="${key}" data-value="${s}"${out ? ` aria-disabled="true" title="${esc(ui('sizeSoldOut'))}"` : ''}>${s}</button>`;
@@ -84,9 +96,9 @@ function renderSheet() {
   sheet.innerHTML = `
     <button class="icon-btn modal-close" type="button" data-qs-close aria-label="${esc(t({ ar: 'إغلاق', en: 'Close' }))}"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
     <div class="qs-head">
-      <img src="${p.imgs[0]}" alt="" width="120" height="150">
+      <img src="${esc(smallPic(p.imgs[0]) || p.imgs[0])}" alt="" width="120" height="150">
       <div>
-        <p class="kicker">${esc(t(TYPE_LABEL[p.type]))} · ${productCode(p)}</p>
+        <p class="kicker">${esc([t(TYPE_LABEL[p.type]), productCode(p)].filter(Boolean).join(' · '))}</p>
         <h2 class="qs-name" id="qs-title">${esc(name)}</h2>
         <p class="qs-price num">${priceHTML(p)}</p>
       </div>
@@ -102,16 +114,18 @@ function renderSheet() {
           ) +
           block(ui('hoodieSize'), '', sizeRow(p, 'hoodieSize', hoodieSize)) +
           block(ui('sirwalSize'), '', sizeRow(p, 'sirwalSize', sirwalSize))
-        : block(ui('size'), '', sizeRow(p, 'size', size))
+        : p.sizes.length
+          ? block(ui('size'), '', sizeRow(p, 'size', size))
+          : ''
     }
     <button class="btn btn--block qs-add" type="button" data-qs-add><svg aria-hidden="true"><use href="#i-bag"/></svg><span>${esc(ui('addToBag'))} — ${formatPrice(p.price)}</span></button>
-    <a class="qs-more" href="product.html?id=${p.id}">${esc(t({ ar: 'كل تفاصيل القطعة', en: 'Full product details' }))}<svg aria-hidden="true"><use href="#i-arrow"/></svg></a>`;
+    <a class="qs-more" href="${productUrl(p)}">${esc(t({ ar: 'كل تفاصيل القطعة', en: 'Full product details' }))}<svg aria-hidden="true"><use href="#i-arrow"/></svg></a>`;
 }
 
 function sheetAdd() {
   const { p, statement, size, hoodieSize, sirwalSize } = sheetState;
   if (soldOut(p)) return toast(ui('soldOutLong'));
-  const missing = p.type === 'set' ? !hoodieSize || !sirwalSize : !size;
+  const missing = p.type === 'set' ? !hoodieSize || !sirwalSize : p.sizes.length && !size;
   if (missing) {
     toast(p.type === 'set' ? ui('pickSizes') : ui('pickSize'));
     const row = sheet.querySelector(p.type === 'set' ? `[data-qs-set="${hoodieSize ? 'sirwalSize' : 'hoodieSize'}"]` : '[data-qs-set="size"]');
@@ -121,7 +135,7 @@ function sheetAdd() {
   const options =
     p.type === 'set'
       ? [{ label: UI.statement, value: `S${byId(STATEMENTS, statement).n}` }, { label: UI.hoodieSize, value: hoodieSize }, { label: UI.sirwalSize, value: sirwalSize }]
-      : [{ label: UI.size, value: size }];
+      : sizeOption(size);
   sheet.close();
   addToCart({ pid: p.id, name: p.name, img: p.imgs[0], price: p.price, options });
 }
@@ -170,7 +184,7 @@ export function bindQuickAdd(root, products) {
     const p = products.find((x) => x.id === b.dataset.quick);
     if (!p) return;
     if (soldOut(p, b.dataset.size)) return toast(ui('sizeSoldOut'));
-    addToCart({ pid: p.id, name: p.name, img: p.imgs[0], price: p.price, options: [{ label: UI.size, value: b.dataset.size }] });
+    addToCart({ pid: p.id, name: p.name, img: p.imgs[0], price: p.price, options: sizeOption(b.dataset.size) });
   });
 }
 
@@ -178,8 +192,7 @@ export function bindQuickAdd(root, products) {
 window.addEventListener('catalog:change', () => {
   document.querySelectorAll('.p-card[data-id]').forEach((card) => {
     const p = PRODUCTS.find((x) => x.id === card.dataset.id);
-    if (!p) return;
-    if (p.hidden) return card.remove();
+    if (!p) return card.remove();
     const fresh = document.createElement('div');
     fresh.innerHTML = productCard(p, { quick: card.dataset.q === '1' });
     const next = fresh.firstElementChild;

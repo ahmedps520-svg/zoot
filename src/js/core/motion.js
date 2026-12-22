@@ -270,8 +270,8 @@ export function runLoader() {
       }
       gsap.set(wipe, { y: 0, yPercent: 0 });
       done();
-      gsap.to(wipe, { yPercent: -100, duration: 0.85, ease: 'expo.inOut', delay: 0.05, onComplete: resolve });
-      setTimeout(resolve, 450); // start page intros while the wipe is still moving
+      gsap.to(wipe, { yPercent: -100, duration: 0.6, ease: 'expo.inOut', onComplete: resolve });
+      setTimeout(resolve, 250); // start page intros while the wipe is still moving
     });
   }
 
@@ -293,15 +293,15 @@ export function runLoader() {
         resolve();
       },
     });
-    tl.from(logo, { scale: 0.2, rotate: -14, opacity: 0, duration: 1, ease: 'back.out(2.2)' })
-      .to(n, { v: 1, duration: 1.1, ease: 'power2.inOut', onUpdate: () => (count.textContent = String(Math.round(n.v)).padStart(3, '0')) }, '-=0.6')
-      .to(logo, { scale: 1.08, duration: 0.18, yoyo: true, repeat: 1, ease: 'power2.inOut' })
-      .to(panels, { yPercent: 0, duration: 0.7, ease: 'expo.inOut', stagger: 0.07 }, '+=0.1')
+    // About a second and a half in all. On a slow phone the logo has been up long enough: straight to the panels.
+    if (performance.now() < 2000) tl.from(logo, { scale: 0.3, rotate: -12, opacity: 0, duration: 0.45, ease: 'back.out(2)' });
+    tl.to(n, { v: 1, duration: 0.35, ease: 'power2.inOut', onUpdate: () => (count.textContent = String(Math.round(n.v)).padStart(3, '0')) }, tl.duration() ? 0.1 : 0)
+      .to(panels, { yPercent: 0, duration: 0.35, ease: 'expo.inOut', stagger: 0.04 }, '+=0.05')
       .set(loader.querySelector('.loader-center'), { opacity: 0 })
       .set(loader, { background: 'transparent' })
       .set(loader.querySelector('.loader-dots'), { opacity: 0 })
-      .add(() => resolve(), '-=0.1')
-      .to(panels, { yPercent: -100, duration: 0.8, ease: 'expo.inOut', stagger: 0.07 });
+      .add(() => resolve())
+      .to(panels, { yPercent: -100, duration: 0.45, ease: 'expo.inOut', stagger: 0.04 });
     if (wipe) gsap.set(wipe, { y: 0, yPercent: 100 });
   });
 }

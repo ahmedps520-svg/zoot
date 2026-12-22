@@ -3,8 +3,9 @@
  * Matches Arabic and English names, statements, colourways, types and codes
  * (S01 / L01 / B01), forgiving hamza / taa marbuta / alef maqsura spellings.
  */
-import { COLORWAYS, LOOKS, PRODUCTS, STATEMENTS, byId } from '../data.js';
+import { byId, COLORWAYS, designOf, PRODUCTS } from '../data.js';
 import { formatPrice, getLang, t } from './i18n.js';
+import { productUrl, smallPic } from './links.js';
 import { lockScroll } from './motion.js';
 import { soldOut } from './store.js';
 
@@ -31,28 +32,20 @@ const TYPE_WORDS = {
   set: 'طقم اطقم الاطقم اطلاله set sets look outfit',
   hoodie: 'هودي هوديز هودية hoodie hoodies sweatshirt',
   sirwal: 'شروال شراويل سروال سراويل sirwal sirwals pants trousers',
+  extra: 'اكسسوار اكسسوارات كاب قبعه شنطه accessory accessories cap hat bag',
 };
 
-const code = (p) =>
-  p.type === 'set' ? `l${byId(LOOKS, p.ref)?.n}` : p.type === 'hoodie' ? `s${byId(STATEMENTS, p.ref)?.n}` : `b0${COLORWAYS.findIndex((c) => c.id === p.ref) + 1}`;
-
 function haystack(p) {
-  const bits = [p.name.ar, p.name.en, p.sub?.ar, p.sub?.en, TYPE_WORDS[p.type], code(p), p.id];
-  if (p.type === 'hoodie') {
-    const s = byId(STATEMENTS, p.ref);
-    bits.push(s?.quote?.ar, s?.quote?.en, s?.ar, s?.en);
-  } else if (p.type === 'set') {
-    const l = byId(LOOKS, p.ref);
-    const cw = byId(COLORWAYS, l?.colorway);
-    bits.push(l?.ar, l?.en, cw?.ar, cw?.en);
-  } else {
-    const c = byId(COLORWAYS, p.ref);
-    bits.push(c?.ar, c?.en, c?.note?.ar, c?.note?.en);
-  }
+  const d = designOf(p);
+  const cw = p.type === 'set' ? byId(COLORWAYS, d?.colorway) : null;
+  const code = !d ? '' : p.type === 'set' ? `l${d.n}` : p.type === 'hoodie' ? `s${d.n}` : `b0${COLORWAYS.indexOf(d) + 1}`;
+  const bits = [p.name.ar, p.name.en, p.sub.ar, p.sub.en, p.description?.ar, p.description?.en, TYPE_WORDS[p.type], code, p.id];
+  bits.push(d?.ar, d?.en, d?.quote?.ar, d?.quote?.en, d?.note?.ar, d?.note?.en, cw?.ar, cw?.en);
   return norm(bits.filter(Boolean).join(' '));
 }
 
 let index = null;
+window.addEventListener('catalog:change', () => (index = null));
 /** Products matching every word of the query, best matches first. */
 export function searchProducts(q) {
   const words = norm(q).split(' ').filter(Boolean);
@@ -107,8 +100,8 @@ function renderResults() {
        <ul class="srch-list">${hits
          .slice(0, 8)
          .map(
-           (p) => `<li><a href="product.html?id=${p.id}" class="srch-item">
-             <img src="${p.imgs[0]}" alt="" loading="lazy" width="56" height="70">
+           (p) => `<li><a href="${productUrl(p)}" class="srch-item">
+             <img src="${esc(smallPic(p.imgs[0]) || p.imgs[0])}" alt="" loading="lazy" width="56" height="70">
              <span><b>${esc(t(p.name))}</b><small>${esc(t(p.sub))}</small></span>
              <span class="num srch-price">${soldOut(p) ? esc(L('نفدت', 'Sold out')) : formatPrice(p.price)}</span>
            </a></li>`,
@@ -143,7 +136,7 @@ function build() {
     if (!q) return;
     remember(q);
     const hits = searchProducts(q);
-    location.href = hits.length === 1 ? `product.html?id=${hits[0].id}` : `shop.html?q=${encodeURIComponent(q)}`;
+    location.href = hits.length === 1 ? productUrl(hits[0]) : `shop.html?q=${encodeURIComponent(q)}`;
   });
   dlg.addEventListener('click', (e) => {
     if (e.target === dlg || e.target.closest('[data-search-close]')) return dlg.close();

@@ -36,7 +36,8 @@ export async function boot({ setup, intro } = {}) {
   initMarquees();
   initMagnetic();
   initCursor();
-  await document.fonts?.ready;
+  // The lettering first, but a slow connection doesn't hold the page back for it.
+  await Promise.race([document.fonts?.ready, new Promise((r) => setTimeout(r, 700))]);
   await runLoader();
   intro?.(ctx);
   initReveals();

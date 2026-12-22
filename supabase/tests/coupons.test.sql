@@ -36,7 +36,7 @@ begin
   end;
   begin
     perform public.create_order('{"customer_name":"Early","customer_phone":"0501110001","city":"Riyadh","address":"x",
-          "coupon":"TEST30-ENV","items":[{"pid":"sirwal-late-night","qty":1,"size":"M"}]}');
+          "coupon":"TEST30-ENV","items":[{"pid":"sirwal-souq-pop","qty":1,"size":"M"}]}');
     raise exception 'should fail';
   exception when others then
     assert sqlerrm = 'coupon_invalid', 'early order: ' || sqlerrm;
@@ -64,7 +64,7 @@ begin
   assert (r ->> 'discount')::numeric = 68.70 and r ->> 'kind' = 'percent', 'preview 30% of 229: ' || r::text;
 
   o := public.create_order('{"customer_name":"Sara","customer_phone":"0501110001","city":"Riyadh","address":"x",
-        "coupon":"test30-env","items":[{"pid":"sirwal-late-night","qty":1,"size":"M"}]}');
+        "coupon":"test30-env","items":[{"pid":"sirwal-souq-pop","qty":1,"size":"M"}]}');
   sub := (o ->> 'subtotal')::numeric;
   assert (o ->> 'discount')::numeric = round(sub * 0.30, 2), 'server-side 30%: ' || o::text;
   assert (o ->> 'total')::numeric = sub - round(sub * 0.30, 2) + (o ->> 'shipping')::numeric, 'total after discount';
@@ -73,22 +73,22 @@ begin
 
   -- a client-sent discount is ignored for customers
   o := public.create_order('{"customer_name":"Cheeky","customer_phone":"0501110009","city":"Riyadh","address":"x",
-        "discount":"999","items":[{"pid":"sirwal-late-night","qty":1,"size":"M"}]}');
+        "discount":"999","items":[{"pid":"sirwal-souq-pop","qty":1,"size":"M"}]}');
   assert (o ->> 'discount')::numeric = 0, 'no discount without a coupon';
 
   begin
     perform public.create_order('{"customer_name":"Sara again","customer_phone":"+966 50 111 0001","city":"Riyadh","address":"x",
-          "coupon":"TEST30-ENV","items":[{"pid":"sirwal-late-night","qty":1,"size":"M"}]}');
+          "coupon":"TEST30-ENV","items":[{"pid":"sirwal-souq-pop","qty":1,"size":"M"}]}');
     raise exception 'should fail';
   exception when others then
     assert sqlerrm = 'coupon_already_used', 'once per mobile: ' || sqlerrm;
   end;
 
   perform public.create_order('{"customer_name":"Noura","customer_phone":"0501110002","city":"Riyadh","address":"x",
-        "coupon":"TEST30-ENV","items":[{"pid":"sirwal-late-night","qty":1,"size":"M"}]}');
+        "coupon":"TEST30-ENV","items":[{"pid":"sirwal-souq-pop","qty":1,"size":"M"}]}');
   begin
     perform public.create_order('{"customer_name":"Third","customer_phone":"0501110003","city":"Riyadh","address":"x",
-          "coupon":"TEST30-ENV","items":[{"pid":"sirwal-late-night","qty":1,"size":"M"}]}');
+          "coupon":"TEST30-ENV","items":[{"pid":"sirwal-souq-pop","qty":1,"size":"M"}]}');
     raise exception 'should fail';
   exception when others then
     assert sqlerrm = 'coupon_used_up', 'max uses: ' || sqlerrm;
@@ -131,7 +131,7 @@ select set_config('request.jwt.claims', '{"role":"anon"}', false);
 do $$
 begin
   perform public.create_order('{"customer_name":"Third","customer_phone":"0501110003","city":"Riyadh","address":"x",
-        "coupon":"TEST30-ENV","items":[{"pid":"sirwal-late-night","qty":1,"size":"M"}]}');
+        "coupon":"TEST30-ENV","items":[{"pid":"sirwal-souq-pop","qty":1,"size":"M"}]}');
   assert not has_function_privilege('anon', 'public.coupon_stats()', 'execute'), 'stats are owner-only';
 end $$;
 

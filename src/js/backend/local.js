@@ -4,7 +4,7 @@
  * audit events, cancel → restock) so the dashboard behaves the same in both modes.
  * Tabs stay in sync through BroadcastChannel + storage events (live orders).
  */
-import { CONFIG, PRODUCTS } from '../data.js';
+import { CONFIG, SEED_ROWS } from '../data.js';
 import { DEMO_COURIERS, DEMO_OWNER } from './config.js';
 import { balanceOf, computeTotals, couponDiscount, FLOW, ONE, phoneKey, round2, SIZES } from './model.js';
 import * as T from '../../../supabase/functions/_shared/email-templates.js';
@@ -85,26 +85,7 @@ function tx(fn, change) {
 }
 
 /* ------------------------------------------------------------------ catalogue */
-const BASE = [
-  ...PRODUCTS.map((p, i) => ({
-    id: p.id,
-    type: p.type,
-    ref: p.ref,
-    name: p.name,
-    sub: p.sub,
-    description: null,
-    price: p.price,
-    compare_at_price: null,
-    images: p.imgs,
-    swatches: p.swatches,
-    sizes: p.type === 'set' ? [] : [...SIZES],
-    stock: null,
-    out_of_stock: false,
-    active: true,
-    sort: (i + 1) * 10,
-    builtin: true,
-  })),
-];
+const BASE = SEED_ROWS.map((p) => ({ ...p, active: true, builtin: true }));
 
 function products(db) {
   const merged = BASE.map((p) => ({ ...p, ...(db.products[p.id] || {}) }));
@@ -772,12 +753,12 @@ export const productsApi = {
   /** Demo: images are downscaled and kept inline (localStorage is small). */
   async uploadImage(file) {
     const bmp = await createImageBitmap(file);
-    const scale = Math.min(1, 900 / Math.max(bmp.width, bmp.height));
+    const scale = Math.min(1, 700 / Math.max(bmp.width, bmp.height));
     const c = document.createElement('canvas');
     c.width = Math.round(bmp.width * scale);
     c.height = Math.round(bmp.height * scale);
     c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
-    return c.toDataURL('image/webp', 0.8);
+    return c.toDataURL('image/webp', 0.75);
   },
 };
 

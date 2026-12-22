@@ -25,11 +25,11 @@ begin
   end;
   -- a ready order (no shipping company) and one going by SMSA
   r := public.create_order('{"customer_name":"Reem","customer_phone":"0507654321","city":"Riyadh","address":"Narjis 4",
-        "status":"preparing","payment_method":"cod","items":[{"pid":"sirwal-late-night","qty":1,"size":"M"}]}');
+        "status":"preparing","payment_method":"cod","items":[{"pid":"sirwal-souq-pop","qty":1,"size":"M"}]}');
   perform set_config('test.ready', r ->> 'id', false);
   perform set_config('test.ready_no', r ->> 'order_no', false);
   r := public.create_order('{"customer_name":"Smsa","customer_phone":"0507654322","city":"Abha","address":"x",
-        "status":"preparing","items":[{"pid":"sirwal-late-night","qty":1,"size":"M"}]}');
+        "status":"preparing","items":[{"pid":"sirwal-souq-pop","qty":1,"size":"M"}]}');
   update public.orders set courier = 'SMSA' where id = (r ->> 'id')::uuid;
   perform set_config('test.smsa', r ->> 'id', false);
 end $$;

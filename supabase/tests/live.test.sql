@@ -9,7 +9,7 @@ do $$
 declare r jsonb; t jsonb;
 begin
   r := public.create_order('{"customer_name":"Live","customer_phone":"0509990001","city":"Riyadh","address":"x",
-        "items":[{"pid":"sirwal-late-night","qty":1,"size":"M"}]}');
+        "items":[{"pid":"sirwal-souq-pop","qty":1,"size":"M"}]}');
   perform set_config('test.live', r ->> 'id', false);
   t := public.track_order(r ->> 'order_no', '+966 50 999 0001');
   assert t ->> 'id' = r ->> 'id', 'tracking hands out the live topic (order id)';

@@ -82,5 +82,19 @@ export function waNumber(p) {
 }
 
 export const SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
+
+/** Columns of the size chart per kind of piece (settings.public.fit, see core/fit.js). */
+export const FIT_COLS = {
+  hoodie: [
+    { ar: 'الطول', en: 'Length' },
+    { ar: 'عرض الصدر', en: 'Chest width' },
+    { ar: 'طول الكم', en: 'Sleeve' },
+  ],
+  sirwal: [
+    { ar: 'الطول', en: 'Length' },
+    { ar: 'عرض الخصر', en: 'Waist width' },
+    { ar: 'عرض الورك', en: 'Hip width' },
+  ],
+};
 /** Stock key for one-size products (sets, accessories). */
 export const ONE = 'ONE';

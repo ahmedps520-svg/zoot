@@ -118,6 +118,8 @@ function checkoutError(err) {
     invalid_short_address: ['short_address', 'تأكد من العنوان المختصر: ٤ حروف بعدها ٤ أرقام.', 'Check your short address: 4 letters then 4 numbers.'],
     invalid_pin: ['pin', 'حرّك الدبوس على بيتك داخل السعودية.', 'Move the map pin onto your home in Saudi Arabia.'],
   };
+  if (msg === 'too_many') return { text: T('وصلتنا طلبات كثيرة منك في وقت قصير. انتظر ساعة وجرّب، أو راسلنا على support@zooot.shop.', 'That’s a lot of orders in a short time. Try again in an hour, or write to support@zooot.shop.') };
+  if (msg.startsWith('invalid_size')) return { text: T('مقاس وحدة من القطع ما عاد متوفر — ارجع للسلة، احذفها واختر مقاسها من جديد.', 'A size in your bag is no longer offered. Go back to your bag, remove that piece and pick its size again.') };
   if (map[msg]) return { text: T(map[msg][1], map[msg][2]), field: map[msg][0] };
   return { text: T('ما قدرنا نرسل طلبك — تأكد من الإنترنت وجرّب مرة ثانية.', 'We couldn’t send your order — check your connection and try again.') };
 }

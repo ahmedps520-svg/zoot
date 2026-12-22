@@ -12,7 +12,8 @@ import { getLang } from '../core/i18n.js';
 gsap.registerPlugin(Flip);
 
 const params = new URLSearchParams(location.search);
-const TYPES = ['hoodie', 'sirwal', 'fav'];
+const KINDS = ['hoodie', 'sirwal', 'extra'];
+const TYPES = [...KINDS, 'fav'];
 let filter = TYPES.includes(params.get('type')) ? params.get('type') : 'all';
 let sort = 'featured';
 let query = (params.get('q') || '').trim().slice(0, 60);
@@ -91,8 +92,11 @@ boot({
     render(grid);
     const counts = () => {
       const live = PRODUCTS.filter((p) => !p.hidden);
-      ['all', 'hoodie', 'sirwal'].forEach((k) => {
-        $(`[data-count-for="${k}"]`).textContent = k === 'all' ? live.length : live.filter((p) => p.type === k).length;
+      $('[data-count-for="all"]').textContent = live.length;
+      KINDS.forEach((k) => {
+        const n = live.filter((p) => p.type === k).length;
+        $(`[data-count-for="${k}"]`).textContent = n;
+        $(`[data-filter="${k}"]`).hidden = !n && filter !== k;
       });
       $('[data-count-for="fav"]').textContent = live.filter((p) => favs.has(p.id)).length;
     };

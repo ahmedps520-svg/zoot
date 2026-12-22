@@ -3,16 +3,17 @@ import '../../styles/story.css';
 import { gsap, reduceMotion } from '../core/motion.js';
 import { $, esc, toast } from '../core/ui.js';
 import { t, ui } from '../core/i18n.js';
-import { FABRICS, LOOKS, PALETTE, SHOP_COLORWAYS as COLORWAYS, SHOP_STATEMENTS as STATEMENTS } from '../data.js';
+import { FABRICS, liveColorways, liveStatements, LOOKS, PALETTE, productOfDesign } from '../data.js';
+import { picAttrs, productUrl } from '../core/links.js';
 import { renderAnatomy } from '../components/hotspots.js';
 
 const L = (ar, en) => t({ ar, en });
 
 function render() {
-  $('[data-cw-grid]').innerHTML = COLORWAYS.map(
+  $('[data-cw-grid]').innerHTML = liveColorways().map(
     (c) => `
-    <a class="cw-card" href="product.html?id=sirwal-${c.id}" data-cursor="شوفه" data-cursor-en="VIEW">
-      <span class="cw-media"><img src="${c.detail}" alt="${esc(L(`رسم شروال ${c.ar} من الخلف`, `Drawing of the ${c.en} sirwal from behind`))}" loading="lazy"></span>
+    <a class="cw-card" href="${productUrl(productOfDesign('sirwal', c.id))}" data-cursor="شوفه" data-cursor-en="VIEW">
+      <span class="cw-media"><img ${picAttrs(c.detail, '(max-width: 700px) 100vw, 33vw')} alt="${esc(L(`شروال ${c.ar} من الخلف`, `The ${c.en} sirwal from behind`))}" loading="lazy"></span>
       <span class="cw-info"><strong>${esc(L(c.ar, c.en))}</strong><small>${esc(t(c.note))}</small></span>
       <span class="sw-row" aria-hidden="true"><i class="sw" style="--c:${c.fill}"></i><i class="sw" style="--c:${c.edge}"></i><i class="sw" style="--c:${c.shadow}"></i></span>
     </a>`,
@@ -44,13 +45,13 @@ function render() {
 
   renderAnatomy($('[data-anatomy]'));
 
-  $('[data-methods]').innerHTML = STATEMENTS.map(
+  $('[data-methods]').innerHTML = liveStatements().map(
     (s) => `
-    <a class="method" href="product.html?id=hoodie-${s.n}">
+    <a class="method" href="${productUrl(productOfDesign('hoodie', s.id))}">
       <span class="method-art"><img src="img/statements/art-${s.id.toLowerCase()}-800.webp" alt="${esc(`«${s.quote.ar}»`)}" loading="lazy"></span>
       <span class="method-info">
-        <span class="method-top"><span class="tag" style="--tag-bg:${s.methodColor}">${esc(s.method)}</span><strong><span class="num">${s.n}</span> · ${esc(L(s.ar, s.en))}</strong></span>
-        <small>${esc(t(s.spec))}</small>
+        <span class="method-top"><span class="tag" style="--tag-bg:${s.methodColor}">${esc(t(s.mood))}</span><strong><span class="num">${s.n}</span> · ${esc(L(s.ar, s.en))}</strong></span>
+        <small>${esc(t(s.quote))}</small>
       </span>
     </a>`,
   ).join('');
@@ -60,6 +61,7 @@ boot({
   setup() {
     render();
     window.addEventListener('langchange', render);
+    window.addEventListener('catalog:change', render);
     document.addEventListener('click', async (e) => {
       const pal = e.target.closest('[data-hex]');
       if (!pal) return;

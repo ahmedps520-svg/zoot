@@ -1,5 +1,5 @@
 import { VAPID_PUBLIC_KEY } from '../../js/backend/config.js';
-import { PAYMENT_METHODS } from '../../js/backend/model.js';
+import { FIT_COLS, PAYMENT_METHODS, SIZES } from '../../js/backend/model.js';
 import { installApp, reload, render, store } from '../main.js';
 import { L, bad, chime, confirmDialog, dialog, download, esc, icon, lang, ok, setLang, tr } from '../ui.js';
 import { busy, mount } from './common.js';
@@ -35,6 +35,10 @@ async function enablePush() {
 let ping = null;
 /** What the storefront checkout can offer (manual payments can still use any method). */
 const CHECKOUT_METHODS = ['online', 'cod'];
+const FIT_KINDS = [
+  { id: 'hoodie', ar: 'الهودي', en: 'Hoodies', hint: 'مثال: قطن ١٠٠٪، ٤٠٠ جرام' },
+  { id: 'sirwal', ar: 'الشروال', en: 'Sirwals', hint: 'مثال: قطن منسوج مع بطانة خفيفة' },
+];
 
 export default {
   render(host) {
@@ -126,6 +130,26 @@ export default {
             <label class="switch"><input type="checkbox" name="demo_notice" ${pub.demo_notice === false ? '' : 'checked'}>${esc(L('تنبيه «متجر تجريبي» في صفحة الدفع (طفّه لما تبدأ البيع فعليًا)', '“Demo store” notice at checkout (switch it off when you really start selling)'))}</label>
             <label class="switch"><input type="checkbox" name="whatsapp_button" ${pub.whatsapp_button === false ? '' : 'checked'}>${esc(L('زر واتساب العائم في كل الصفحات (يحتاج رقم واتساب المتجر)', 'Floating WhatsApp button on every page (needs the store WhatsApp number)'))}</label>
             <div class="row"><button class="b b-primary" type="submit">${icon('check')}${esc(L('حفظ', 'Save'))}</button><a class="b b-ghost" href="../help.html" target="_blank" rel="noopener">${icon('out')}${esc(L('شوف صفحة السياسات', 'View the policies page'))}</a></div>
+          </form>
+
+          <form class="card" data-form="fit" style="display:grid;gap:12px">
+            <div class="card-h" style="margin:0"><h2>${esc(L('الخامة ودليل المقاسات', 'Fabric & size guide'))}</h2><small>${esc(L('يظهر في صفحة كل منتج', 'Shown on every product page'))}</small></div>
+            <p class="muted" style="font-size:13px;margin:0">${esc(L('قيس القطعة وهي مفرودة على الطاولة، واكتب الأرقام بالسنتيمتر. الخانة الفاضية ما تظهر للعملاء.', 'Measure the piece laid flat on a table, in centimetres. Customers don’t see empty boxes.'))}</p>
+            ${FIT_KINDS.map((k) => {
+              const f = pub.fit?.[k.id] || {};
+              return `<fieldset class="f" style="border:1.5px dashed var(--line);border-radius:14px;padding:12px;display:grid;gap:10px">
+              <legend style="padding:0 6px;font-weight:800">${esc(L(k.ar, k.en))}</legend>
+              <div class="grid-2">
+                <label class="f"><span>${esc(L('الخامة', 'Fabric'))}</span><input name="fab_${k.id}_ar" maxlength="140" value="${esc(f.fabric_ar || '')}" placeholder="${esc(k.hint)}"></label>
+                <label class="f"><span>${esc(L('الخامة بالإنجليزي', 'Fabric (English)'))}</span><input name="fab_${k.id}_en" dir="ltr" maxlength="140" value="${esc(f.fabric_en || '')}"></label>
+              </div>
+              <table class="fit-table"><thead><tr><th></th>${FIT_COLS[k.id].map((c) => `<th scope="col">${esc(tr(c))}</th>`).join('')}</tr></thead>
+              <tbody>${SIZES.map(
+                (s) => `<tr><th scope="row">${s}</th>${FIT_COLS[k.id].map((c, i) => `<td><input name="fit_${k.id}_${s}_${i}" type="number" min="0" max="250" step="0.5" inputmode="decimal" value="${esc(f.sizes?.[s]?.[i] || '')}" aria-label="${esc(`${s} · ${tr(c)}`)}"></td>`).join('')}</tr>`,
+              ).join('')}</tbody></table>
+            </fieldset>`;
+            }).join('')}
+            <button class="b b-primary" type="submit" style="justify-self:start">${esc(L('حفظ', 'Save'))}</button>
           </form>
 
           <form class="card" data-form="notifications" style="display:grid;gap:12px">
@@ -278,10 +302,23 @@ export default {
           demo_notice: Boolean(d.demo_notice),
         };
         if (value.sbc_url && !/^https:\/\//i.test(value.sbc_url)) return bad(new Error(L('رابط التوثيق لازم يبدأ بـ https://', 'The verification link must start with https://')));
+      } else if (key === 'fit') {
+        value = {
+          fit: Object.fromEntries(
+            FIT_KINDS.map(({ id }) => [
+              id,
+              {
+                fabric_ar: d[`fab_${id}_ar`].trim(),
+                fabric_en: d[`fab_${id}_en`].trim(),
+                sizes: Object.fromEntries(SIZES.map((s) => [s, FIT_COLS[id].map((_, i) => String(d[`fit_${id}_${s}_${i}`] || '').trim())]).filter(([, row]) => row.some(Boolean))),
+              },
+            ]),
+          ),
+        };
       } else {
         value = { owner_email: d.owner_email.trim().toLowerCase(), owner_new_order: Boolean(d.owner_new_order), status_emails: Boolean(d.status_emails) };
       }
-      const target = key === 'shop' ? 'public' : key;
+      const target = ['shop', 'fit'].includes(key) ? 'public' : key;
       const out = await busy(form.querySelector('[type=submit]'), () => store.api.settings.save(target, value), L('انحفظت الإعدادات', 'Settings saved'));
       if (out) store.settings = out;
     });

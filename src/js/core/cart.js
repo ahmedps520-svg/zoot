@@ -3,8 +3,6 @@
  * options so the same hoodie in two sizes is two lines.
  * Line: { key, pid, name:{ar,en}, img, price, qty, options:[{label:{ar,en}, value:{ar,en}|string, swatch?}], meta? }
  */
-import { productById } from '../data.js';
-
 const KEY = 'zooot-cart-v1';
 
 const read = () => {
@@ -16,22 +14,7 @@ const read = () => {
   }
 };
 
-// Only pieces the shop still sells (old sets and retired pieces drop out of saved bags).
-const sellable = (l) => Boolean(l && productById(l.pid));
-// Product pictures are redrawn from time to time: older bags keep the current one.
-const fresh = (l) => {
-  const img = productById(l.pid)?.imgs?.[0];
-  return img && l.img !== img ? { ...l, img } : l;
-};
 let lines = read();
-if (!lines.every((l) => sellable(l) && fresh(l) === l)) {
-  lines = lines.filter(sellable).map(fresh);
-  try {
-    localStorage.setItem(KEY, JSON.stringify(lines));
-  } catch {
-    /* ignore */
-  }
-}
 
 const persist = () => {
   try {
@@ -74,12 +57,22 @@ export const cart = {
     lines = [];
     persist();
   },
+  /** Bring the bag in line with what's on sale now: current name, photo and price; retired pieces drop out. */
+  sync(products) {
+    const next = lines.flatMap((l) => {
+      const p = products.find((x) => x.id === l.pid);
+      return p ? [{ ...l, name: p.name, img: p.imgs[0], price: p.price }] : [];
+    });
+    if (JSON.stringify(next) === JSON.stringify(lines)) return;
+    lines = next;
+    persist();
+  },
 };
 
 // Keep tabs in sync.
 window.addEventListener('storage', (e) => {
   if (e.key === KEY) {
-    lines = read().filter(sellable);
+    lines = read();
     window.dispatchEvent(new CustomEvent('cart:change', { detail: { lines } }));
   }
 });

@@ -1,2 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /admin/
+Disallow: /courier/
+
+Sitemap: https://zooot.shop/sitemap.xml

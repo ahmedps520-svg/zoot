@@ -20,7 +20,8 @@ const rules = () => {
   const fee = Number(s.shipping_fee) || 0;
   const free = Number(s.free_shipping_over) || 0;
   return {
-    days,
+    // ١ يوم واحد، ٢ يومين، ٣–١٠ أيام، ١١+ يوم
+    daysText: L(days === 1 ? 'يوم واحد' : days === 2 ? 'يومين' : `${days} ${days <= 10 ? 'أيام' : 'يوم'}`, `${days} day${days === 1 ? '' : 's'}`),
     deliveryDays: String(s.delivery_days || '').trim() || L('٢ إلى ٥', '2–5'),
     fee,
     free,
@@ -60,8 +61,8 @@ function sections() {
       icon: 'i-return',
       title: L('الاستبدال والاسترجاع', 'Exchange & returns'),
       intro: L(
-        `تقدر تستبدل أو ترجّع أي قطعة خلال ${r.days} أيام من يوم ما توصلك.`,
-        `You can exchange or return any piece within ${r.days} days of receiving it.`,
+        `تقدر تستبدل أو ترجّع أي قطعة خلال ${r.daysText} من يوم ما توصلك.`,
+        `You can exchange or return any piece within ${r.daysText} of receiving it.`,
       ),
       blocks: [
         [
@@ -169,6 +170,7 @@ function sections() {
               L('عنوان التوصيل: العنوان المختصر أو موقعك على الخريطة، والمدينة والحي.', 'Your delivery address: short address or map pin, city and district.'),
               L('تفاصيل طلبك وطريقة الدفع وحالته.', 'Your order, how you paid and its status.'),
               L('صورة التسليم اللي يصوّرها المندوب عند الباب، وصور التقييم إذا أضفتها.', 'The delivery photo the courier takes at the door, and review photos if you add any.'),
+              L('لحماية المتجر من الطلبات الوهمية: رمز مشفّر من عنوان الإنترنت ورقم الجوال، نحتفظ فيه لفترة قصيرة بس.', 'To stop fake orders: a scrambled code made from your internet address and mobile number, kept only for a short time.'),
             ],
           ],
         ],
@@ -218,7 +220,7 @@ function sections() {
         ],
         [
           L('الاستبدال والاسترجاع', 'Exchange and returns'),
-          [L(`حسب سياسة الاستبدال والاسترجاع أعلاه (${r.days} أيام من الاستلام)، وبما يتوافق مع نظام التجارة الإلكترونية في المملكة.`, `As set out in the exchange & returns policy above (${r.days} days from delivery), in line with Saudi Arabia’s E-Commerce Law.`)],
+          [L(`حسب سياسة الاستبدال والاسترجاع أعلاه (${r.daysText} من الاستلام)، وبما يتوافق مع نظام التجارة الإلكترونية في المملكة.`, `As set out in the exchange & returns policy above (${r.daysText} from delivery), in line with Saudi Arabia’s E-Commerce Law.`)],
         ],
         [
           L('الحقوق', 'Rights'),

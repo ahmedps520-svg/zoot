@@ -1,0 +1,35 @@
+name: Refresh product pages
+
+# Products added or renamed in the dashboard show up in the shop at once. Their share previews (WhatsApp, X…) and the
+# sitemap are plain files made by the build, so once an hour this checks whether they are out of date and, only then,
+# starts a new deploy.
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Deploy when the products changed
+        run: |
+          now=$(node scripts/catalog.mjs --hash)
+          live=$(curl -fsSL "https://zooot.shop/catalog.txt?$RANDOM" || true)
+          echo "now: $now · on the site: $live"
+          if [ "$now" != "$live" ]; then gh workflow run deploy.yml --repo "$GITHUB_REPOSITORY" --ref main; fi
+        env:
+          VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+      # GitHub pauses scheduled workflows after 60 days without a commit; this keeps the timer running.
+      - run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/refresh.yml/enable"

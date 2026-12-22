@@ -1,6 +1,6 @@
 // Newsletter sign-up from the storefront footer: stores the subscriber and sends
-// the themed welcome email (only the first time). Public endpoint.
-import { corsHeaders, getSettings, json, serviceClient, SITE_URL, socials } from '../_shared/env.ts';
+// the themed welcome email (only the first time, and at most 100 a day). Public endpoint.
+import { corsHeaders, getSettings, json, serviceClient, SITE_URL, socials, statusFor } from '../_shared/env.ts';
 import { sendMail } from '../_shared/mail.ts';
 import { welcomeEmail } from '../_shared/email-templates.js';
 
@@ -17,11 +17,11 @@ Deno.serve(async (req) => {
   const email = String(input.email ?? '').trim().toLowerCase();
   const lang = input.lang === 'en' ? 'en' : 'ar';
 
-  const db = serviceClient();
+  const db = serviceClient(req);
   const { data, error } = await db.rpc('subscribe', { p_email: email, p_lang: lang, p_source: input.source ?? 'footer' });
-  if (error) return json({ error: error.message }, 400);
+  if (error) return json({ error: error.message }, statusFor(error.message));
 
-  if (data?.is_new) {
+  if (data?.send_welcome) {
     const { data: sub } = await db.from('subscribers').select('token').eq('email', email).single();
     const unsubscribeUrl = `${SITE_URL}/track.html?unsubscribe=${sub?.token}`;
     const settings = await getSettings(db);

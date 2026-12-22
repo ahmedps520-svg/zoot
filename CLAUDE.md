@@ -18,11 +18,26 @@ HTTPS" is a repo setting (Settings → Pages) only the owner can tick — until 
   the full-stop / earth-black / desert-cloud sirwals (`PHOTO_HOODIES` and `photo: true` on `COLORWAYS` in `src/js/data.js`); their
   email thumbnails are rendered from the photos.
 - No sets, 8 products (owner, 2026-12-21): hoodies S01 S02 S05 S06 + sirwals souq-pop, full-stop, earth-black,
-  desert-cloud, sold separately (`SHOP_STATEMENTS` / `SHOP_COLORWAYS` in `data.js`, listed as pairs; the other
+  desert-cloud, sold separately (listed as pairs by `sort`; the other
   statements/colourways stay as design data; `hoodie-03`, `hoodie-04`, `sirwal-late-night`, `sirwal-neon-heritage`
   are `active = false` in the live DB, old links open the first piece of the same kind). `LOOKS` stay only as styling data for
   the story page and drawings; `set-*` rows are `active = false` in the live DB; an old set link opens that look's
   hoodie and old set lines are dropped from bags.
+- Products come from the dashboard (2026-12-22): the `products` table is the catalogue. `PRODUCTS` in `src/js/data.js`
+  starts from the 8 built-in `SEED_ROWS` and `core/store.js` rebuilds it in place from the live rows (names, photos, sizes,
+  order, visibility, new products), cached in `zooot-catalog-v2` and seeded from the snapshot taken at build time.
+  Built-in rows have a `ref` (drawing + live preview); dashboard products don't (`type` hoodie / sirwal / `extra`) and are
+  the only ones that can be deleted. Don’t copy `PRODUCTS` at import time for something that must follow the dashboard:
+  re-render on the store sync like `pages/shop.js` does. Photos are shrunk in the browser (`src/admin/photo.js`) and uploaded
+  as `…-l.jpg` (shop), `…-s.jpg` (cards, emails) and `…-o.jpg` (share picture).
+- Every product has its own page `product-<id>.html` with its own title and share picture, made at build time by the Vite
+  plugin `scripts/product-pages.mjs` (also `sitemap.xml` and `catalog.txt`). A product added after the last build still
+  opens (`404.html` → `product.html?id=`); `.github/workflows/refresh.yml` compares `catalog.txt` with the database every
+  hour and redeploys when it changed. Build links with `productUrl()` from `core/links.js`.
+- Small pictures: after changing anything in `public/img/products`, `campaign` or `fabrics`, run `node scripts/make-small.mjs`
+  (`…-640.webp`, `…-800.webp`, `…-sm.webp`, share cards `public/og/<id>.jpg`).
+- Fabric text and the size chart (cm) live in `settings.public.fit` (dashboard → Settings → الخامة ودليل المقاسات); empty
+  until the owner sends real measurements. Don't invent them.
 - The store isn't live yet: checkout shows a "demo store" notice (on unless `settings.public.demo_notice === false`,
   dashboard → Settings → Store page switch).
 - Owner dashboard (PWA): `admin/` + `src/admin/`
@@ -34,7 +49,8 @@ HTTPS" is a repo setting (Settings → Pages) only the owner can tick — until 
   `supabase/functions/` (`place-order`, `subscribe`, `admin-email`, `verify-payment`, all `verify_jwt = false`, they
   check auth themselves).
 
-Commands: `npm run dev`, `npm run build`, `npm run seed:sql`, `PGHOST=… PGUSER=postgres npm run test:db`.
+Commands: `npm run dev`, `npm run build`, `npm run seed:sql`, `PGHOST=… PGUSER=postgres npm run test:db`. The database tests also run
+in `deploy.yml` before every deploy; a failure stops it, so keep test product names in step with the catalogue.
 
 ## The owner doesn't use a terminal or read docs
 
@@ -116,3 +132,8 @@ checkout and the email footer (`SUPPORT_EMAIL` in `supabase/functions/_shared/em
     `cr_number`, `freelance_number`, `vat_number`, `contact_email`, `sbc_url`, `return_days`, `delivery_days`,
     `low_stock_at`, `gift_on`, `gift_wrap_fee`, `whatsapp_button`. `help.html` renders the policies from them.
   - `subscribe` returns `welcome` to the sign-up popup.
+- Safer selling (`20261222000000_safer_selling.sql`, live 2026-12-22 in two pieces): `create_order` locks the product rows
+  (the last piece sells once; `scripts/test-last-piece.sh`) and rejects sizes a piece doesn't have. Limits per hour via
+  `rate_limit()`: 6 orders per phone or email, 40 orders per network, 15 newsletter sign-ups and 40 stock alerts per
+  network; 100 welcome emails a day. Errors come back as `too_many` (HTTP 429). `rate_hits` keeps scrambled keys for about
+  two days. Edge functions pass the visitor's address as `x-client-ip` (only trusted from the service role).

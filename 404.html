@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>404 — هالصفحة مو مزبوووطة · زوووط</title>
   <meta name="robots" content="noindex">
-  <script>/* Pages that no longer exist go to the shop instead of a dead end. */ if (/\/studio(\.html)?$/.test(location.pathname)) location.replace('shop.html');</script>
+  <script>/* Pages that no longer exist go to the shop instead of a dead end. */ if (/\/studio(\.html)?$/.test(location.pathname)) location.replace('/shop.html'); /* A product page not built yet, or retired: product.html sorts it out. */ var m = location.pathname.match(/\/product-([\w-]+)\.html$/); if (m) location.replace('/product.html?id=' + m[1]);</script>
   <!-- @include head.html -->
 </head>
 <body data-page="404" data-title-en="404 — This page isn’t just right · ZOOOT">

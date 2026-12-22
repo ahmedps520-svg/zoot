@@ -1,14 +1,15 @@
 /**
- * Live catalogue: prices, "sold out", hidden products and per-size stock come from
- * the owner dashboard. The last known state is cached so pages render with the
- * right prices immediately; a fresh copy is fetched on every page view and any
- * change is patched into the page (and the bag) without a reload.
+ * Live catalogue: the products themselves (names, photos, order, new and hidden pieces), prices, "sold out" and
+ * per-size stock come from the owner dashboard. The last known state is cached, and every build ships a copy
+ * (virtual:zooot-build, see vite.config.js), so pages render the right products immediately; a fresh copy is
+ * fetched on every page view and any change is patched into the page (and the bag) without a reload.
  */
-import { CONFIG, PRODUCTS } from '../data.js';
+import { catalog as BUILT } from 'virtual:zooot-build';
+import { CONFIG, PRODUCTS, productById, toProduct } from '../data.js';
 import { publicApi } from '../backend/public.js';
 import { cart } from './cart.js';
 
-const CACHE = 'zooot-catalog-v1';
+const CACHE = 'zooot-catalog-v2';
 export const storeSettings = { shipping_fee: 0, free_shipping_over: 0, payment_methods: ['cod'], whatsapp: '' };
 /** Star ratings for the product cards and the newsletter welcome offer (no code). */
 export const shopExtras = { ratings: {}, welcome: null };
@@ -21,59 +22,39 @@ const readCache = () => {
   }
 };
 
+const stateKey = () => JSON.stringify([PRODUCTS, storeSettings, shopExtras.welcome]);
+
+/** Put a snapshot on the page's data; true when anything changed. */
 function apply(snapshot) {
-  if (!snapshot?.rows?.length) return false;
-  let changed = false;
-  const set = (p, k, v) => {
-    if (JSON.stringify(p[k]) !== JSON.stringify(v)) {
-      p[k] = v;
-      changed = true;
-    }
-  };
-  for (const p of PRODUCTS) {
-    const row = snapshot.rows.find((r) => r.id === p.id);
-    set(p, 'hidden', !row);
-    if (!row) continue;
-    set(p, 'price', Number(row.price));
-    set(p, 'compareAt', row.compare_at_price ? Number(row.compare_at_price) : null);
-    set(p, 'soldOut', Boolean(row.out_of_stock) || (row.stock ? Object.values(row.stock).every((v) => Number(v) <= 0) : false));
-    set(p, 'stock', row.stock || null);
-    const r = snapshot.extras?.ratings?.[p.id];
-    set(p, 'rating', r ? { avg: Number(r[0]), count: Number(r[1]) } : null);
-  }
-  if (snapshot.extras) {
-    if (JSON.stringify(shopExtras.welcome) !== JSON.stringify(snapshot.extras.welcome || null)) changed = true;
-    Object.assign(shopExtras, { ratings: snapshot.extras.ratings || {}, welcome: snapshot.extras.welcome || null });
-  }
-  const before = JSON.stringify(storeSettings);
+  if (!Array.isArray(snapshot?.rows)) return false;
+  const before = stateKey();
+  if (snapshot.extras) Object.assign(shopExtras, { ratings: snapshot.extras.ratings || {}, welcome: snapshot.extras.welcome || null });
+  const next = snapshot.rows
+    .filter((row) => row.type !== 'custom')
+    .map((row) => {
+      const p = toProduct(row);
+      const r = shopExtras.ratings[p.id];
+      if (r) p.rating = { avg: Number(r[0]), count: Number(r[1]) };
+      // Keep the same object: the product page, the quick-add sheet… hold on to it.
+      return Object.assign(productById(p.id) || {}, p);
+    });
+  for (const p of PRODUCTS) if (!next.includes(p)) p.hidden = true;
+  PRODUCTS.splice(0, PRODUCTS.length, ...next);
   Object.assign(storeSettings, snapshot.settings || {});
-  if (JSON.stringify(storeSettings) !== before) changed = true; // e.g. online payment switched on
   if (storeSettings.whatsapp) CONFIG.whatsapp = storeSettings.whatsapp;
   for (const k of ['instagram', 'tiktok']) if (storeSettings[k]) CONFIG.socials[k] = storeSettings[k];
-  return changed;
+  return stateKey() !== before;
 }
 
 // Synchronously, before any page renders.
-apply(readCache());
+const cached = readCache();
+apply(cached && !(BUILT?.at > cached.at) ? cached : BUILT || cached);
 
 /** Is this product (or one size of it) unavailable? */
 export function soldOut(p, size) {
   if (!p || p.hidden || p.soldOut) return true;
   if (size && p.stock && size in p.stock) return Number(p.stock[size]) <= 0;
   return false;
-}
-
-/** Bring prices in the bag in line with the live catalogue. */
-function repriceCart() {
-  let touched = false;
-  for (const l of cart.lines) {
-    const price = PRODUCTS.find((p) => p.id === l.pid)?.price;
-    if (price != null && l.price !== price) {
-      l.price = price;
-      touched = true;
-    }
-  }
-  if (touched) cart.setQty(cart.lines[0].key, cart.lines[0].qty); // persist + notify
 }
 
 let syncing = null;
@@ -83,8 +64,9 @@ export function syncCatalog(force = false) {
     try {
       const api = await publicApi();
       const [rows, settings, extras] = await Promise.all([api.catalog(), api.publicSettings().catch(() => ({})), api.shopExtras?.().catch(() => null)]);
+      const FIELDS = ['id', 'type', 'ref', 'name', 'sub', 'description', 'price', 'compare_at_price', 'images', 'swatches', 'sizes', 'stock', 'out_of_stock'];
       const snapshot = {
-        rows: rows.map(({ id, price, compare_at_price, out_of_stock, stock }) => ({ id, price, compare_at_price, out_of_stock, stock })),
+        rows: rows.map((row) => Object.fromEntries(FIELDS.map((k) => [k, row[k]]))),
         settings,
         extras: extras || readCache()?.extras || null,
         at: Date.now(),
@@ -95,7 +77,7 @@ export function syncCatalog(force = false) {
       } catch {
         /* ignore */
       }
-      repriceCart();
+      cart.sync(PRODUCTS);
       if (changed) window.dispatchEvent(new CustomEvent('catalog:change'));
       return snapshot;
     } catch (e) {

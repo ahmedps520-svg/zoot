@@ -1,12 +1,12 @@
 /**
  * ZOOOT — DROP 001 catalogue.
- * Everything here comes from "ZOOOT Issue 01 — The Loud Launch" (pp. 45–64).
- * Prices are PLACEHOLDERS: the magazine marks quantities & prices as
- * "pending sample approval" — update CONFIG.prices before launch.
+ * The designs and wording come from "ZOOOT Issue 01 — The Loud Launch" (pp. 45–64).
+ * What the shop sells (pieces, names, prices, photos, sizes) comes from the dashboard: core/store.js replaces the
+ * built-in rows below. CONFIG.prices is only the starting price of those rows.
  */
 export const CONFIG = {
   currency: { ar: 'ر.س', en: 'SAR' },
-  prices: { hoodie: 289, sirwal: 229, set: 479 }, // TODO: confirm with the founders
+  prices: { hoodie: 289, sirwal: 229, set: 479 },
   sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'],
   // Fallback only — the owner dashboard (Settings) overrides it once set.
   whatsapp: '', // international format without "+", e.g. '9665XXXXXXXX'
@@ -128,35 +128,71 @@ export const LOOKS = [
 export const byId = (list, id) => list.find((x) => x.id === id);
 
 /**
- * What the shop sells (owner, 2026-12-21): 8 pieces, 4 hoodies + 4 sirwals, each sold on its own. The other
- * statements/colourways stay as design data for the drawings and LOOKS. Listed in pairs: hoodie i goes with
- * sirwal i ("complete the look", related pieces, the home scroller).
+ * The shop's products live in the database and are managed in the owner dashboard (names, photos, prices, sizes,
+ * order, visibility): core/store.js fills PRODUCTS from there on every visit. The 8 pieces below only seed a new
+ * database and keep the shop standing if it can't be reached. They're listed in pairs: hoodie i goes with
+ * sirwal i ("complete the look", related pieces, the home scroller), and so do the dashboard's in their order.
  */
-export const SHOP_STATEMENTS = ['S01', 'S02', 'S05', 'S06'].map((id) => byId(STATEMENTS, id));
-export const SHOP_COLORWAYS = ['souq-pop', 'full-stop', 'earth-black', 'desert-cloud'].map((id) => byId(COLORWAYS, id));
+const SEED_STATEMENTS = ['S01', 'S02', 'S05', 'S06'].map((id) => byId(STATEMENTS, id));
+const SEED_COLORWAYS = ['souq-pop', 'full-stop', 'earth-black', 'desert-cloud'].map((id) => byId(COLORWAYS, id));
 
-/** Shop catalogue (no sets since 2026-12-21; LOOKS stay as styling ideas for the story page and the drawings). */
-export const PRODUCTS = [
-  ...SHOP_STATEMENTS.map((s) => ({
+/** Same shape as the `products` table. */
+export const SEED_ROWS = [
+  ...SEED_STATEMENTS.map((s) => ({
     id: `hoodie-${s.n}`,
     type: 'hoodie',
     ref: s.id,
     name: { ar: `هودي «${s.quote.ar}»`, en: `“${s.quote.en}” Hoodie` },
     sub: { ar: `العبارة S${s.n} · ${s.ar}`, en: `Statement S${s.n} · ${s.en}` },
     price: CONFIG.prices.hoodie,
-    imgs: [s.back, s.art],
+    images: [s.back, s.art],
     swatches: s.colors,
   })),
-  ...SHOP_COLORWAYS.map((c) => ({
+  ...SEED_COLORWAYS.map((c) => ({
     id: `sirwal-${c.id}`,
     type: 'sirwal',
     ref: c.id,
     name: { ar: `شروال زوووط · ${c.ar}`, en: `ZOOOT Sirwal · ${c.en}` },
     sub: { ar: c.note.ar, en: c.note.en },
     price: CONFIG.prices.sirwal,
-    imgs: [c.img, c.detail],
+    images: [c.img, c.detail],
     swatches: [c.fill, c.edge, c.shadow],
   })),
-];
+].map((p, i) => ({ ...p, description: null, compare_at_price: null, sizes: [...CONFIG.sizes], stock: null, out_of_stock: false, sort: (i + 1) * 10 }));
 
+/** Shown for a product that has no photo yet. */
+export const NO_PHOTO = 'img/products/no-photo.svg';
+
+/** Database row → what the pages work with. */
+export function toProduct(row) {
+  const text = (v) => ({ ar: v?.ar || v?.en || '', en: v?.en || v?.ar || '' });
+  const stock = row.stock || null;
+  return {
+    id: row.id,
+    type: row.type,
+    ref: row.ref || null,
+    name: text(row.name),
+    sub: text(row.sub),
+    description: row.description?.ar || row.description?.en ? text(row.description) : null,
+    price: Number(row.price),
+    compareAt: row.compare_at_price ? Number(row.compare_at_price) : null,
+    imgs: row.images?.length ? [...row.images] : [NO_PHOTO],
+    swatches: [...(row.swatches || [])],
+    sizes: [...(row.sizes || [])],
+    stock,
+    soldOut: Boolean(row.out_of_stock) || (stock ? Object.values(stock).every((v) => Number(v) <= 0) : false),
+    rating: null,
+    hidden: false,
+  };
+}
+
+/** Everything on sale right now, in the dashboard's order. Always the same array: core/store.js updates it in place. */
+export const PRODUCTS = SEED_ROWS.map(toProduct);
 export const productById = (id) => PRODUCTS.find((p) => p.id === id);
+
+/** The Issue 01 design behind a product (statement / colourway / look), or undefined for pieces added in the dashboard. */
+export const designOf = (p) => (p?.ref ? byId({ hoodie: STATEMENTS, sirwal: COLORWAYS, set: LOOKS }[p.type] || [], p.ref) : undefined);
+/** Statement hoodies / sirwal colourways that are on sale now. */
+export const liveStatements = () => STATEMENTS.filter((s) => PRODUCTS.some((p) => p.type === 'hoodie' && p.ref === s.id));
+export const liveColorways = () => COLORWAYS.filter((c) => PRODUCTS.some((p) => p.type === 'sirwal' && p.ref === c.id));
+export const productOfDesign = (type, ref) => PRODUCTS.find((p) => p.type === type && p.ref === ref);

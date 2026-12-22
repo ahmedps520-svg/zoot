@@ -1,19 +1,17 @@
 // Generates supabase/seed.sql from the storefront catalogue (src/js/data.js),
 // so the database always starts in sync with the site.  Run: npm run seed:sql
 import { writeFileSync } from 'node:fs';
-import { CONFIG, PRODUCTS } from '../src/js/data.js';
+import { CONFIG, SEED_ROWS } from '../src/js/data.js';
 
 const q = (v) => (v === null || v === undefined ? 'null' : `'${String(v).replace(/'/g, "''")}'`);
 const j = (v) => (v === null || v === undefined ? 'null' : `${q(JSON.stringify(v))}::jsonb`);
 
-const sizesFor = (type) => (type === 'set' ? [] : CONFIG.sizes);
-
-const rows = PRODUCTS.map((p, i) => ({ ...p, sort: (i + 1) * 10, sizes: sizesFor(p.type) }));
+const rows = SEED_ROWS;
 
 const values = rows
   .map(
     (p) =>
-      `  (${q(p.id)}, ${q(p.type)}, ${q(p.ref)}, ${j(p.name)}, ${j(p.sub)}, ${p.price}, ${j(p.imgs)}, ${j(p.swatches)}, ${j(p.sizes)}, ${p.sort})`,
+      `  (${q(p.id)}, ${q(p.type)}, ${q(p.ref)}, ${j(p.name)}, ${j(p.sub)}, ${p.price}, ${j(p.images)}, ${j(p.swatches)}, ${j(p.sizes)}, ${p.sort})`,
   )
   .join(',\n');
 

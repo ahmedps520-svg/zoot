@@ -216,18 +216,21 @@ export const payments = {
   },
 };
 
+/** Issue 01 designs (they have a `ref`) can be hidden but not deleted. */
+const withKind = (p) => ({ ...p, builtin: Boolean(p.ref) || ['set', 'custom'].includes(p.type) });
+
 export const productsApi = {
   async list() {
     const { data, error } = await sb.from('products').select('*').order('sort');
     fail(error);
-    return data.map((p) => ({ ...p, builtin: p.type !== 'extra' }));
+    return data.map(withKind);
   },
   async save(id, patch) {
     const allowed = ['price', 'compare_at_price', 'stock', 'out_of_stock', 'active', 'name', 'sub', 'description', 'images', 'sizes', 'sort', 'type', 'swatches'];
     const row = Object.fromEntries(Object.entries(patch).filter(([k]) => allowed.includes(k)));
     const { data, error } = await sb.from('products').update(row).eq('id', id).select().single();
     fail(error);
-    return data;
+    return withKind(data);
   },
   async create(data) {
     const id = data.id || `p-${Date.now().toString(36)}`;
@@ -237,15 +240,15 @@ export const productsApi = {
       .select()
       .single();
     fail(error);
-    return row;
+    return withKind(row);
   },
   async remove(id) {
-    const { error } = await sb.from('products').delete().eq('id', id).eq('type', 'extra');
+    const { error } = await sb.from('products').delete().eq('id', id).is('ref', null);
     fail(error);
   },
-  async uploadImage(file) {
-    const path = `${Date.now().toString(36)}-${file.name.replace(/[^a-z0-9.]+/gi, '-').toLowerCase()}`;
-    const { error } = await sb.storage.from('products').upload(path, file, { cacheControl: '31536000', upsert: false });
+  /** One finished picture (src/admin/photo.js makes the sizes) → its public address. */
+  async uploadImage(blob, path) {
+    const { error } = await sb.storage.from('products').upload(path, blob, { cacheControl: '31536000', contentType: blob.type, upsert: false });
     fail(error);
     return sb.storage.from('products').getPublicUrl(path).data.publicUrl;
   },

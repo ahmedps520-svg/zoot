@@ -46,12 +46,12 @@ If Pages isn't on yet: **Settings → Pages → Build and deployment → Source:
 
 ## Before launch: fill these in
 
-- **Prices**: the magazine marks prices as *pending sample approval*, so the current numbers (hoodie 289, sirwal 229, set 479 SAR) are **placeholders**. Change them per product in the dashboard (**Products & stock**), or the defaults in `src/js/data.js` → `CONFIG.prices`.
+- **Prices**: the magazine marks prices as *pending sample approval*, so the built-in numbers (hoodie 289, sirwal 229 SAR) are **placeholders**. Change them per product in the dashboard (**Products & stock**), or the defaults in `src/js/data.js` → `CONFIG.prices`.
 - **WhatsApp, shipping fee, free-delivery threshold, payment methods, Instagram/TikTok**: dashboard → **Settings**.
 - **Store page** (dashboard → Settings): commercial registration / freelance number, contact email, exchange days, delivery time, gift-wrap price, announcement messages.
 - **Connect Supabase** (below). Until then the site runs in *demo mode*: orders are saved in the visitor's own browser and never reach you.
 
-Final fabric, sizing and print specs are labelled "proposed / confirmed with supplier samples", exactly as in the magazine.
+- **Fabric & size guide** (dashboard → Settings): what each piece is made of and its measurements in cm. Product pages show them once they are filled in.
 
 ## Owner dashboard — ZOOOT HQ (`/admin/`)
 
@@ -69,7 +69,8 @@ An installable app (PWA) for the owners, in Arabic and English, on desktop and p
 - **Reviews**: approve, hide, reply to or delete customer reviews; thank the customer on WhatsApp.
 - **Back-in-stock alerts**: who asked for which sold-out size, grouped by product, with a one-tap WhatsApp message once it's back.
 - **Products & stock**: edit prices inline, stock per size (auto-deducted by orders, restocked on cancel), a **sold-out** switch, a show/hide switch, add new products with photos.
-  - Changes show on the store instantly: sold-out badges, disabled sizes, new prices.
+  - Changes show on the store instantly: new pieces, names, photos, order, sold-out badges, disabled sizes, prices.
+  - Each piece gets its own page and share picture at the next build; `.github/workflows/refresh.yml` checks every hour and rebuilds only when the products changed.
 - **Customers**: lifetime spend, repeat rate, top customers, CSV export.
 - **Subscribers**: growth chart, add or remove subscribers, CSV export.
 - **Emails**:
@@ -176,7 +177,7 @@ public/img/          optimised WebP assets extracted from the magazine
 
 ## Imagery
 
-There are no photos and no AI-generated images on the site. Every garment, print and fabric is drawn in code in a comic pop style by `src/js/components/art.js`: the oversized hoodie and the sirwal (back view), the six statement prints (S01–S06, set in Lalezar), the souq fabric patterns and the burst "posters" behind them. The product page's live preview draws them in the browser; the product pictures in `public/img/products/`, `statements/`, `fabrics/` and `campaign/` are rendered from the same code with `node scripts/make-art.mjs` (add a word such as `set-01` to redo only matching files). Change a drawing in `art.js`, rerun the script, and commit the new pictures. The logo files in `public/img/brand/` are the brand's own.
+There are no AI-generated images on the site. Apart from the owner's own product photos (`public/img/products/photos/` and dashboard uploads), every garment, print and fabric is drawn in code in a comic pop style by `src/js/components/art.js`: the oversized hoodie and the sirwal (back view), the six statement prints (S01–S06, set in Lalezar), the souq fabric patterns and the burst "posters" behind them. The product page's live preview draws them in the browser; the product pictures in `public/img/products/`, `statements/`, `fabrics/` and `campaign/` are rendered from the same code with `node scripts/make-art.mjs` (add a word such as `set-01` to redo only matching files). Change a drawing in `art.js`, rerun the script, then `node scripts/make-small.mjs` (phone-size versions and share cards), and commit the new pictures. The logo files in `public/img/brand/` are the brand's own.
 
 ## Banana Claude (AI image skill)
 

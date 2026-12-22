@@ -5,7 +5,8 @@ import { InertiaPlugin } from 'gsap/InertiaPlugin';
 import { finePointer, gsap, reduceMotion, ScrollTrigger } from '../core/motion.js';
 import { $, $$, esc } from '../core/ui.js';
 import { formatPrice, t, ui } from '../core/i18n.js';
-import { byId, COLORWAYS, PRODUCTS, SHOP_STATEMENTS as STATEMENTS } from '../data.js';
+import { liveStatements, productOfDesign, PRODUCTS } from '../data.js';
+import { picAttrs, productUrl } from '../core/links.js';
 import { createGauge } from '../components/gauge.js';
 import { bindQuickAdd, productCard, productCode, TYPE_LABEL } from '../components/productCard.js';
 
@@ -77,10 +78,12 @@ function setupStatements() {
   const DURATION = 5.5;
   let active = 0;
   let progress;
+  let STATEMENTS = [];
+  const urlOf = (s) => productUrl(productOfDesign('hoodie', s.id));
 
-  photos.innerHTML = STATEMENTS.map(
-    (s, i) => `<img src="${s.back}" width="1000" height="1206" alt="${esc(`${s.ar} — «${s.quote.ar}»`)}" ${i ? 'loading="lazy"' : ''} decoding="async">`,
-  ).join('');
+  const paintPhotos = () => (photos.innerHTML = STATEMENTS.map(
+    (s, i) => `<img ${picAttrs(s.back, '50vw')} width="1000" height="1206" alt="${esc(`${s.ar} — «${s.quote.ar}»`)}" ${i ? 'loading="lazy"' : ''} decoding="async">`,
+  ).join(''));
 
   const render = () => {
     list.innerHTML = STATEMENTS.map(
@@ -89,12 +92,12 @@ function setupStatements() {
         <button class="st-tab" type="button" role="tab" id="st-tab-${i}" aria-selected="${i === active}" aria-controls="st-panel-${i}" data-st="${i}">
           <span class="st-num">S${s.n}</span>
           <span><span class="st-name">${esc(t({ ar: s.ar, en: s.en }))}</span><br><span class="st-en">${esc(s.en.toUpperCase())}</span></span>
-          <span class="tag" style="--tag-bg:${s.methodColor}">${esc(s.method)}</span>
+          <span class="tag" style="--tag-bg:${s.methodColor}">${esc(t(s.mood))}</span>
         </button>
         <div class="st-panel" role="tabpanel" id="st-panel-${i}" aria-labelledby="st-tab-${i}"><div><div class="st-panel-inner">
           <p class="st-quote" lang="ar">«${esc(s.quote.ar)}»</p>
-          <p class="st-meta"><span>${esc(t(s.spec))}</span><span class="sw-row">${s.colors.map((c) => `<i class="sw" style="--c:${c}"></i>`).join('')}</span></p>
-          <a class="btn btn--sm" href="product.html?id=hoodie-${s.n}"><span>${esc(t({ ar: 'اطلب الهودي', en: 'Get the hoodie' }))}</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <p class="st-meta"><span class="sw-row" aria-hidden="true">${s.colors.map((c) => `<i class="sw" style="--c:${c}"></i>`).join('')}</span></p>
+          <a class="btn btn--sm" href="${urlOf(s)}"><span>${esc(t({ ar: 'اطلب الهودي', en: 'Get the hoodie' }))}</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
         </div></div></div>
       </div>`,
     ).join('');
@@ -109,7 +112,7 @@ function setupStatements() {
       el.querySelector('.st-tab').setAttribute('aria-selected', String(k === active));
     });
     code.textContent = `S${s.n}`;
-    stage.dataset.href = `product.html?id=hoodie-${s.n}`;
+    stage.dataset.href = urlOf(s);
     if (art.getAttribute('src') !== s.cut) {
       art.src = s.cut;
       art.alt = '';
@@ -160,27 +163,41 @@ function setupStatements() {
     render();
     select(active);
   });
-  render();
-  select(0);
+  // Only statements whose hoodie is on sale; the whole section steps aside when there are none.
+  const load = () => {
+    const next = liveStatements();
+    if (next.map((s) => s.id).join() === STATEMENTS.map((s) => s.id).join()) return;
+    STATEMENTS = next;
+    root.hidden = !next.length;
+    if (!next.length) return progress?.kill();
+    active = Math.min(active, next.length - 1);
+    paintPhotos();
+    render();
+    select(active);
+  };
+  load();
+  window.addEventListener('catalog:change', load);
 }
 
 /* ------------------------------------------------------------------ mood */
-const MOOD_ORDER = ['S05', 'S02', 'S06', 'S01'];
+const MOOD_ORDER = ['S04', 'S05', 'S02', 'S03', 'S06', 'S01'];
 
 function setupMood() {
   const root = $('[data-mood]');
   const label = $('[data-mood-label]', root);
   const card = $('[data-mood-result]', root);
-  let current = -1;
+  let current = null;
   let value = 90;
+  const moods = () => MOOD_ORDER.map((id) => liveStatements().find((s) => s.id === id)).filter(Boolean);
   const show = (v, force = false) => {
     value = v;
-    const idx = Math.min(MOOD_ORDER.length - 1, Math.floor((v / 100) * MOOD_ORDER.length));
-    if (idx === current && !force) return;
-    current = idx;
-    const s = byId(STATEMENTS, MOOD_ORDER[idx]);
+    const list = moods();
+    root.hidden = !list.length;
+    const s = list[Math.min(list.length - 1, Math.floor((v / 100) * list.length))];
+    if (!s || (s === current && !force)) return;
+    current = s;
     label.textContent = t(s.mood);
-    card.href = `product.html?id=hoodie-${s.n}`;
+    card.href = productUrl(productOfDesign('hoodie', s.id));
     card.innerHTML = `
       <img src="${s.cut}" alt="" width="1200" height="1200" loading="lazy">
       <p class="mr-quote" lang="ar">«${esc(s.quote.ar)}»</p>
@@ -190,6 +207,7 @@ function setupMood() {
   const gauge = createGauge($('[data-gauge]', root), { value, onChange: (v) => show(v) });
   show(value, true);
   window.addEventListener('langchange', () => show(value, true));
+  window.addEventListener('catalog:change', () => show(value, true));
   // A little wiggle when it scrolls into view, to say "drag me".
   if (!reduceMotion) {
     ScrollTrigger.create({
@@ -211,11 +229,11 @@ function setupLooks() {
   const viewport = $('[data-looks-viewport]', root);
   const bar = $('[data-looks-progress]', root);
 
-  // Hoodie S0n next to sirwal B0n (they were designed as pairs); each one is sold on its own.
+  // The first hoodie next to the first sirwal and so on, in the dashboard's order; accessories at the end.
   const pieces = () => {
     const hoodies = PRODUCTS.filter((p) => p.type === 'hoodie' && !p.hidden);
     const sirwals = PRODUCTS.filter((p) => p.type === 'sirwal' && !p.hidden);
-    return Array.from({ length: Math.max(hoodies.length, sirwals.length) }, (_, i) => [hoodies[i], sirwals[i]]).flat().filter(Boolean);
+    return Array.from({ length: Math.max(hoodies.length, sirwals.length) }, (_, i) => [hoodies[i], sirwals[i]]).flat().concat(PRODUCTS.filter((p) => p.type === 'extra')).filter(Boolean);
   };
   const render = () => {
     const list = pieces();
@@ -225,15 +243,15 @@ function setupLooks() {
         .map(
           (p) => `
         <article class="look-card">
-          <a class="look-media" href="product.html?id=${p.id}" data-cursor="شوفها" data-cursor-en="VIEW">
-            <img src="${p.imgs[0]}" alt="${esc(t(p.name))}" loading="lazy" decoding="async" draggable="false">
-            <span class="look-num">${productCode(p)}</span>
+          <a class="look-media" href="${productUrl(p)}" data-cursor="شوفها" data-cursor-en="VIEW">
+            <img ${picAttrs(p.imgs[0], '(max-width: 860px) 50vw, 400px')} alt="${esc(t(p.name))}" loading="lazy" decoding="async" draggable="false">
+            ${productCode(p) ? `<span class="look-num">${productCode(p)}</span>` : ''}
           </a>
           <div class="look-names"><h3 class="look-name">${esc(t(p.name))}</h3><span class="look-en">${esc(t(TYPE_LABEL[p.type]))}</span></div>
-          <div class="look-recipe">
-            <span>${esc(t({ ar: 'الألوان', en: 'Colours' }))}</span><span class="sw-strip">${p.swatches.map((c) => `<i style="--c:${c}"></i>`).join('')}</span>
+          <div class="look-recipe">${p.swatches.length ? `
+            <span>${esc(t({ ar: 'الألوان', en: 'Colours' }))}</span><span class="sw-strip">${p.swatches.map((c) => `<i style="--c:${c}"></i>`).join('')}</span>` : `<span>${esc(t(p.sub))}</span>`}
           </div>
-          <div class="look-foot"><span class="look-price">${formatPrice(p.price)}</span><a class="btn btn--sm" href="product.html?id=${p.id}"><span>${esc(t({ ar: 'شوف القطعة', en: 'View piece' }))}</span></a></div>
+          <div class="look-foot"><span class="look-price">${formatPrice(p.price)}</span><a class="btn btn--sm" href="${productUrl(p)}"><span>${esc(t({ ar: 'شوف القطعة', en: 'View piece' }))}</span></a></div>
         </article>`,
         )
         .join('') +
@@ -270,9 +288,10 @@ function setupLooks() {
 
 /* ------------------------------------------------------------ shop drop */
 const CATS = [
-  { type: 'hoodie', name: { ar: 'الهوديز', en: 'Hoodies' }, sub: { ar: 'عبارة على الظهر', en: 'A statement on the back' }, img: () => STATEMENTS[0].back },
-  { type: 'sirwal', name: { ar: 'الشراويل', en: 'Sirwals' }, sub: { ar: 'أقمشة السوق', en: 'Souq fabrics' }, img: () => COLORWAYS[0].img },
+  { type: 'hoodie', name: { ar: 'الهوديز', en: 'Hoodies' }, sub: { ar: 'عبارة على الظهر', en: 'A statement on the back' } },
+  { type: 'sirwal', name: { ar: 'الشراويل', en: 'Sirwals' }, sub: { ar: 'أقمشة السوق', en: 'Souq fabrics' } },
 ];
+/** The home page leads with these, after anything newer the owner added in the dashboard. */
 const PICKS = ['hoodie-06', 'sirwal-desert-cloud', 'hoodie-01', 'sirwal-full-stop', 'hoodie-02', 'sirwal-earth-black', 'hoodie-05', 'sirwal-souq-pop'];
 
 function setupDrop() {
@@ -280,20 +299,27 @@ function setupDrop() {
   const picks = $('[data-drop-picks]');
   const render = () => {
     cats.innerHTML = CATS.map((c) => {
-      const live = PRODUCTS.filter((p) => p.type === c.type && !p.hidden);
-      const from = live.length ? Math.min(...live.map((p) => p.price)) : null;
+      const live = PRODUCTS.filter((p) => p.type === c.type);
+      if (!live.length) return '';
+      const from = Math.min(...live.map((p) => p.price));
       return `
         <a class="drop-cat" href="shop.html?type=${c.type}" data-cursor="تسوّق" data-cursor-en="SHOP">
-          <img src="${c.img()}" alt="" loading="lazy" decoding="async">
+          <img ${picAttrs(live[0].imgs[0], '50vw')} alt="" loading="lazy" decoding="async">
           <span class="drop-cat-text">
             <strong>${esc(t(c.name))}</strong>
             <small>${esc(t(c.sub))}</small>
-            <span class="drop-cat-meta">${live.length} ${esc(ui('results'))}${from != null ? ` · ${esc(ui('from'))} ${formatPrice(from)}` : ''}</span>
+            <span class="drop-cat-meta">${live.length} ${esc(ui('results'))} · ${esc(ui('from'))} ${formatPrice(from)}</span>
           </span>
           <span class="drop-cat-go" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span>
         </a>`;
     }).join('');
-    const items = PICKS.map((id) => PRODUCTS.find((p) => p.id === id)).filter((p) => p && !p.hidden);
+    const known = PICKS.map((id) => PRODUCTS.find((p) => p.id === id)).filter(Boolean);
+    const items = [...PRODUCTS.filter((p) => !known.includes(p)).reverse(), ...known];
+    $$('[data-kind-count]').forEach((el) => {
+      const n = PRODUCTS.filter((p) => p.type === el.dataset.kindCount).length;
+      el.textContent = String(n).padStart(Number(el.dataset.pad) || 1, '0');
+      if (el.dataset.count) el.dataset.count = n;
+    });
     picks.innerHTML = items.slice(0, 8).map((p) => productCard(p)).join('');
   };
   render();

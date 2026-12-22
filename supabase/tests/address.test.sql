@@ -10,39 +10,39 @@ declare r jsonb; o record;
 begin
   -- short address only (no written address): accepted, normalised
   r := public.create_order('{"customer_name":"Short","customer_phone":"0509990101","city":"Riyadh","short_address":"rrrd-2929",
-        "items":[{"pid":"sirwal-late-night","qty":1,"size":"M"}]}');
+        "items":[{"pid":"sirwal-souq-pop","qty":1,"size":"M"}]}');
   perform set_config('test.short', r ->> 'id', false);
 
   -- pin only
   r := public.create_order('{"customer_name":"Pin","customer_phone":"0509990102","city":"Jeddah","pin":{"lat":21.543333,"lng":39.172778},
-        "payment_method":"online","items":[{"pid":"sirwal-late-night","qty":1,"size":"M"}]}');
+        "payment_method":"online","items":[{"pid":"sirwal-souq-pop","qty":1,"size":"M"}]}');
   perform set_config('test.pin', r ->> 'id', false);
   perform set_config('test.pin_no', r ->> 'order_no', false);
 
   -- nothing to find the customer by
   begin
-    perform public.create_order('{"customer_name":"Lost","customer_phone":"0509990103","city":"Riyadh","items":[{"pid":"sirwal-late-night","qty":1,"size":"M"}]}');
+    perform public.create_order('{"customer_name":"Lost","customer_phone":"0509990103","city":"Riyadh","items":[{"pid":"sirwal-souq-pop","qty":1,"size":"M"}]}');
     raise exception 'should fail';
   exception when others then
     assert sqlerrm = 'invalid_address', 'needs address, short address or pin: ' || sqlerrm;
   end;
   begin
     perform public.create_order('{"customer_name":"Bad","customer_phone":"0509990103","city":"Riyadh","short_address":"RRR2929",
-          "items":[{"pid":"sirwal-late-night","qty":1,"size":"M"}]}');
+          "items":[{"pid":"sirwal-souq-pop","qty":1,"size":"M"}]}');
     raise exception 'should fail';
   exception when others then
     assert sqlerrm = 'invalid_short_address', 'short address format: ' || sqlerrm;
   end;
   begin
     perform public.create_order('{"customer_name":"Far","customer_phone":"0509990103","city":"Riyadh","pin":{"lat":51.5,"lng":-0.12},
-          "items":[{"pid":"sirwal-late-night","qty":1,"size":"M"}]}');
+          "items":[{"pid":"sirwal-souq-pop","qty":1,"size":"M"}]}');
     raise exception 'should fail';
   exception when others then
     assert sqlerrm = 'invalid_pin', 'pin must be in Saudi Arabia: ' || sqlerrm;
   end;
   begin
     perform public.create_order('{"customer_name":"Junk","customer_phone":"0509990103","city":"Riyadh","pin":{"lat":"north","lng":46},
-          "items":[{"pid":"sirwal-late-night","qty":1,"size":"M"}]}');
+          "items":[{"pid":"sirwal-souq-pop","qty":1,"size":"M"}]}');
     raise exception 'should fail';
   exception when others then
     assert sqlerrm = 'invalid_pin', 'pin must be numbers: ' || sqlerrm;

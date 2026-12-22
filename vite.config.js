@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite';
 import { resolve } from 'node:path';
 import { readFileSync } from 'node:fs';
+import { productPages } from './scripts/product-pages.mjs';
 
 const root = import.meta.dirname;
 const pages = ['index', 'shop', 'product', 'story', 'track', 'help', 'checkout', 'ramadan', '404'];
@@ -26,7 +27,7 @@ function partials() {
 
 export default defineConfig({
   base: './',
-  plugins: [partials()],
+  plugins: [partials(), productPages()],
   build: {
     target: 'es2020',
     assetsInlineLimit: 0,

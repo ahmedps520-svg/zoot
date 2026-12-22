@@ -16,12 +16,13 @@
   }
 }
 .anatomy {
+  container: anatomy / inline-size;
   display: grid;
   justify-items: center;
 }
 .anatomy-figure {
   position: relative;
-  width: min(100%, 340px);
+  width: min(340px, 44cqw); /* leaves 63cqw of its own width on each side for the labels */
   container-type: inline-size;
   margin-inline: auto;
 }
@@ -70,10 +71,13 @@
 }
 .hs-label {
   position: absolute;
-  top: -17px;
-  white-space: nowrap;
+  top: 0;
+  translate: 0 -50%;
+  width: max-content;
+  max-width: calc(63cqw - 36px);
   padding: 6px 14px;
-  border-radius: 999px;
+  border-radius: 18px;
+  text-wrap: balance;
   border: 1.5px solid var(--ink);
   background: var(--white);
   font-size: 13px;
@@ -104,7 +108,10 @@
 .anatomy-list {
   display: none;
 }
-@media (max-width: 760px) {
+@container anatomy (max-width: 619px) {
+  .anatomy-figure {
+    width: min(100%, 340px);
+  }
   .hs-line,
   .hs-label {
     display: none;

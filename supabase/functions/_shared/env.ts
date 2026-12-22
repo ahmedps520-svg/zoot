@@ -13,12 +13,22 @@ export const json = (body: unknown, status = 200) =>
 
 export const SITE_URL = (Deno.env.get('SITE_URL') ?? 'https://zooot.shop').replace(/\/$/, '');
 
-/** Service-role client: bypasses RLS — only ever used server-side. */
-export function serviceClient(): SupabaseClient {
+/** The visitor's network address, as Supabase's gateway saw it. */
+const clientIp = (req: Request) => req.headers.get('cf-connecting-ip') ?? req.headers.get('x-forwarded-for')?.split(',')[0].trim() ?? '';
+
+/**
+ * Service-role client: bypasses RLS — only ever used server-side. Pass the request on public endpoints, so the
+ * database can limit orders / sign-ups per visitor (public.sender_ip).
+ */
+export function serviceClient(req?: Request): SupabaseClient {
   return createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
+    global: { headers: req ? { 'x-client-ip': clientIp(req) } : {} },
     auth: { persistSession: false, autoRefreshToken: false },
   });
 }
+
+/** HTTP status for a database error message. */
+export const statusFor = (message: string) => (message.startsWith('out_of_stock') ? 409 : message === 'too_many' ? 429 : 400);
 
 /** Client acting as the caller (their JWT), so RLS and is_admin() apply. */
 export function callerClient(req: Request): SupabaseClient {

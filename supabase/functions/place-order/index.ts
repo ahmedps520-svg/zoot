@@ -1,6 +1,6 @@
 // Storefront checkout: validates + prices the order in the database, then emails
 // the customer and alerts the owners (email + push). Public endpoint.
-import { corsHeaders, getSettings, json, loadOrder, serviceClient, SITE_URL, socials } from '../_shared/env.ts';
+import { corsHeaders, getSettings, json, loadOrder, serviceClient, SITE_URL, socials, statusFor } from '../_shared/env.ts';
 import { sendMail } from '../_shared/mail.ts';
 import { notifyOwners } from '../_shared/push.ts';
 import { orderConfirmationEmail, ownerNewOrderEmail, money } from '../_shared/email-templates.js';
@@ -18,11 +18,11 @@ Deno.serve(async (req) => {
     return json({ error: 'bad_json' }, 400);
   }
 
-  const db = serviceClient();
+  const db = serviceClient(req);
   // The service role is not an admin, so create_order applies customer rules:
   // server-side prices, stock checks, source = web.
   const { data, error } = await db.rpc('create_order', { p: input });
-  if (error) return json({ error: error.message }, error.message.startsWith('out_of_stock') ? 409 : 400);
+  if (error) return json({ error: error.message }, statusFor(error.message));
 
   // Answer the shopper as soon as the order is saved; emails and push go out in the background.
   const notify = notifyNewOrder(db, data.id).catch((e) => console.error('place-order notify', e));

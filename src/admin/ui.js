@@ -85,6 +85,12 @@ export function toast(message, { tone = '', action, timeout = 4500 } = {}) {
     el.append(b);
   }
   host.append(el);
+  // As a popover it sits above an open dialog too (re-opened so it's the newest layer).
+  if (host.showPopover) {
+    host.popover = 'manual';
+    if (host.matches(':popover-open')) host.hidePopover();
+    host.showPopover();
+  }
   // Keep the stack short: the oldest toasts make way.
   [...host.children].slice(0, -3).forEach((t) => t.remove());
   const close = () => {
@@ -152,12 +158,21 @@ export function dialog({ title, body, actions = [], wide = false, onOpen }) {
       result = a?.value ? { value: a.value, data: Object.fromEntries(new FormData(form)), form } : null;
       d.close();
     };
-    form.addEventListener('submit', (e) => {
+    let running = false;
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (running) return;
       const a = actions[Number(e.submitter?.dataset.i)] || actions.find(isSubmit);
       if (a?.submit && !form.checkValidity()) {
         form.reportValidity();
         return;
+      }
+      // An action with `run` does its work while the dialog is open; it stays open (with everything typed) if that fails.
+      if (a?.run) {
+        running = true;
+        const done = await a.run(Object.fromEntries(new FormData(form)), e.submitter).catch(() => false);
+        running = false;
+        if (!done) return;
       }
       finish(a);
     });

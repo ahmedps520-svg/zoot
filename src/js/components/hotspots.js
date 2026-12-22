@@ -11,12 +11,12 @@ export const SIRWAL_POINTS = [
   { x: 66, y: 25, side: 'r', label: { ar: '«زوووط» الكبيرة · أعلى الخلف', en: 'The big «ZOOOT» · top of the back' } },
   { x: 66, y: 47, side: 'r', label: { ar: 'جيب خلفي', en: 'Back pocket' } },
   { x: 50, y: 66, side: 'l', label: { ar: 'منطقة وسطى نازلة (قصّة تقليدية)', en: 'Dropped crotch (traditional cut)' } },
-  { x: 16, y: 62, side: 'l', label: { ar: 'ساق واسعة', en: 'Wide leg' } },
+  { x: 20, y: 80, side: 'l', label: { ar: 'ساق واسعة', en: 'Wide leg' } },
   { x: 75, y: 95.5, side: 'r', label: { ar: 'كف مطاطي عند الكاحل', en: 'Elastic ankle cuff' } },
 ];
 
 /**
- * Anatomy diagram with leader-line labels (desktop) and numbered pins + list (mobile),
+ * Anatomy diagram with leader-line labels where there's room, numbered pins + list where there isn't,
  * on the drawn sirwal in the chosen colourway.
  */
 export function renderAnatomy(host, { points = SIRWAL_POINTS, colorway = COLORWAYS[0], fabric = null, colors = null } = {}) {

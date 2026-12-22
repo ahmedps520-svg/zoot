@@ -50,6 +50,7 @@ export const UI = {
   typeSet: { ar: 'طقم', en: 'Set' },
   typeHoodie: { ar: 'هودي', en: 'Hoodie' },
   typeSirwal: { ar: 'شروال', en: 'Sirwal' },
+  typeExtra: { ar: 'إكسسوار', en: 'Accessory' },
   soldOut: { ar: 'نفد', en: 'Sold out' },
   soldOutLong: { ar: 'نفدت الكمية — ارجع قريب', en: 'Sold out — back soon' },
   sizeSoldOut: { ar: 'هذا المقاس نفد', en: 'That size is sold out' },

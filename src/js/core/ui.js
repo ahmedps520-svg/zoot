@@ -1,6 +1,7 @@
 import { gsap, lenis, lockScroll, reduceMotion, resplit, ScrollTrigger } from './motion.js';
 import { cart } from './cart.js';
 import { CONFIG, PRODUCTS } from '../data.js';
+import { smallPic } from './links.js';
 import { applyLang, formatPrice, getLang, setLang, t, ui } from './i18n.js';
 import { publicApi } from '../backend/public.js';
 import { storeSettings, syncCatalog } from './store.js';
@@ -182,7 +183,7 @@ function crossSellHTML() {
     <div class="xsell-row">${list
       .map(
         (p) => `<button type="button" class="xsell-item" data-xsell="${p.id}">
-        <span class="xsell-img"><img src="${esc(p.imgs[0])}" alt="" loading="lazy"></span>
+        <span class="xsell-img"><img src="${esc(smallPic(p.imgs[0]) || p.imgs[0])}" alt="" loading="lazy"></span>
         <span class="xsell-txt"><b>${esc(t(p.name))}</b><small class="num">${formatPrice(p.price)}</small></span>
         <i class="xsell-add" aria-hidden="true"><svg><use href="#i-plus"/></svg></i>
         <span class="sr-only">${en ? 'Add' : 'أضف'}</span>
@@ -337,7 +338,7 @@ function initNewsletter() {
         if (!reduceMotion) gsap.fromTo(msg, { scale: 0.8 }, { scale: 1, ease: 'back.out(3)', duration: 0.5 });
       } catch (err) {
         msg.classList.add('is-error');
-        msg.textContent = String(err?.message).startsWith('invalid_email') ? ui('emailInvalid') : getLang() === 'en' ? 'Something went wrong — try again.' : 'صار خطأ — جرّب مرة ثانية.';
+        msg.textContent = String(err?.message).startsWith('invalid_email') ? ui('emailInvalid') : String(err?.message) === 'too_many' ? (getLang() === 'en' ? 'Too many tries — try again in an hour.' : 'محاولات كثيرة — جرّب بعد ساعة.') : getLang() === 'en' ? 'Something went wrong — try again.' : 'صار خطأ — جرّب مرة ثانية.';
       }
     });
   });

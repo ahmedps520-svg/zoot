@@ -41,8 +41,8 @@ export const money = (n, lang) => {
 const abs = (siteUrl, path) => (!path ? '' : /^https?:|^data:/.test(path) ? path : `${siteUrl.replace(/\/$/, '')}/${path.replace(/^\.?\//, '')}`);
 /** Bump when the email pictures are redrawn (scripts/make-art.mjs) so inbox image caches fetch the new ones. */
 const IMG_V = 'v=2';
-/** Product pictures are WebP on the site; emails use the JPG thumbnails in /email/p/ when one exists. */
-const emailThumb = (siteUrl, item) => (item.product_id && !String(item.image || '').startsWith('http') ? abs(siteUrl, `email/p/${item.product_id}.jpg?${IMG_V}`) : abs(siteUrl, item.image));
+/** Emails use small JPGs: /email/p/ for the built-in WebP pictures, the …-s.jpg version of dashboard uploads. */
+const emailThumb = (siteUrl, item) => (item.product_id && !String(item.image || '').startsWith('http') ? abs(siteUrl, `email/p/${item.product_id}.jpg?${IMG_V}`) : abs(siteUrl, String(item.image || '').replace(/-l\.jpg$/, '-s.jpg')));
 
 /** Customers' inbox for questions about orders (replies to shop emails land here too). */
 const SUPPORT_EMAIL = 'support@zooot.shop';
